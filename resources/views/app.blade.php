@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        <script>
+            (function() {
+                const appearance = '{{ $appearance ?? "system" }}';
+
+                if (appearance === 'system') {
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+                    if (prefersDark) {
+                        document.documentElement.classList.add('dark');
+                    }
+                }
+            })();
+        </script>
+
+        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        <style>
+            html {
+                background-color: oklch(1 0 0);
+            }
+
+            html.dark {
+                background-color: oklch(0.145 0 0);
+            }
+        </style>
+
+        <meta name="description" content="yink.in is an enterprise-grade URL shortener, dynamic QR code engine, and marketing intelligence platform. Shorten, brand, and track every click with real-time attribution analytics.">
+        <meta name="keywords" content="url shortener, link management platform, custom branded links, dynamic qr codes, link click analytics, utm campaign tracking, fast url redirect, marketing attribution">
+        <meta name="author" content="yink.in">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="{{ url('/') }}">
+
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name', 'yinkin') }}">
+        <meta property="og:url" content="{{ url('/') }}">
+        <meta property="og:title" content="{{ config('app.name', 'yinkin') }} — High-Performance URL Shortener & Marketing Intelligence">
+        <meta property="og:description" content="Shorten, brand, and track every click in real time with dynamic QR codes and deep marketing analytics.">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:url" content="{{ url('/') }}">
+        <meta name="twitter:title" content="{{ config('app.name', 'yinkin') }} — High-Performance URL Shortener & Marketing Intelligence">
+        <meta name="twitter:description" content="Shorten, brand, and track every click in real time with dynamic QR codes and deep marketing analytics.">
+        <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+
+        <!-- Structured Data (JSON-LD) for Search Engines -->
+        <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'SoftwareApplication',
+            'name' => config('app.name', 'yinkin'),
+            'operatingSystem' => 'All',
+            'applicationCategory' => 'BusinessApplication',
+            'description' => 'High-performance link management platform with instant QR code generation, real-time click tracking, and marketing attribution analytics.',
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => '0',
+                'priceCurrency' => 'USD',
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+        </script>
+
+        @fonts
+
+        @viteReactRefresh
+        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        <x-inertia::head>
+            <title>{{ config('app.name', 'Laravel') }}</title>
+        </x-inertia::head>
+    </head>
+    <body class="font-sans antialiased">
+        <x-inertia::app />
+    </body>
+</html>

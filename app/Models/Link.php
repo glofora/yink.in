@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Link extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'api_key_id',
+        'original_url',
+        'short_code',
+        'custom_slug',
+        'title',
+        'is_active',
+        'expires_at',
+        'total_clicks',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'expires_at' => 'datetime',
+        'total_clicks' => 'integer',
+    ];
+
+    protected $appends = [
+        'short_url',
+        'display_code',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function apiKey(): BelongsTo
+    {
+        return $this->belongsTo(ApiKey::class);
+    }
+
+    public function clicks(): HasMany
+    {
+        return $this->hasMany(Click::class);
+    }
+
+    public function getDisplayCodeAttribute(): string
+    {
+        return $this->custom_slug ?: $this->short_code;
+    }
+
+    public function getShortUrlAttribute(): string
+    {
+        $code = $this->display_code;
+        return url('/' . $code);
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    public function isUsable(): bool
+    {
+        return $this->is_active && ! $this->isExpired();
+    }
+}
+
