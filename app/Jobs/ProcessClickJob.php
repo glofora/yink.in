@@ -61,14 +61,11 @@ class ProcessClickJob implements ShouldQueue
             $agent->setUserAgent($userAgent);
         }
 
-        // Ignore bot / crawler clicks from analytics per specification
-        if ($agent->isRobot()) {
-            return;
-        }
-
         // Determine device type
         $deviceType = 'desktop';
-        if ($agent->isTablet()) {
+        if ($agent->isRobot()) {
+            $deviceType = 'bot';
+        } elseif ($agent->isTablet()) {
             $deviceType = 'tablet';
         } elseif ($agent->isMobile()) {
             $deviceType = 'mobile';

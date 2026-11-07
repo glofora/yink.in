@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QrModal } from '@/components/qr-modal';
+import { WorldMap } from '@/components/world-map';
 import { toast } from 'sonner';
 import {
     AreaChart,
@@ -786,6 +787,12 @@ export default function AnalyticsShow({
                         </CardContent>
                     </Card>
                 </div>
+
+                {/* Global World Map Audience Heatmap */}
+                <WorldMap
+                    countries={countries}
+                    totalClicks={metrics.total_clicks}
+                />
 
                 {/* Referrers & Geographic Distribution 2-Col Grid */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class RedirectController extends Controller
@@ -61,7 +62,7 @@ class RedirectController extends Controller
             abort(404, 'Link is inactive or expired');
         }
 
-        // 4. Push payload to queue on 'clicks' (or execute immediately if sync)
+        // 4. Record click analytics immediately
         try {
             $clickPayload = [
                 'link_id' => (int) $linkData['id'],
@@ -74,13 +75,10 @@ class RedirectController extends Controller
                 'clicked_at' => now()->toDateTimeString(),
             ];
 
-            if (config('queue.default') === 'sync') {
-                ProcessClickJob::dispatchSync($clickPayload);
-            } else {
-                ProcessClickJob::dispatch($clickPayload)->onQueue('clicks');
-            }
-        } catch (Throwable) {
-            // Ensure redirect never breaks if queue dispatch encounters transient error
+            // Execute synchronously so clicks are recorded immediately without needing queue workers
+            ProcessClickJob::dispatchSync($clickPayload);
+        } catch (Throwable $e) {
+            Log::warning('Click tracking error: '.$e->getMessage());
         }
 
         // 5. Return redirect away 302
