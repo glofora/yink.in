@@ -35,15 +35,19 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
     const titleInputId = useId();
     const expireInputId = useId();
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
-        original_url: '',
-        title: '',
-        custom_slug: '',
-        expires_at: '',
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            original_url: '',
+            title: '',
+            custom_slug: '',
+            expires_at: '',
+        });
 
     // Real-time URL validation state
-    const [urlStatus, setUrlStatus] = useState<{ valid: boolean; message?: string }>({
+    const [urlStatus, setUrlStatus] = useState<{
+        valid: boolean;
+        message?: string;
+    }>({
         valid: true,
     });
 
@@ -68,16 +72,28 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
         try {
             const parsed = new URL(data.original_url.trim());
             if (!['http:', 'https:'].includes(parsed.protocol)) {
-                setUrlStatus({ valid: false, message: 'URL must start with http:// or https://' });
+                setUrlStatus({
+                    valid: false,
+                    message: 'URL must start with http:// or https://',
+                });
                 return;
             }
-            if (['localhost', '127.0.0.1'].includes(parsed.hostname) || parsed.hostname.startsWith('192.168.')) {
-                setUrlStatus({ valid: false, message: 'Private / localhost URLs are not allowed' });
+            if (
+                ['localhost', '127.0.0.1'].includes(parsed.hostname) ||
+                parsed.hostname.startsWith('192.168.')
+            ) {
+                setUrlStatus({
+                    valid: false,
+                    message: 'Private / localhost URLs are not allowed',
+                });
                 return;
             }
             setUrlStatus({ valid: true });
         } catch {
-            setUrlStatus({ valid: false, message: 'Please enter a valid URL (e.g. https://example.com)' });
+            setUrlStatus({
+                valid: false,
+                message: 'Please enter a valid URL (e.g. https://example.com)',
+            });
         }
     }, [data.original_url]);
 
@@ -98,11 +114,17 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
             return;
         }
 
-        setSlugStatus((prev) => ({ ...prev, checking: true, message: 'Checking availability...' }));
+        setSlugStatus((prev) => ({
+            ...prev,
+            checking: true,
+            message: 'Checking availability...',
+        }));
 
         const timer = setTimeout(async () => {
             try {
-                const res = await fetch(`/links/check-slug?slug=${encodeURIComponent(slug)}`);
+                const res = await fetch(
+                    `/links/check-slug?slug=${encodeURIComponent(slug)}`,
+                );
                 const json = await res.json();
                 setSlugStatus({
                     checking: false,
@@ -163,29 +185,43 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
 
     // Live preview code
     const previewCode = data.custom_slug.trim() || 's7X9k2';
-    const previewShortUrl = typeof window !== 'undefined' ? `${window.location.origin}/${previewCode}` : `https://yink.in/${previewCode}`;
+    const previewShortUrl =
+        typeof window !== 'undefined'
+            ? `${window.location.origin}/${previewCode}`
+            : `https://yink.in/${previewCode}`;
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && handleModalClose()}>
-            <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => !open && handleModalClose()}
+        >
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-xl font-bold">
                         <Sparkles className="h-5 w-5 text-indigo-500" />
                         Create New Short Link
                     </DialogTitle>
                     <DialogDescription>
-                        Generate a fast, trackable short link with custom slug and instant QR code.
+                        Generate a fast, trackable short link with custom slug
+                        and instant QR code.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     {/* Destination URL */}
                     <div className="space-y-1.5">
-                        <Label htmlFor={urlInputId} className="flex items-center justify-between text-sm font-medium">
-                            <span>Destination URL <span className="text-destructive">*</span></span>
+                        <Label
+                            htmlFor={urlInputId}
+                            className="flex items-center justify-between text-sm font-medium"
+                        >
+                            <span>
+                                Destination URL{' '}
+                                <span className="text-destructive">*</span>
+                            </span>
                             {data.original_url && urlStatus.valid && (
-                                <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                                    <CheckCircle2 className="h-3 w-3" /> Valid URL
+                                <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                                    <CheckCircle2 className="h-3 w-3" /> Valid
+                                    URL
                                 </span>
                             )}
                         </Label>
@@ -195,29 +231,42 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                 type="url"
                                 placeholder="https://example.com/very/long/landing/page"
                                 value={data.original_url}
-                                onChange={(e) => setData('original_url', e.target.value)}
+                                onChange={(e) =>
+                                    setData('original_url', e.target.value)
+                                }
                                 className={`pr-10 ${
-                                    !urlStatus.valid ? 'border-destructive focus-visible:ring-destructive' : ''
+                                    !urlStatus.valid
+                                        ? 'border-destructive focus-visible:ring-destructive'
+                                        : ''
                                 }`}
                                 autoFocus
                                 required
                             />
-                            <LinkIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <LinkIcon className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         </div>
                         {!urlStatus.valid && urlStatus.message && (
-                            <p className="text-xs text-destructive flex items-center gap-1">
-                                <XCircle className="h-3 w-3" /> {urlStatus.message}
+                            <p className="flex items-center gap-1 text-xs text-destructive">
+                                <XCircle className="h-3 w-3" />{' '}
+                                {urlStatus.message}
                             </p>
                         )}
                         {errors.original_url && (
-                            <p className="text-xs text-destructive">{errors.original_url}</p>
+                            <p className="text-xs text-destructive">
+                                {errors.original_url}
+                            </p>
                         )}
                     </div>
 
                     {/* Optional Title */}
                     <div className="space-y-1.5">
-                        <Label htmlFor={titleInputId} className="text-sm font-medium">
-                            Link Title <span className="text-xs text-muted-foreground">(Optional)</span>
+                        <Label
+                            htmlFor={titleInputId}
+                            className="text-sm font-medium"
+                        >
+                            Link Title{' '}
+                            <span className="text-xs text-muted-foreground">
+                                (Optional)
+                            </span>
                         </Label>
                         <Input
                             id={titleInputId}
@@ -227,99 +276,148 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                             onChange={(e) => setData('title', e.target.value)}
                             maxLength={255}
                         />
-                        {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
+                        {errors.title && (
+                            <p className="text-xs text-destructive">
+                                {errors.title}
+                            </p>
+                        )}
                     </div>
 
                     {/* Custom Slug with availability check */}
                     <div className="space-y-1.5">
-                        <Label htmlFor={slugInputId} className="flex items-center justify-between text-sm font-medium">
-                            <span>Custom Back-half / Slug <span className="text-xs text-muted-foreground">(Optional)</span></span>
+                        <Label
+                            htmlFor={slugInputId}
+                            className="flex items-center justify-between text-sm font-medium"
+                        >
+                            <span>
+                                Custom Back-half / Slug{' '}
+                                <span className="text-xs text-muted-foreground">
+                                    (Optional)
+                                </span>
+                            </span>
                             {slugStatus.checking && (
-                                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                    <Loader2 className="h-3 w-3 animate-spin" /> Checking
+                                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Loader2 className="h-3 w-3 animate-spin" />{' '}
+                                    Checking
                                 </span>
                             )}
-                            {!slugStatus.checking && slugStatus.available === true && (
-                                <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
-                                    <CheckCircle2 className="h-3.5 w-3.5" /> Available
-                                </span>
-                            )}
-                            {!slugStatus.checking && slugStatus.available === false && (
-                                <span className="text-xs text-destructive flex items-center gap-1 font-medium">
-                                    <XCircle className="h-3.5 w-3.5" /> Taken / Reserved
-                                </span>
-                            )}
+                            {!slugStatus.checking &&
+                                slugStatus.available === true && (
+                                    <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                        <CheckCircle2 className="h-3.5 w-3.5" />{' '}
+                                        Available
+                                    </span>
+                                )}
+                            {!slugStatus.checking &&
+                                slugStatus.available === false && (
+                                    <span className="flex items-center gap-1 text-xs font-medium text-destructive">
+                                        <XCircle className="h-3.5 w-3.5" />{' '}
+                                        Taken / Reserved
+                                    </span>
+                                )}
                         </Label>
                         <div className="flex rounded-md shadow-xs">
-                            <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-muted-foreground text-xs font-mono">
-                                {typeof window !== 'undefined' ? `${window.location.host}/` : 'yink.in/'}
+                            <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 font-mono text-xs text-muted-foreground">
+                                {typeof window !== 'undefined'
+                                    ? `${window.location.host}/`
+                                    : 'yink.in/'}
                             </span>
                             <Input
                                 id={slugInputId}
                                 type="text"
                                 placeholder="my-custom-slug"
                                 value={data.custom_slug}
-                                onChange={(e) => setData('custom_slug', e.target.value)}
+                                onChange={(e) =>
+                                    setData('custom_slug', e.target.value)
+                                }
                                 className="rounded-l-none font-mono text-sm"
                                 maxLength={60}
                             />
                         </div>
                         {slugStatus.message && !slugStatus.checking && (
-                            <p className={`text-xs ${slugStatus.available ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'}`}>
+                            <p
+                                className={`text-xs ${slugStatus.available ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'}`}
+                            >
                                 {slugStatus.message}
                             </p>
                         )}
                         {errors.custom_slug && (
-                            <p className="text-xs text-destructive">{errors.custom_slug}</p>
+                            <p className="text-xs text-destructive">
+                                {errors.custom_slug}
+                            </p>
                         )}
                     </div>
 
                     {/* Optional Expiration Date */}
                     <div className="space-y-1.5">
-                        <Label htmlFor={expireInputId} className="flex items-center gap-1 text-sm font-medium">
+                        <Label
+                            htmlFor={expireInputId}
+                            className="flex items-center gap-1 text-sm font-medium"
+                        >
                             <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                            Expiration Date <span className="text-xs text-muted-foreground">(Optional)</span>
+                            Expiration Date{' '}
+                            <span className="text-xs text-muted-foreground">
+                                (Optional)
+                            </span>
                         </Label>
                         <Input
                             id={expireInputId}
                             type="datetime-local"
                             value={data.expires_at}
-                            onChange={(e) => setData('expires_at', e.target.value)}
+                            onChange={(e) =>
+                                setData('expires_at', e.target.value)
+                            }
                             min={new Date().toISOString().slice(0, 16)}
                         />
-                        {errors.expires_at && <p className="text-xs text-destructive">{errors.expires_at}</p>}
+                        {errors.expires_at && (
+                            <p className="text-xs text-destructive">
+                                {errors.expires_at}
+                            </p>
+                        )}
                     </div>
 
                     {/* Interactive Preview Card */}
-                    <div className="p-3.5 bg-muted/50 rounded-xl border border-border/80 flex items-center gap-4">
-                        <div className="p-2 bg-white rounded-lg border shadow-xs shrink-0">
+                    <div className="flex items-center gap-4 rounded-xl border border-border/80 bg-muted/50 p-3.5">
+                        <div className="shrink-0 rounded-lg border bg-white p-2 shadow-xs">
                             <QrCode className="h-12 w-12 text-slate-800" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                <Eye className="h-3 w-3" /> Live Short URL Preview
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                <Eye className="h-3 w-3" /> Live Short URL
+                                Preview
                             </div>
-                            <div className="font-mono text-sm font-semibold text-foreground truncate mt-0.5">
+                            <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
                                 {previewShortUrl}
                             </div>
-                            <div className="text-xs text-muted-foreground truncate">
-                                ➔ {data.original_url || 'Target URL destination will resolve here'}
+                            <div className="truncate text-xs text-muted-foreground">
+                                ➔{' '}
+                                {data.original_url ||
+                                    'Target URL destination will resolve here'}
                             </div>
                         </div>
                     </div>
 
                     <DialogFooter className="pt-2">
-                        <Button type="button" variant="outline" onClick={handleModalClose}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleModalClose}
+                        >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
-                            disabled={processing || !urlStatus.valid || slugStatus.available === false}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                            disabled={
+                                processing ||
+                                !urlStatus.valid ||
+                                slugStatus.available === false
+                            }
+                            className="bg-indigo-600 text-white hover:bg-indigo-700"
                         >
                             {processing ? (
                                 <>
-                                    <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Shortening...
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
+                                    Shortening...
                                 </>
                             ) : (
                                 'Shorten Link'
@@ -331,4 +429,3 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
         </Dialog>
     );
 }
-

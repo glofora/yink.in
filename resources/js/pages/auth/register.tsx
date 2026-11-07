@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import PasswordStrengthIndicator, { PasswordMatchIndicator } from '@/components/password-strength-indicator';
+import PasswordStrengthIndicator, {
+    PasswordMatchIndicator,
+} from '@/components/password-strength-indicator';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,7 +36,10 @@ export default function Register({ passwordRules }: Props) {
                     <>
                         <div className="grid gap-4">
                             <div className="grid gap-1.5">
-                                <Label htmlFor="name" className="text-sm font-medium">
+                                <Label
+                                    htmlFor="name"
+                                    className="text-sm font-medium"
+                                >
                                     Full name
                                 </Label>
                                 <Input
@@ -55,7 +60,10 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-1.5">
-                                <Label htmlFor="email" className="text-sm font-medium">
+                                <Label
+                                    htmlFor="email"
+                                    className="text-sm font-medium"
+                                >
                                     Email address
                                 </Label>
                                 <Input
@@ -72,7 +80,10 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-1.5">
-                                <Label htmlFor="password" className="text-sm font-medium">
+                                <Label
+                                    htmlFor="password"
+                                    className="text-sm font-medium"
+                                >
                                     Password
                                 </Label>
                                 <PasswordInput
@@ -85,8 +96,12 @@ export default function Register({ passwordRules }: Props) {
                                     passwordrules={passwordRules}
                                     className="h-11 rounded-xl"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    onKeyUp={(e) => setPassword(e.currentTarget.value)}
+                                    onChange={(e) =>
+                                        setPassword(e.target.value)
+                                    }
+                                    onKeyUp={(e) =>
+                                        setPassword(e.currentTarget.value)
+                                    }
                                 />
                                 <PasswordStrengthIndicator
                                     password={password}
@@ -96,7 +111,10 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-1.5">
-                                <Label htmlFor="password_confirmation" className="text-sm font-medium">
+                                <Label
+                                    htmlFor="password_confirmation"
+                                    className="text-sm font-medium"
+                                >
                                     Confirm password
                                 </Label>
                                 <PasswordInput
@@ -109,8 +127,14 @@ export default function Register({ passwordRules }: Props) {
                                     passwordrules={passwordRules}
                                     className="h-11 rounded-xl"
                                     value={passwordConfirmation}
-                                    onChange={(e) => setPasswordConfirmation(e.target.value)}
-                                    onKeyUp={(e) => setPasswordConfirmation(e.currentTarget.value)}
+                                    onChange={(e) =>
+                                        setPasswordConfirmation(e.target.value)
+                                    }
+                                    onKeyUp={(e) =>
+                                        setPasswordConfirmation(
+                                            e.currentTarget.value,
+                                        )
+                                    }
                                 />
                                 <PasswordMatchIndicator
                                     password={password}
@@ -122,15 +146,18 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="pt-1 pb-1">
-                                <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                                    <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                                    <span>Free forever • Unlimited links • No credit card required</span>
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                                    <span>
+                                        Free forever • Unlimited links • No
+                                        credit card required
+                                    </span>
                                 </div>
                             </div>
 
                             <Button
                                 type="submit"
-                                className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2"
+                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
                                 tabIndex={5}
                                 disabled={processing}
                                 data-test="register-user-button"
@@ -146,11 +173,11 @@ export default function Register({ passwordRules }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-xs text-muted-foreground pt-1">
+                        <div className="pt-1 text-center text-xs text-muted-foreground">
                             Already have an account?{' '}
                             <TextLink
                                 href={login()}
-                                className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+                                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                                 tabIndex={6}
                             >
                                 Log in
@@ -165,5 +192,6 @@ export default function Register({ passwordRules }: Props) {
 
 Register.layout = {
     title: 'Create your account',
-    description: 'Join yink.in to generate fast, trackable short URLs and QR codes',
+    description:
+        'Join yink.in to generate fast, trackable short URLs and QR codes',
 };

@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import PasswordStrengthIndicator, { PasswordMatchIndicator } from '@/components/password-strength-indicator';
+import PasswordStrengthIndicator, {
+    PasswordMatchIndicator,
+} from '@/components/password-strength-indicator';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -59,7 +61,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 passwordrules={passwordRules}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                onKeyUp={(e) => setPassword(e.currentTarget.value)}
+                                onKeyUp={(e) =>
+                                    setPassword(e.currentTarget.value)
+                                }
                             />
                             <PasswordStrengthIndicator
                                 password={password}
@@ -80,8 +84,14 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 placeholder="Confirm password"
                                 passwordrules={passwordRules}
                                 value={passwordConfirmation}
-                                onChange={(e) => setPasswordConfirmation(e.target.value)}
-                                onKeyUp={(e) => setPasswordConfirmation(e.currentTarget.value)}
+                                onChange={(e) =>
+                                    setPasswordConfirmation(e.target.value)
+                                }
+                                onKeyUp={(e) =>
+                                    setPasswordConfirmation(
+                                        e.currentTarget.value,
+                                    )
+                                }
                             />
                             <PasswordMatchIndicator
                                 password={password}
@@ -95,7 +105,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-500/20 transition-all"
+                            className="mt-4 h-11 w-full rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
                             disabled={processing}
                             data-test="reset-password-button"
                         >

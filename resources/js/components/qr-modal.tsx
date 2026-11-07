@@ -35,33 +35,36 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                         <QrCode className="h-5 w-5 text-indigo-500" />
                         QR Code for {link.title || link.display_code}
                     </DialogTitle>
-                    <DialogDescription className="text-sm text-muted-foreground truncate">
+                    <DialogDescription className="truncate text-sm text-muted-foreground">
                         {shortUrl}
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex flex-col items-center justify-center p-6 bg-muted/40 rounded-xl border">
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-neutral-200">
+                <div className="flex flex-col items-center justify-center rounded-xl border bg-muted/40 p-6">
+                    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
                         <img
                             src={qrDownloadUrlSvg}
                             alt={`QR for ${shortUrl}`}
-                            className="w-48 h-48 object-contain"
+                            className="h-48 w-48 object-contain"
                             loading="lazy"
                         />
                     </div>
 
                     <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
                         <span className="font-medium">Resolution:</span>
-                        <div className="inline-flex rounded-md shadow-xs" role="group">
+                        <div
+                            className="inline-flex rounded-md shadow-xs"
+                            role="group"
+                        >
                             {[200, 400, 800].map((s) => (
                                 <button
                                     key={s}
                                     type="button"
                                     onClick={() => setSize(s)}
-                                    className={`px-2.5 py-1 text-xs font-medium border first:rounded-l-md last:rounded-r-md transition-colors ${
+                                    className={`border px-2.5 py-1 text-xs font-medium transition-colors first:rounded-l-md last:rounded-r-md ${
                                         size === s
-                                            ? 'bg-primary text-primary-foreground border-primary'
-                                            : 'bg-background hover:bg-muted text-foreground border-border'
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-background text-foreground hover:bg-muted'
                                     }`}
                                 >
                                     {s}px
@@ -71,23 +74,27 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                     </div>
                 </div>
 
-                <DialogFooter className="flex-col sm:flex-row gap-2 sm:justify-between items-center mt-2">
+                <DialogFooter className="mt-2 flex-col items-center gap-2 sm:flex-row sm:justify-between">
                     <a
                         href={shortUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                     >
                         Visit Link <ExternalLink className="h-3 w-3" />
                     </a>
-                    <div className="flex gap-2 w-full sm:w-auto">
+                    <div className="flex w-full gap-2 sm:w-auto">
                         <a
                             href={qrDownloadUrlSvg}
                             download={`${link.display_code}-qr.svg`}
                             className="flex-1 sm:flex-none"
                         >
-                            <Button variant="outline" size="sm" className="w-full">
-                                <Download className="h-4 w-4 mr-1.5" />
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full"
+                            >
+                                <Download className="mr-1.5 h-4 w-4" />
                                 SVG
                             </Button>
                         </a>
@@ -97,7 +104,7 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                             className="flex-1 sm:flex-none"
                         >
                             <Button size="sm" className="w-full">
-                                <Download className="h-4 w-4 mr-1.5" />
+                                <Download className="mr-1.5 h-4 w-4" />
                                 PNG
                             </Button>
                         </a>
@@ -107,4 +114,3 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
         </Dialog>
     );
 }
-

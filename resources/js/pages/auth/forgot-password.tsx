@@ -41,12 +41,12 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                             <div className="my-4 flex items-center justify-start">
                                 <Button
-                                    className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-500/20 transition-all"
+                                    className="h-11 w-full rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin mr-2" />
+                                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                     )}
                                     Email password reset link
                                 </Button>
@@ -57,7 +57,10 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <div className="space-x-1 text-center text-xs text-muted-foreground">
                     <span>Or, return to</span>
-                    <TextLink href={login()} className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+                    <TextLink
+                        href={login()}
+                        className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
                         log in
                     </TextLink>
                 </div>

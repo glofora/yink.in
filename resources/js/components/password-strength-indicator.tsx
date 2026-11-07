@@ -51,7 +51,8 @@ export function evaluatePassword(password: string, minChars = 8) {
         textColorClass = 'text-emerald-600 dark:text-emerald-400';
     }
 
-    const isValid = hasMinLength && hasUpper && hasLower && hasNumber && hasSpecial;
+    const isValid =
+        hasMinLength && hasUpper && hasLower && hasNumber && hasSpecial;
 
     return {
         hasMinLength,
@@ -86,13 +87,13 @@ export function PasswordMatchIndicator({
     return (
         <div className={cn('pt-1', className)}>
             {matches ? (
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded-lg">
-                    <Check className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>Passwords match</span>
                 </div>
             ) : (
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-lg">
-                    <XCircle className="size-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                    <XCircle className="size-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
                     <span>Passwords do not match</span>
                 </div>
             )}
@@ -127,7 +128,7 @@ export default function PasswordStrengthIndicator({
             {/* Strength Meter Bar */}
             <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-muted-foreground flex items-center gap-1 font-medium">
+                    <span className="flex items-center gap-1 font-medium text-muted-foreground">
                         <ShieldCheck className="size-3.5 text-muted-foreground" />
                         Password Strength
                     </span>
@@ -136,13 +137,15 @@ export default function PasswordStrengthIndicator({
                     </span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-1.5 h-1.5">
+                <div className="grid h-1.5 grid-cols-5 gap-1.5">
                     {[1, 2, 3, 4, 5].map((step) => (
                         <div
                             key={step}
                             className={cn(
                                 'h-full rounded-full transition-all duration-300',
-                                step <= score ? colorClass : 'bg-muted/60 dark:bg-muted/30'
+                                step <= score
+                                    ? colorClass
+                                    : 'bg-muted/60 dark:bg-muted/30',
                             )}
                         />
                     ))}
@@ -150,40 +153,43 @@ export default function PasswordStrengthIndicator({
             </div>
 
             {/* Checklist of rules */}
-            <div className="bg-muted/30 dark:bg-muted/15 border rounded-lg p-2.5 space-y-1.5">
-                <div className="text-[11px] font-medium text-foreground pb-0.5">
+            <div className="space-y-1.5 rounded-lg border bg-muted/30 p-2.5 dark:bg-muted/15">
+                <div className="pb-0.5 text-[11px] font-medium text-foreground">
                     Password Requirements:
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                <div className="grid grid-cols-1 gap-1.5 text-[11px] sm:grid-cols-2">
                     <div
                         className={cn(
                             'flex items-center gap-1.5 transition-colors',
                             hasMinLength
-                                ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                : 'text-muted-foreground'
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {hasMinLength ? (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <Check className="size-3.5 shrink-0 text-emerald-500" />
                         ) : (
-                            <span className="size-1.5 rounded-full bg-muted-foreground/40 shrink-0 mx-1" />
+                            <span className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                         )}
-                        <span>At least {minChars} characters {hasStrongLength ? '(12+ strong)' : ''}</span>
+                        <span>
+                            At least {minChars} characters{' '}
+                            {hasStrongLength ? '(12+ strong)' : ''}
+                        </span>
                     </div>
 
                     <div
                         className={cn(
                             'flex items-center gap-1.5 transition-colors',
                             hasUpper
-                                ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                : 'text-muted-foreground'
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {hasUpper ? (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <Check className="size-3.5 shrink-0 text-emerald-500" />
                         ) : (
-                            <span className="size-1.5 rounded-full bg-muted-foreground/40 shrink-0 mx-1" />
+                            <span className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                         )}
                         <span>Uppercase letter (A-Z)</span>
                     </div>
@@ -192,14 +198,14 @@ export default function PasswordStrengthIndicator({
                         className={cn(
                             'flex items-center gap-1.5 transition-colors',
                             hasLower
-                                ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                : 'text-muted-foreground'
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {hasLower ? (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <Check className="size-3.5 shrink-0 text-emerald-500" />
                         ) : (
-                            <span className="size-1.5 rounded-full bg-muted-foreground/40 shrink-0 mx-1" />
+                            <span className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                         )}
                         <span>Lowercase letter (a-z)</span>
                     </div>
@@ -208,14 +214,14 @@ export default function PasswordStrengthIndicator({
                         className={cn(
                             'flex items-center gap-1.5 transition-colors',
                             hasNumber
-                                ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                : 'text-muted-foreground'
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {hasNumber ? (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <Check className="size-3.5 shrink-0 text-emerald-500" />
                         ) : (
-                            <span className="size-1.5 rounded-full bg-muted-foreground/40 shrink-0 mx-1" />
+                            <span className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                         )}
                         <span>At least one number (0-9)</span>
                     </div>
@@ -224,14 +230,14 @@ export default function PasswordStrengthIndicator({
                         className={cn(
                             'flex items-center gap-1.5 transition-colors sm:col-span-2',
                             hasSpecial
-                                ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                : 'text-muted-foreground'
+                                ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
                         )}
                     >
                         {hasSpecial ? (
-                            <Check className="size-3.5 text-emerald-500 shrink-0" />
+                            <Check className="size-3.5 shrink-0 text-emerald-500" />
                         ) : (
-                            <span className="size-1.5 rounded-full bg-muted-foreground/40 shrink-0 mx-1" />
+                            <span className="mx-1 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
                         )}
                         <span>Special character (!@#$%^&*)</span>
                     </div>
@@ -240,4 +246,3 @@ export default function PasswordStrengthIndicator({
         </div>
     );
 }
-

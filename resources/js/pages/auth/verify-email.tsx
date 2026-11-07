@@ -11,19 +11,21 @@ export default function VerifyEmail({ status }: { status?: string }) {
         <>
             <Head title="Verify Email" />
 
-            <div className="flex flex-col items-center text-center space-y-4">
-                <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+            <div className="flex flex-col items-center space-y-4 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600">
                     <Mail className="h-6 w-6" />
                 </div>
 
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    Thanks for signing up! We've sent a verification link to your email address.
-                    If you didn't receive it, click below and we'll gladly send you another.
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    Thanks for signing up! We've sent a verification link to
+                    your email address. If you didn't receive it, click below
+                    and we'll gladly send you another.
                 </p>
 
                 {status === 'verification-link-sent' && (
-                    <div className="w-full p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        A new verification link has been sent to your email address.
+                    <div className="w-full rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        A new verification link has been sent to your email
+                        address.
                     </div>
                 )}
 
@@ -33,7 +35,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2"
+                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
                             >
                                 {processing ? (
                                     <Spinner />
@@ -48,7 +50,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             <div className="pt-2 text-center">
                                 <TextLink
                                     href={logout()}
-                                    className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+                                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                                 >
                                     <LogOut className="h-3.5 w-3.5" />
                                     Log out of account

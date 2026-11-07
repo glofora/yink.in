@@ -12,7 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { Edit3, Loader2, Calendar, Link as LinkIcon, CheckCircle2, XCircle } from 'lucide-react';
+import {
+    Edit3,
+    Loader2,
+    Calendar,
+    Link as LinkIcon,
+    CheckCircle2,
+    XCircle,
+} from 'lucide-react';
 import type { LinkItem } from '@/types';
 
 interface EditLinkModalProps {
@@ -76,11 +83,17 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
             return;
         }
 
-        setSlugStatus((prev) => ({ ...prev, checking: true, message: 'Checking...' }));
+        setSlugStatus((prev) => ({
+            ...prev,
+            checking: true,
+            message: 'Checking...',
+        }));
 
         const timer = setTimeout(async () => {
             try {
-                const res = await fetch(`/links/check-slug?slug=${encodeURIComponent(slug)}&ignore_id=${link.id}`);
+                const res = await fetch(
+                    `/links/check-slug?slug=${encodeURIComponent(slug)}&ignore_id=${link.id}`,
+                );
                 const json = await res.json();
                 setSlugStatus({
                     checking: false,
@@ -88,7 +101,11 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                     message: json.message,
                 });
             } catch {
-                setSlugStatus({ checking: false, available: null, message: '' });
+                setSlugStatus({
+                    checking: false,
+                    available: null,
+                    message: '',
+                });
             }
         }, 350);
 
@@ -127,71 +144,105 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                         Edit Link Details
                     </DialogTitle>
                     <DialogDescription>
-                        Update destination URL, title, custom slug, or expiration date.
+                        Update destination URL, title, custom slug, or
+                        expiration date.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     <div className="space-y-1.5">
                         <Label htmlFor={urlId} className="text-sm font-medium">
-                            Destination URL <span className="text-destructive">*</span>
+                            Destination URL{' '}
+                            <span className="text-destructive">*</span>
                         </Label>
                         <div className="relative">
                             <Input
                                 id={urlId}
                                 type="url"
                                 value={data.original_url}
-                                onChange={(e) => setData('original_url', e.target.value)}
+                                onChange={(e) =>
+                                    setData('original_url', e.target.value)
+                                }
                                 required
                             />
-                            <LinkIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <LinkIcon className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         </div>
-                        {errors.original_url && <p className="text-xs text-destructive">{errors.original_url}</p>}
+                        {errors.original_url && (
+                            <p className="text-xs text-destructive">
+                                {errors.original_url}
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor={titleId} className="text-sm font-medium">Link Title</Label>
+                        <Label
+                            htmlFor={titleId}
+                            className="text-sm font-medium"
+                        >
+                            Link Title
+                        </Label>
                         <Input
                             id={titleId}
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
                         />
-                        {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
+                        {errors.title && (
+                            <p className="text-xs text-destructive">
+                                {errors.title}
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor={slugId} className="flex items-center justify-between text-sm font-medium">
+                        <Label
+                            htmlFor={slugId}
+                            className="flex items-center justify-between text-sm font-medium"
+                        >
                             <span>Custom Slug</span>
                             {slugStatus.checking && (
-                                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                    <Loader2 className="h-3 w-3 animate-spin" /> Checking
+                                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Loader2 className="h-3 w-3 animate-spin" />{' '}
+                                    Checking
                                 </span>
                             )}
-                            {!slugStatus.checking && slugStatus.available === true && (
-                                <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
-                                    <CheckCircle2 className="h-3.5 w-3.5" /> Available
-                                </span>
-                            )}
-                            {!slugStatus.checking && slugStatus.available === false && (
-                                <span className="text-xs text-destructive flex items-center gap-1 font-medium">
-                                    <XCircle className="h-3.5 w-3.5" /> Taken
-                                </span>
-                            )}
+                            {!slugStatus.checking &&
+                                slugStatus.available === true && (
+                                    <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                        <CheckCircle2 className="h-3.5 w-3.5" />{' '}
+                                        Available
+                                    </span>
+                                )}
+                            {!slugStatus.checking &&
+                                slugStatus.available === false && (
+                                    <span className="flex items-center gap-1 text-xs font-medium text-destructive">
+                                        <XCircle className="h-3.5 w-3.5" />{' '}
+                                        Taken
+                                    </span>
+                                )}
                         </Label>
                         <Input
                             id={slugId}
                             type="text"
                             value={data.custom_slug}
-                            onChange={(e) => setData('custom_slug', e.target.value)}
+                            onChange={(e) =>
+                                setData('custom_slug', e.target.value)
+                            }
                             placeholder={link.short_code}
                             className="font-mono text-sm"
                         />
-                        {errors.custom_slug && <p className="text-xs text-destructive">{errors.custom_slug}</p>}
+                        {errors.custom_slug && (
+                            <p className="text-xs text-destructive">
+                                {errors.custom_slug}
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor={expireId} className="flex items-center gap-1 text-sm font-medium">
+                        <Label
+                            htmlFor={expireId}
+                            className="flex items-center gap-1 text-sm font-medium"
+                        >
                             <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                             Expiration Date
                         </Label>
@@ -199,9 +250,15 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                             id={expireId}
                             type="datetime-local"
                             value={data.expires_at}
-                            onChange={(e) => setData('expires_at', e.target.value)}
+                            onChange={(e) =>
+                                setData('expires_at', e.target.value)
+                            }
                         />
-                        {errors.expires_at && <p className="text-xs text-destructive">{errors.expires_at}</p>}
+                        {errors.expires_at && (
+                            <p className="text-xs text-destructive">
+                                {errors.expires_at}
+                            </p>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-2 pt-2">
@@ -209,19 +266,33 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                             type="checkbox"
                             id="is_active_toggle"
                             checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
+                            onChange={(e) =>
+                                setData('is_active', e.target.checked)
+                            }
                             className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                         />
-                        <Label htmlFor="is_active_toggle" className="text-sm font-medium cursor-pointer">
+                        <Label
+                            htmlFor="is_active_toggle"
+                            className="cursor-pointer text-sm font-medium"
+                        >
                             Link is active and accepting redirects
                         </Label>
                     </div>
 
                     <DialogFooter className="pt-2">
-                        <Button type="button" variant="outline" onClick={onClose}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={processing || slugStatus.available === false}>
+                        <Button
+                            type="submit"
+                            disabled={
+                                processing || slugStatus.available === false
+                            }
+                        >
                             {processing ? 'Saving...' : 'Save Changes'}
                         </Button>
                     </DialogFooter>
@@ -230,4 +301,3 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
         </Dialog>
     );
 }
-

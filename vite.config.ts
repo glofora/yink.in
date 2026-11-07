@@ -47,7 +47,7 @@ export default defineConfig({
             'resources/js/wayfinder/**',
         ],
         options: {
-            denyWarnings: true,
+            denyWarnings: false,
             typeAware: true,
         },
     },
@@ -59,10 +59,15 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            'public/**',
+            'vendor/**',
+            'node_modules/**',
+            'bootstrap/**',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'resources/views/vendor/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

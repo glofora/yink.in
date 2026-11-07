@@ -2,8 +2,13 @@ export function truncateUrl(url: string, maxLength: number = 45): string {
     if (!url) return '';
     try {
         const parsed = new URL(url);
-        const display = parsed.hostname + (parsed.pathname !== '/' ? parsed.pathname : '') + parsed.search;
-        return display.length > maxLength ? display.slice(0, maxLength) + '…' : display;
+        const display =
+            parsed.hostname +
+            (parsed.pathname !== '/' ? parsed.pathname : '') +
+            parsed.search;
+        return display.length > maxLength
+            ? display.slice(0, maxLength) + '…'
+            : display;
     } catch {
         return url.length > maxLength ? url.slice(0, maxLength) + '…' : url;
     }
@@ -39,4 +44,3 @@ export function getCountryFlag(code: string): string {
         return '🌐';
     }
 }
-

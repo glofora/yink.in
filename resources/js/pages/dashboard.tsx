@@ -64,7 +64,7 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                 item.title?.toLowerCase().includes(q) ||
                 item.short_code.toLowerCase().includes(q) ||
                 item.custom_slug?.toLowerCase().includes(q) ||
-                item.original_url.toLowerCase().includes(q)
+                item.original_url.toLowerCase().includes(q),
         );
     }, [links.data, searchTerm]);
 
@@ -85,10 +85,10 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success(
-                        link.is_active ? 'Link deactivated' : 'Link activated'
+                        link.is_active ? 'Link deactivated' : 'Link activated',
                     );
                 },
-            }
+            },
         );
     };
 
@@ -97,7 +97,7 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
         router.get(
             '/dashboard',
             { search: searchTerm },
-            { preserveState: true, replace: true }
+            { preserveState: true, replace: true },
         );
     };
 
@@ -105,21 +105,22 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
         <>
             <Head title="Dashboard - Link Management" />
 
-            <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 max-w-7xl mx-auto w-full">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
                 {/* Header & Quick Action */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-5">
+                <div className="flex flex-col items-start justify-between gap-4 border-b pb-5 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+                        <h1 className="text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
                             Links & Analytics
                         </h1>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Create, manage, and track real-time performance of your short URLs.
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Create, manage, and track real-time performance of
+                            your short URLs.
                         </p>
                     </div>
 
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-2 px-4 py-2 font-medium"
+                        className="flex items-center gap-2 bg-indigo-600 px-4 py-2 font-medium text-white shadow-sm hover:bg-indigo-700"
                     >
                         <Plus className="h-4 w-4" />
                         Create Short Link
@@ -127,9 +128,9 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                 </div>
 
                 {/* Aggregate Metric Stats */}
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-                    <Card className="shadow-xs hover:border-border/80 transition-colors">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <Card className="shadow-xs transition-colors hover:border-border/80">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Total Links
                             </CardTitle>
@@ -139,14 +140,14 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                             <div className="text-2xl font-bold">
                                 {formatNumber(stats.total_links)}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 Managed across your account
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs hover:border-border/80 transition-colors">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <Card className="shadow-xs transition-colors hover:border-border/80">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Total Clicks
                             </CardTitle>
@@ -156,14 +157,14 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                             <div className="text-2xl font-bold">
                                 {formatNumber(stats.total_clicks)}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 Real-time aggregate redirects
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs hover:border-border/80 transition-colors">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <Card className="shadow-xs transition-colors hover:border-border/80">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Active Links
                             </CardTitle>
@@ -173,7 +174,7 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                             <div className="text-2xl font-bold">
                                 {formatNumber(stats.active_links)}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 Currently routing live traffic
                             </p>
                         </CardContent>
@@ -181,32 +182,38 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                 </div>
 
                 {/* Search Bar & Filters */}
-                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                    <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+                    <form
+                        onSubmit={handleSearchSubmit}
+                        className="relative max-w-md flex-1"
+                    >
+                        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             placeholder="Filter by title, slug, or destination..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-9 pr-4 text-sm"
+                            className="pr-4 pl-9 text-sm"
                         />
                     </form>
 
-                    <div className="text-xs text-muted-foreground self-center">
-                        Showing {filteredLinks.length} of {links.total} total links
+                    <div className="self-center text-xs text-muted-foreground">
+                        Showing {filteredLinks.length} of {links.total} total
+                        links
                     </div>
                 </div>
 
                 {/* Link Feed / List */}
                 <div className="space-y-3">
                     {filteredLinks.length === 0 ? (
-                        <Card className="p-12 text-center border-dashed">
-                            <div className="flex flex-col items-center justify-center space-y-3 max-w-sm mx-auto">
-                                <div className="p-3 bg-muted rounded-full">
+                        <Card className="border-dashed p-12 text-center">
+                            <div className="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
+                                <div className="rounded-full bg-muted p-3">
                                     <Link2 className="h-6 w-6 text-muted-foreground" />
                                 </div>
-                                <h3 className="text-base font-semibold">No links found</h3>
+                                <h3 className="text-base font-semibold">
+                                    No links found
+                                </h3>
                                 <p className="text-xs text-muted-foreground">
                                     {searchTerm
                                         ? `No short links matching "${searchTerm}". Try a different search.`
@@ -215,9 +222,9 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                 <Button
                                     onClick={() => setIsCreateOpen(true)}
                                     size="sm"
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white mt-2"
+                                    className="mt-2 bg-indigo-600 text-white hover:bg-indigo-700"
                                 >
-                                    <Plus className="h-4 w-4 mr-1.5" />
+                                    <Plus className="mr-1.5 h-4 w-4" />
                                     Create Short Link
                                 </Button>
                             </div>
@@ -231,40 +238,47 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                             return (
                                 <Card
                                     key={link.id}
-                                    className="overflow-hidden shadow-2xs hover:shadow-sm transition-shadow border border-border/70"
+                                    className="overflow-hidden border border-border/70 shadow-2xs transition-shadow hover:shadow-sm"
                                 >
                                     <CardContent className="p-4 sm:p-5">
-                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                                             {/* Link Info */}
-                                            <div className="space-y-1.5 min-w-0 flex-1">
+                                            <div className="min-w-0 flex-1 space-y-1.5">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="font-semibold text-base text-foreground truncate">
-                                                        {link.title || link.display_code}
+                                                    <span className="truncate text-base font-semibold text-foreground">
+                                                        {link.title ||
+                                                            link.display_code}
                                                     </span>
 
                                                     {/* Status Badges */}
                                                     {!link.is_active ? (
-                                                        <Badge variant="outline" className="text-muted-foreground border-border text-xs">
+                                                        <Badge
+                                                            variant="outline"
+                                                            className="border-border text-xs text-muted-foreground"
+                                                        >
                                                             Paused
                                                         </Badge>
                                                     ) : isExpired ? (
-                                                        <Badge variant="destructive" className="text-xs">
+                                                        <Badge
+                                                            variant="destructive"
+                                                            className="text-xs"
+                                                        >
                                                             Expired
                                                         </Badge>
                                                     ) : (
-                                                        <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs">
+                                                        <Badge className="border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400">
                                                             Active
                                                         </Badge>
                                                     )}
                                                 </div>
 
                                                 {/* Short URL & Copy */}
-                                                <div className="flex items-center gap-2 flex-wrap">
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <a
                                                         href={link.short_url}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                                                        className="flex items-center gap-1 font-mono text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                                                     >
                                                         {link.short_url}
                                                         <ExternalLink className="h-3 w-3" />
@@ -272,11 +286,14 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
 
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleCopy(link)}
-                                                        className="p-1 text-muted-foreground hover:text-foreground rounded transition-colors"
+                                                        onClick={() =>
+                                                            handleCopy(link)
+                                                        }
+                                                        className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
                                                         title="Copy short link"
                                                     >
-                                                        {copiedId === link.id ? (
+                                                        {copiedId ===
+                                                        link.id ? (
                                                             <Check className="h-3.5 w-3.5 text-emerald-600" />
                                                         ) : (
                                                             <Copy className="h-3.5 w-3.5" />
@@ -285,43 +302,62 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                                 </div>
 
                                                 {/* Destination URL */}
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                                                    <span className="font-medium text-foreground/70 shrink-0">Destination:</span>
+                                                <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                                                    <span className="shrink-0 font-medium text-foreground/70">
+                                                        Destination:
+                                                    </span>
                                                     <a
                                                         href={link.original_url}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="truncate hover:text-foreground transition-colors"
-                                                        title={link.original_url}
+                                                        className="truncate transition-colors hover:text-foreground"
+                                                        title={
+                                                            link.original_url
+                                                        }
                                                     >
-                                                        {truncateUrl(link.original_url, 60)}
+                                                        {truncateUrl(
+                                                            link.original_url,
+                                                            60,
+                                                        )}
                                                     </a>
                                                 </div>
 
                                                 {/* Metadata footer */}
                                                 <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
                                                     <span className="flex items-center gap-1">
-                                                        <Calendar className="h-3 w-3" /> {formatDate(link.created_at)}
+                                                        <Calendar className="h-3 w-3" />{' '}
+                                                        {formatDate(
+                                                            link.created_at,
+                                                        )}
                                                     </span>
                                                     {link.expires_at && (
                                                         <span className="flex items-center gap-1">
-                                                            Expires: {formatDate(link.expires_at)}
+                                                            Expires:{' '}
+                                                            {formatDate(
+                                                                link.expires_at,
+                                                            )}
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
 
                                             {/* Metrics & Actions */}
-                                            <div className="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0">
+                                            <div className="flex items-center justify-between gap-3 border-t pt-3 md:justify-end md:border-t-0 md:pt-0">
                                                 {/* Click Counter Pill */}
                                                 <Link
                                                     href={`/analytics/${link.id}`}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 hover:bg-muted text-xs font-semibold text-foreground transition-colors border"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
                                                     title="View detailed analytics"
                                                 >
                                                     <BarChart3 className="h-3.5 w-3.5 text-indigo-500" />
-                                                    <span>{formatNumber(link.total_clicks)}</span>
-                                                    <span className="text-muted-foreground font-normal">clicks</span>
+                                                    <span>
+                                                        {formatNumber(
+                                                            link.total_clicks,
+                                                        )}
+                                                    </span>
+                                                    <span className="font-normal text-muted-foreground">
+                                                        clicks
+                                                    </span>
                                                 </Link>
 
                                                 {/* Action Buttons */}
@@ -329,7 +365,9 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={() => setQrLink(link)}
+                                                        onClick={() =>
+                                                            setQrLink(link)
+                                                        }
                                                         title="QR Code & Download"
                                                         className="h-8 w-8 p-0"
                                                     >
@@ -339,8 +377,16 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={() => handleToggleActive(link)}
-                                                        title={link.is_active ? 'Pause link' : 'Activate link'}
+                                                        onClick={() =>
+                                                            handleToggleActive(
+                                                                link,
+                                                            )
+                                                        }
+                                                        title={
+                                                            link.is_active
+                                                                ? 'Pause link'
+                                                                : 'Activate link'
+                                                        }
                                                         className={`h-8 w-8 p-0 ${
                                                             link.is_active
                                                                 ? 'text-emerald-600 hover:text-emerald-700'
@@ -353,7 +399,9 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={() => setEditingLink(link)}
+                                                        onClick={() =>
+                                                            setEditingLink(link)
+                                                        }
                                                         title="Edit destination"
                                                         className="h-8 w-8 p-0"
                                                     >
@@ -363,7 +411,11 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={() => setDeletingLink(link)}
+                                                        onClick={() =>
+                                                            setDeletingLink(
+                                                                link,
+                                                            )
+                                                        }
                                                         title="Delete link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     >
@@ -388,24 +440,43 @@ export default function Dashboard({ links, filters, stats }: DashboardProps) {
                         <div className="flex items-center gap-2">
                             {links.prev_page_url ? (
                                 <Link href={links.prev_page_url} preserveScroll>
-                                    <Button variant="outline" size="sm" className="h-8 gap-1">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 gap-1"
+                                    >
                                         <ChevronLeft className="h-4 w-4" /> Prev
                                     </Button>
                                 </Link>
                             ) : (
-                                <Button variant="outline" size="sm" disabled className="h-8 gap-1">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled
+                                    className="h-8 gap-1"
+                                >
                                     <ChevronLeft className="h-4 w-4" /> Prev
                                 </Button>
                             )}
 
                             {links.next_page_url ? (
                                 <Link href={links.next_page_url} preserveScroll>
-                                    <Button variant="outline" size="sm" className="h-8 gap-1">
-                                        Next <ChevronRight className="h-4 w-4" />
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 gap-1"
+                                    >
+                                        Next{' '}
+                                        <ChevronRight className="h-4 w-4" />
                                     </Button>
                                 </Link>
                             ) : (
-                                <Button variant="outline" size="sm" disabled className="h-8 gap-1">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled
+                                    className="h-8 gap-1"
+                                >
                                     Next <ChevronRight className="h-4 w-4" />
                                 </Button>
                             )}

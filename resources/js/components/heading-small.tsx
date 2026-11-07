@@ -9,4 +9,3 @@ export default function HeadingSmall({
 }) {
     return <Heading variant="small" title={title} description={description} />;
 }
-
