@@ -137,7 +137,7 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="max-h-[90vh] w-full max-w-lg overflow-x-hidden overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-lg font-bold">
                         <Edit3 className="h-5 w-5 text-indigo-500" />
@@ -149,13 +149,16 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4 py-2">
-                    <div className="space-y-1.5">
+                <form
+                    onSubmit={handleSubmit}
+                    className="w-full max-w-full min-w-0 space-y-4 overflow-hidden py-2"
+                >
+                    <div className="min-w-0 space-y-1.5">
                         <Label htmlFor={urlId} className="text-sm font-medium">
                             Destination URL{' '}
                             <span className="text-destructive">*</span>
                         </Label>
-                        <div className="relative">
+                        <div className="relative min-w-0">
                             <Input
                                 id={urlId}
                                 type="url"
@@ -163,6 +166,7 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                                 onChange={(e) =>
                                     setData('original_url', e.target.value)
                                 }
+                                className="w-full min-w-0 pr-10 font-mono text-sm"
                                 required
                             />
                             <LinkIcon className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

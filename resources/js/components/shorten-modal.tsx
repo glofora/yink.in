@@ -195,7 +195,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
             open={isOpen}
             onOpenChange={(open) => !open && handleModalClose()}
         >
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[90vh] w-full max-w-lg overflow-x-hidden overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-xl font-bold">
                         <Sparkles className="h-5 w-5 text-indigo-500" />
@@ -207,9 +207,12 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4 py-2">
+                <form
+                    onSubmit={handleSubmit}
+                    className="w-full max-w-full min-w-0 space-y-4 overflow-hidden py-2"
+                >
                     {/* Destination URL */}
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 space-y-1.5">
                         <Label
                             htmlFor={urlInputId}
                             className="flex items-center justify-between text-sm font-medium"
@@ -225,7 +228,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                 </span>
                             )}
                         </Label>
-                        <div className="relative">
+                        <div className="relative min-w-0">
                             <Input
                                 id={urlInputId}
                                 type="url"
@@ -234,7 +237,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                 onChange={(e) =>
                                     setData('original_url', e.target.value)
                                 }
-                                className={`pr-10 ${
+                                className={`w-full min-w-0 pr-10 font-mono text-sm ${
                                     !urlStatus.valid
                                         ? 'border-destructive focus-visible:ring-destructive'
                                         : ''
@@ -316,8 +319,8 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                     </span>
                                 )}
                         </Label>
-                        <div className="flex rounded-md shadow-xs">
-                            <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 font-mono text-xs text-muted-foreground">
+                        <div className="flex min-w-0 rounded-md shadow-xs">
+                            <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 font-mono text-xs text-muted-foreground">
                                 {typeof window !== 'undefined'
                                     ? `${window.location.host}/`
                                     : 'yink.in/'}
@@ -330,7 +333,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                 onChange={(e) =>
                                     setData('custom_slug', e.target.value)
                                 }
-                                className="rounded-l-none font-mono text-sm"
+                                className="min-w-0 flex-1 rounded-l-none font-mono text-sm"
                                 maxLength={60}
                             />
                         </div>
@@ -349,7 +352,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                     </div>
 
                     {/* Optional Expiration Date */}
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 space-y-1.5">
                         <Label
                             htmlFor={expireInputId}
                             className="flex items-center gap-1 text-sm font-medium"
@@ -368,6 +371,7 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                                 setData('expires_at', e.target.value)
                             }
                             min={new Date().toISOString().slice(0, 16)}
+                            className="w-full min-w-0"
                         />
                         {errors.expires_at && (
                             <p className="text-xs text-destructive">
@@ -377,20 +381,28 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                     </div>
 
                     {/* Interactive Preview Card */}
-                    <div className="flex items-center gap-4 rounded-xl border border-border/80 bg-muted/50 p-3.5">
+                    <div className="flex max-w-full min-w-0 items-center gap-3.5 overflow-hidden rounded-xl border border-border/80 bg-muted/50 p-3.5">
                         <div className="shrink-0 rounded-lg border bg-white p-2 shadow-xs">
-                            <QrCode className="h-12 w-12 text-slate-800" />
+                            <QrCode className="h-10 w-10 text-slate-800" />
                         </div>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 overflow-hidden">
                             <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                <Eye className="h-3 w-3" /> Live Short URL
-                                Preview
+                                <Eye className="h-3 w-3 shrink-0" /> Live Short
+                                URL Preview
                             </div>
                             <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
                                 {previewShortUrl}
                             </div>
-                            <div className="truncate text-xs text-muted-foreground">
-                                ➔{' '}
+                            <div
+                                className="truncate font-mono text-xs text-muted-foreground"
+                                title={
+                                    data.original_url ||
+                                    'Target URL destination will resolve here'
+                                }
+                            >
+                                <span className="text-muted-foreground/70">
+                                    ➔
+                                </span>{' '}
                                 {data.original_url ||
                                     'Target URL destination will resolve here'}
                             </div>
