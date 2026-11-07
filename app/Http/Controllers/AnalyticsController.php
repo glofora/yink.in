@@ -6,11 +6,13 @@ use App\Models\Click;
 use App\Models\Link;
 use App\Services\QrCodeService;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnalyticsController extends Controller
 {
@@ -114,6 +116,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'name' => $item->channel ?: 'Direct',
                     'count' => $count,
@@ -131,6 +134,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'domain' => $item->referrer_domain ?: 'Direct / Search / Other',
                     'count' => $count,
@@ -148,6 +152,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'code' => $item->country_code ?: 'XX',
                     'name' => $item->country_name ?: ($item->country_code === 'XX' ? 'Unknown' : $item->country_code),
@@ -167,6 +172,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'city' => $item->city,
                     'country_code' => $item->country_code ?: 'XX',
@@ -186,6 +192,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'name' => $item->language_name ?: $item->language,
                     'code' => $item->language ?: 'en',
@@ -205,6 +212,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'name' => $item->utm_campaign,
                     'count' => $count,
@@ -223,6 +231,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'name' => $item->utm_source,
                     'count' => $count,
@@ -239,6 +248,7 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
+
                 return [
                     'name' => ucfirst($item->device_type),
                     'count' => $count,
@@ -257,7 +267,8 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
-                $label = $item->browser . ($item->browser_version ? ' ' . explode('.', $item->browser_version)[0] : '');
+                $label = $item->browser.($item->browser_version ? ' '.explode('.', $item->browser_version)[0] : '');
+
                 return [
                     'name' => $label,
                     'browser' => $item->browser,
@@ -278,7 +289,8 @@ class AnalyticsController extends Controller
             ->map(function ($item) use ($totalClicks) {
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
-                $label = $item->os . ($item->os_version ? ' ' . explode('.', $item->os_version)[0] : '');
+                $label = $item->os.($item->os_version ? ' '.explode('.', $item->os_version)[0] : '');
+
                 return [
                     'name' => $label,
                     'os' => $item->os,
@@ -302,12 +314,12 @@ class AnalyticsController extends Controller
                     'channel' => $click->channel ?: 'Direct',
                     'device_type' => $click->device_type,
                     'device_brand' => $click->device_brand,
-                    'browser' => $click->browser . ($click->browser_version ? ' ' . explode('.', $click->browser_version)[0] : ''),
-                    'os' => $click->os . ($click->os_version ? ' ' . explode('.', $click->os_version)[0] : ''),
+                    'browser' => $click->browser.($click->browser_version ? ' '.explode('.', $click->browser_version)[0] : ''),
+                    'os' => $click->os.($click->os_version ? ' '.explode('.', $click->os_version)[0] : ''),
                     'language' => $click->language_name ?: $click->language,
                     'screen_resolution' => $click->screen_resolution,
                     'referrer' => $click->referrer_domain ?: 'Direct',
-                    'ip_preview' => substr($click->ip_hash, 0, 8) . '...',
+                    'ip_preview' => substr($click->ip_hash, 0, 8).'...',
                     'clicked_at' => $click->clicked_at?->diffForHumans() ?? 'Just now',
                     'clicked_at_exact' => $click->clicked_at?->toIso8601String() ?? '',
                 ];
@@ -346,13 +358,13 @@ class AnalyticsController extends Controller
     /**
      * Export raw click analytics stream as CSV.
      */
-    public function exportCsv(Request $request, Link $link): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportCsv(Request $request, Link $link): StreamedResponse
     {
         if ($link->user_id !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
 
-        $fileName = 'clicks_' . ($link->custom_slug ?: $link->short_code) . '_' . date('Y-m-d') . '.csv';
+        $fileName = 'clicks_'.($link->custom_slug ?: $link->short_code).'_'.date('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($link) {
             $handle = fopen('php://output', 'w');
@@ -415,7 +427,7 @@ class AnalyticsController extends Controller
      *
      * @return array<int, array{label: string, clicks: int}>
      */
-    protected function buildTrendData(Link $link, string $timeframe, ?\Carbon\CarbonInterface $startDate, \Carbon\CarbonInterface $endDate): array
+    protected function buildTrendData(Link $link, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $endDate): array
     {
         $driver = DB::connection()->getDriverName();
 
@@ -470,7 +482,7 @@ class AnalyticsController extends Controller
 
         $dateExpr = $driver === 'sqlite'
             ? "strftime('%Y-%m-%d', clicked_at)"
-            : "DATE(clicked_at)";
+            : 'DATE(clicked_at)';
 
         $results = $query
             ->select(DB::raw("{$dateExpr} as bucket"), DB::raw('count(*) as count'))

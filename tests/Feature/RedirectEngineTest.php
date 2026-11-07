@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Jobs\ProcessClickJob;
-use App\Models\Click;
 use App\Models\Link;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

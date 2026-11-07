@@ -9,7 +9,7 @@ class QrCodeServiceTest extends TestCase
 {
     public function test_can_generate_svg_and_png(): void
     {
-        $service = new QrCodeService();
+        $service = new QrCodeService;
         $svg = $service->generateSvg('https://yink.in/test', 200);
         $this->assertStringContainsString('<svg', $svg);
 
@@ -18,4 +18,3 @@ class QrCodeServiceTest extends TestCase
         $this->assertStringStartsWith("\x89PNG", $png);
     }
 }
-

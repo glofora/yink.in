@@ -63,7 +63,7 @@ class ApiKey extends Model
      */
     public static function generateSecret(): string
     {
-        return 'yink_live_' . Str::random(40);
+        return 'yink_live_'.Str::random(40);
     }
 
     /**
@@ -73,7 +73,8 @@ class ApiKey extends Model
     {
         $prefix = substr($secret, 0, 10);
         $suffix = substr($secret, -4);
-        return $prefix . '...' . $suffix;
+
+        return $prefix.'...'.$suffix;
     }
 
     /**
@@ -200,4 +201,3 @@ class ApiKey extends Model
         ];
     }
 }
-

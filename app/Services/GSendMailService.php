@@ -19,10 +19,10 @@ class GSendMailService
      *   "attachments": []
      * }
      *
-     * @param string|array $to Recipient email address or list of addresses
-     * @param string $subject Email subject line
-     * @param string $customContent Raw HTML or text body content
-     * @param array $attachments Array of attachments (defaults to empty)
+     * @param  string|array  $to  Recipient email address or list of addresses
+     * @param  string  $subject  Email subject line
+     * @param  string  $customContent  Raw HTML or text body content
+     * @param  array  $attachments  Array of attachments (defaults to empty)
      * @return array Result status and API response data
      */
     public static function send(
@@ -36,6 +36,7 @@ class GSendMailService
 
         if (empty($apiKey)) {
             Log::warning('[gSend] GSEND_API_KEY is not configured in .env.');
+
             return [
                 'success' => false,
                 'error' => 'GSEND_API_KEY is not configured in .env',
@@ -68,8 +69,8 @@ class GSendMailService
                 ];
             }
 
-            $errorMessage = $response->json('error') ?? $response->json('message') ?? ('API request failed with status ' . $response->status());
-            Log::error('[gSend] API dispatch error: ' . $errorMessage, [
+            $errorMessage = $response->json('error') ?? $response->json('message') ?? ('API request failed with status '.$response->status());
+            Log::error('[gSend] API dispatch error: '.$errorMessage, [
                 'status' => $response->status(),
                 'response' => $response->body(),
             ]);
@@ -80,7 +81,7 @@ class GSendMailService
                 'error' => $errorMessage,
             ];
         } catch (Exception $e) {
-            Log::error('[gSend] Connection exception: ' . $e->getMessage());
+            Log::error('[gSend] Connection exception: '.$e->getMessage());
 
             return [
                 'success' => false,

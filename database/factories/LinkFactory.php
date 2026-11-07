@@ -33,4 +33,3 @@ class LinkFactory extends Factory
         ];
     }
 }
-

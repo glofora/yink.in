@@ -165,4 +165,3 @@ class AdminLimitRequestController extends Controller
         return back()->with('success', "Limit request #{$limitRequest->id} updated successfully.");
     }
 }
-

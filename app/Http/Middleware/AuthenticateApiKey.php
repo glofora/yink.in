@@ -66,4 +66,3 @@ class AuthenticateApiKey
         return $next($request);
     }
 }
-

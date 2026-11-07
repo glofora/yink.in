@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -53,9 +54,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Get the links created by this user.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Link, $this>
+     * @return HasMany<Link, $this>
      */
-    public function links(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function links(): HasMany
     {
         return $this->hasMany(Link::class);
     }
@@ -63,9 +64,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Get the API keys associated with this user.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ApiKey, $this>
+     * @return HasMany<ApiKey, $this>
      */
-    public function apiKeys(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function apiKeys(): HasMany
     {
         return $this->hasMany(ApiKey::class);
     }
@@ -81,9 +82,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Get API key limit extension requests submitted by this user.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ApiKeyLimitRequest, $this>
+     * @return HasMany<ApiKeyLimitRequest, $this>
      */
-    public function limitRequests(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function limitRequests(): HasMany
     {
         return $this->hasMany(ApiKeyLimitRequest::class);
     }

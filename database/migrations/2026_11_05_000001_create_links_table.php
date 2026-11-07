@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->text('original_url');
-            
+
             $isMysql = DB::connection()->getDriverName() === 'mysql';
             $shortCodeCol = $table->string('short_code', 12);
             if ($isMysql) {
@@ -43,4 +43,3 @@ return new class extends Migration
         Schema::dropIfExists('links');
     }
 };
-

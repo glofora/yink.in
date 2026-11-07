@@ -186,4 +186,3 @@ class LinkManagementTest extends TestCase
         $this->assertStringContainsString('image/png', $resPng->headers->get('Content-Type') ?? '');
     }
 }
-

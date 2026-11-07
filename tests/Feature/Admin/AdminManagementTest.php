@@ -240,7 +240,7 @@ class AdminManagementTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('success');
 
-        Mail::assertSent(AdminLimitRequestNotification::class, function ($mail) use ($admin) {
+        Mail::assertSent(AdminLimitRequestNotification::class, function ($mail) {
             return $mail->hasTo('admin@yink.in')
                 && $mail->limitRequest->requested_daily_limit === 500
                 && $mail->limitRequest->requested_monthly_limit === 15000;
@@ -298,4 +298,3 @@ class AdminManagementTest extends TestCase
         $this->assertEquals(75000, $freshKey->monthly_limit);
     }
 }
-

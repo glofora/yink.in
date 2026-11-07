@@ -57,7 +57,8 @@ class Link extends Model
     public function getShortUrlAttribute(): string
     {
         $code = $this->display_code;
-        return url('/' . $code);
+
+        return url('/'.$code);
     }
 
     public function isExpired(): bool
@@ -70,4 +71,3 @@ class Link extends Model
         return $this->is_active && ! $this->isExpired();
     }
 }
-

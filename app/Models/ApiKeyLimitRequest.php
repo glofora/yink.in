@@ -65,4 +65,3 @@ class ApiKeyLimitRequest extends Model
         return $this->status === 'rejected';
     }
 }
-

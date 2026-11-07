@@ -31,6 +31,7 @@ class MakeAdminCommand extends Command
 
         if (! $user) {
             $this->error("User with email [{$email}] not found.");
+
             return Command::FAILURE;
         }
 
@@ -44,4 +45,3 @@ class MakeAdminCommand extends Command
         return Command::SUCCESS;
     }
 }
-

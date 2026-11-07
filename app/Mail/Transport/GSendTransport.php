@@ -34,6 +34,7 @@ class GSendTransport extends AbstractTransport
                 'to' => array_map(fn ($addr) => $addr->getAddress(), $email->getTo()),
                 'subject' => $email->getSubject(),
             ]);
+
             return;
         }
 
@@ -71,12 +72,12 @@ class GSendTransport extends AbstractTransport
 
             if ($response->failed()) {
                 $errorMsg = $response->json('error') ?? $response->json('message') ?? $response->body();
-                Log::error('[gSend] Dispatch failed: ' . $errorMsg, [
+                Log::error('[gSend] Dispatch failed: '.$errorMsg, [
                     'status' => $response->status(),
                     'endpoint' => $this->endpoint,
                 ]);
 
-                throw new TransportException('[gSend] Mail gateway returned error: ' . $errorMsg);
+                throw new TransportException('[gSend] Mail gateway returned error: '.$errorMsg);
             }
 
             Log::info('[gSend] Mail delivered successfully via gSend API.', [
@@ -89,8 +90,8 @@ class GSendTransport extends AbstractTransport
                 throw $e;
             }
 
-            Log::error('[gSend] Network exception: ' . $e->getMessage());
-            throw new TransportException('[gSend] Could not connect to mail gateway: ' . $e->getMessage(), 0, $e);
+            Log::error('[gSend] Network exception: '.$e->getMessage());
+            throw new TransportException('[gSend] Could not connect to mail gateway: '.$e->getMessage(), 0, $e);
         }
     }
 
@@ -102,4 +103,3 @@ class GSendTransport extends AbstractTransport
         return 'gsend';
     }
 }
-

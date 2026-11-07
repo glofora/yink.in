@@ -48,4 +48,3 @@ class Click extends Model
         return $this->belongsTo(Link::class);
     }
 }
-

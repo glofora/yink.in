@@ -56,7 +56,7 @@ class ProcessClickJob implements ShouldQueue
         }
 
         $userAgent = $this->payload['user_agent'] ?? '';
-        $agent = new Agent();
+        $agent = new Agent;
         if ($userAgent) {
             $agent->setUserAgent($userAgent);
         }
@@ -175,6 +175,7 @@ class ProcessClickJob implements ShouldQueue
                     $result['country_name'] = $record->country->name ?: null;
                     $result['region'] = $record->mostSpecificSubdivision->name ?: null;
                     $result['city'] = $record->city->name ?: null;
+
                     return $result;
                 }
             } catch (Throwable) {
@@ -190,6 +191,7 @@ class ProcessClickJob implements ShouldQueue
                 $result['country_name'] = $location->countryName ?: null;
                 $result['region'] = $location->regionName ?: null;
                 $result['city'] = $location->cityName ?: null;
+
                 return $result;
             }
         } catch (Throwable) {
@@ -275,7 +277,7 @@ class ProcessClickJob implements ShouldQueue
             'telegram.org', 'discord.com',
         ];
         foreach ($social as $item) {
-            if ($domain === $item || str_ends_with($domain, '.' . $item)) {
+            if ($domain === $item || str_ends_with($domain, '.'.$item)) {
                 return 'Social';
             }
         }
@@ -296,7 +298,7 @@ class ProcessClickJob implements ShouldQueue
             'mail.google.com', 'outlook.live.com', 'mail.yahoo.com', 'proton.me',
         ];
         foreach ($email as $item) {
-            if ($domain === $item || str_ends_with($domain, '.' . $item)) {
+            if ($domain === $item || str_ends_with($domain, '.'.$item)) {
                 return 'Email';
             }
         }
@@ -346,7 +348,7 @@ class ProcessClickJob implements ShouldQueue
 
         $host = parse_url($url, PHP_URL_HOST);
         if (! $host) {
-            $host = parse_url('http://' . $url, PHP_URL_HOST);
+            $host = parse_url('http://'.$url, PHP_URL_HOST);
         }
 
         if (! $host) {
@@ -366,10 +368,10 @@ class ProcessClickJob implements ShouldQueue
         $knownCompound = ['co', 'com', 'org', 'net', 'edu', 'gov', 'ac'];
         if (in_array($secondLast, $knownCompound, true) && strlen($parts[$count - 1]) === 2) {
             if ($count >= 3) {
-                return $parts[$count - 3] . '.' . $parts[$count - 2] . '.' . $parts[$count - 1];
+                return $parts[$count - 3].'.'.$parts[$count - 2].'.'.$parts[$count - 1];
             }
         }
 
-        return $parts[$count - 2] . '.' . $parts[$count - 1];
+        return $parts[$count - 2].'.'.$parts[$count - 1];
     }
 }

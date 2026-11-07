@@ -201,7 +201,7 @@ class ApiKeyController extends Controller
                 }
             }
         } catch (\Throwable $e) {
-            Log::error('Failed to notify admins of limit request: ' . $e->getMessage(), [
+            Log::error('Failed to notify admins of limit request: '.$e->getMessage(), [
                 'limit_request_id' => $limitRequest->id,
                 'error' => $e->getMessage(),
             ]);

@@ -87,4 +87,3 @@ class RedirectController extends Controller
         return redirect()->away($linkData['original_url'], 302);
     }
 }
-

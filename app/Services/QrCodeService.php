@@ -18,7 +18,7 @@ class QrCodeService
     {
         $renderer = new ImageRenderer(
             new RendererStyle($size, 1),
-            new SvgImageBackEnd()
+            new SvgImageBackEnd
         );
 
         $writer = new Writer($renderer);
@@ -83,11 +83,12 @@ class QrCodeService
     {
         if (strtolower($format) === 'png') {
             $png = $this->generatePng($text, $size);
-            return 'data:image/png;base64,' . base64_encode($png);
+
+            return 'data:image/png;base64,'.base64_encode($png);
         }
 
         $svg = $this->generateSvg($text, $size);
-        return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
+
+        return 'data:image/svg+xml;utf8,'.rawurlencode($svg);
     }
 }
-

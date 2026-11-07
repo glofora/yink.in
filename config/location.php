@@ -1,5 +1,8 @@
 <?php
 
+use Stevebauman\Location\Drivers\IpApi;
+use Stevebauman\Location\Drivers\MaxMind;
+
 return [
 
     /*
@@ -11,7 +14,7 @@ return [
     |
     */
 
-    'driver' => Stevebauman\Location\Drivers\MaxMind::class,
+    'driver' => MaxMind::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -23,7 +26,7 @@ return [
     */
 
     'fallbacks' => [
-        Stevebauman\Location\Drivers\IpApi::class,
+        IpApi::class,
     ],
 
     /*
@@ -61,4 +64,3 @@ return [
     ],
 
 ];
-

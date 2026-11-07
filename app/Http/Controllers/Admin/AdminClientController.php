@@ -121,4 +121,3 @@ class AdminClientController extends Controller
         return back()->with('success', "API key [{$apiKey->name}] has been {$statusText}.");
     }
 }
-

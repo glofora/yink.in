@@ -36,7 +36,7 @@ class DeployCommand extends Command
             $this->line('Executing database migrations (--force)...');
             $this->call('migrate', ['--force' => true]);
         } catch (Throwable $e) {
-            $this->warn('Database connection unavailable or skipped: ' . $e->getMessage());
+            $this->warn('Database connection unavailable or skipped: '.$e->getMessage());
         }
 
         // 2. Cache config, routes, and views for production performance
@@ -50,7 +50,7 @@ class DeployCommand extends Command
                 $this->call('view:cache');
                 $this->info('Production cache built successfully.');
             } catch (Throwable $e) {
-                $this->warn('Cache build warning: ' . $e->getMessage());
+                $this->warn('Cache build warning: '.$e->getMessage());
             }
         }
 

@@ -236,10 +236,11 @@ class LinkController extends Controller
         $format = strtolower((string) $request->query('format', 'svg'));
         $size = max(100, min(1000, (int) $request->query('size', 400)));
         $url = $link->short_url;
-        $filename = ($link->custom_slug ?: $link->short_code) . '-qr.' . ($format === 'png' ? 'png' : 'svg');
+        $filename = ($link->custom_slug ?: $link->short_code).'-qr.'.($format === 'png' ? 'png' : 'svg');
 
         if ($format === 'png') {
             $png = $this->qrCodeService->generatePng($url, $size);
+
             return response($png, 200, [
                 'Content-Type' => 'image/png',
                 'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -247,6 +248,7 @@ class LinkController extends Controller
         }
 
         $svg = $this->qrCodeService->generateSvg($url, $size);
+
         return response($svg, 200, [
             'Content-Type' => 'image/svg+xml',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -307,8 +309,9 @@ class LinkController extends Controller
         if ($host) {
             $cleanHost = preg_replace('/^www\./', '', $host);
             if ($path && $path !== '/') {
-                return $cleanHost . substr($path, 0, 30);
+                return $cleanHost.substr($path, 0, 30);
             }
+
             return ucfirst($cleanHost);
         }
 

@@ -35,4 +35,3 @@ class ClickFactory extends Factory
         ];
     }
 }
-

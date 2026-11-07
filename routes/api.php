@@ -17,4 +17,3 @@ Route::prefix('v1')->middleware([AuthenticateApiKey::class])->group(function () 
     // Delete a link
     Route::delete('/links/{code}', [LinkApiController::class, 'destroy'])->name('api.v1.links.destroy');
 });
-
