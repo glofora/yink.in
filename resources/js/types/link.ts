@@ -37,6 +37,26 @@ export interface DashboardStats {
     active_links: number;
 }
 
+export interface DashboardFilters {
+    search?: string;
+    status?: 'all' | 'active' | 'paused' | 'expired';
+    sort?:
+        | 'newest'
+        | 'oldest'
+        | 'most_clicks'
+        | 'least_clicks'
+        | 'title_asc'
+        | 'title_desc';
+    per_page?: number;
+}
+
+export interface DashboardCounts {
+    all: number;
+    active: number;
+    paused: number;
+    expired: number;
+}
+
 export interface MetricCardData {
     total_clicks: number;
     unique_visitors: number;

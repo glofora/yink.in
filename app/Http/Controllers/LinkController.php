@@ -30,9 +30,17 @@ class LinkController extends Controller
     {
         $user = $request->user();
         $search = trim((string) $request->input('search', ''));
+        $status = (string) $request->input('status', 'all');
+        $sort = (string) $request->input('sort', 'newest');
+        $perPage = (int) $request->input('per_page', 10);
 
-        $query = $user->links()->orderByDesc('created_at');
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
+        $query = $user->links();
+
+        // Search across title, slug, code, and original url
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
@@ -42,19 +50,64 @@ class LinkController extends Controller
             });
         }
 
-        $links = $query->paginate(10)->withQueryString();
+        // Status Filter
+        if ($status === 'active') {
+            $query->where('is_active', true)->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            });
+        } elseif ($status === 'paused') {
+            $query->where('is_active', false);
+        } elseif ($status === 'expired') {
+            $query->whereNotNull('expires_at')->where('expires_at', '<=', now());
+        }
 
-        // Calculate aggregate statistics for dashboard
+        // Sorting
+        switch ($sort) {
+            case 'oldest':
+                $query->orderBy('created_at', 'asc');
+                break;
+            case 'most_clicks':
+                $query->orderByDesc('total_clicks')->orderByDesc('created_at');
+                break;
+            case 'least_clicks':
+                $query->orderBy('total_clicks', 'asc')->orderByDesc('created_at');
+                break;
+            case 'title_asc':
+                $query->orderBy('title', 'asc');
+                break;
+            case 'title_desc':
+                $query->orderBy('title', 'desc');
+                break;
+            case 'newest':
+            default:
+                $query->orderByDesc('created_at');
+                break;
+        }
+
+        $links = $query->paginate($perPage)->withQueryString();
+
+        // Calculate aggregate statistics & tab counts for dashboard
         $totalLinks = $user->links()->count();
         $totalClicks = (int) $user->links()->sum('total_clicks');
         $activeLinks = $user->links()->where('is_active', true)->where(function ($q) {
             $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
         })->count();
+        $pausedLinks = $user->links()->where('is_active', false)->count();
+        $expiredLinks = $user->links()->whereNotNull('expires_at')->where('expires_at', '<=', now())->count();
 
         return Inertia::render('dashboard', [
             'links' => $links,
             'filters' => [
                 'search' => $search,
+                'status' => $status,
+                'sort' => $sort,
+                'per_page' => $perPage,
+            ],
+            'counts' => [
+                'all' => $totalLinks,
+                'active' => $activeLinks,
+                'paused' => $pausedLinks,
+                'expired' => $expiredLinks,
             ],
             'stats' => [
                 'total_links' => $totalLinks,
