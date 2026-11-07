@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -11,7 +12,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight, Lock, Check, AlertCircle } from 'lucide-react';
 
 type Props = {
     status?: string;
@@ -19,6 +20,11 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
     return (
         <>
             <Head title="Log in" />
@@ -47,7 +53,16 @@ export default function Login({ status, canResetPassword }: Props) {
                                     autoComplete="email"
                                     placeholder="name@company.com"
                                     className="h-11 rounded-xl"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    onKeyUp={(e) => setEmail(e.currentTarget.value)}
                                 />
+                                {email.length > 0 && !isEmailValid && (
+                                    <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1.5 pt-0.5">
+                                        <AlertCircle className="size-3.5 shrink-0" />
+                                        <span>Please enter a valid email address (e.g. name@domain.com)</span>
+                                    </p>
+                                )}
                                 <InputError message={errors.email} />
                             </div>
 
@@ -74,7 +89,22 @@ export default function Login({ status, canResetPassword }: Props) {
                                     autoComplete="current-password"
                                     placeholder="Enter your password"
                                     className="h-11 rounded-xl"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    onKeyUp={(e) => setPassword(e.currentTarget.value)}
                                 />
+                                {password.length > 0 && password.length < 8 && (
+                                    <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1.5 pt-0.5">
+                                        <AlertCircle className="size-3.5 shrink-0" />
+                                        <span>Minimum 8 characters required ({password.length}/8 entered)</span>
+                                    </p>
+                                )}
+                                {password.length >= 8 && (
+                                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pt-0.5">
+                                        <Check className="size-3.5 shrink-0" />
+                                        <span>Password length requirement met</span>
+                                    </p>
+                                )}
                                 <InputError message={errors.password} />
                             </div>
 

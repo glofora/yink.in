@@ -1,6 +1,8 @@
+import React, { useState } from 'react';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import PasswordStrengthIndicator, { PasswordMatchIndicator } from '@/components/password-strength-indicator';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +17,9 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const [password, setPassword] = useState('');
+    const [passwordConfirmation, setPasswordConfirmation] = useState('');
+
     return (
         <>
             <Head title="Create account" />
@@ -79,6 +84,13 @@ export default function Register({ passwordRules }: Props) {
                                     placeholder="Create a strong password"
                                     passwordrules={passwordRules}
                                     className="h-11 rounded-xl"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    onKeyUp={(e) => setPassword(e.currentTarget.value)}
+                                />
+                                <PasswordStrengthIndicator
+                                    password={password}
+                                    minChars={8}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -96,6 +108,13 @@ export default function Register({ passwordRules }: Props) {
                                     placeholder="Re-enter password"
                                     passwordrules={passwordRules}
                                     className="h-11 rounded-xl"
+                                    value={passwordConfirmation}
+                                    onChange={(e) => setPasswordConfirmation(e.target.value)}
+                                    onKeyUp={(e) => setPasswordConfirmation(e.currentTarget.value)}
+                                />
+                                <PasswordMatchIndicator
+                                    password={password}
+                                    confirmation={passwordConfirmation}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}
