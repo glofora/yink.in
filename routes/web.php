@@ -25,7 +25,7 @@ Route::get('/', function () {
     return Inertia\Inertia::render('welcome');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // Link Management Dashboard
     Route::get('/dashboard', [LinkController::class, 'index'])->name('dashboard');
     Route::get('/links/check-slug', [LinkController::class, 'checkSlug'])->name('links.check-slug');

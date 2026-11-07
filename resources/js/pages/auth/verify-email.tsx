@@ -1,10 +1,10 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { dashboard, logout } from '@/routes';
+import { logout } from '@/routes';
 import { send } from '@/routes/verification';
-import { Mail, ArrowRight, LogOut, LayoutDashboard } from 'lucide-react';
+import { Mail, ArrowRight, LogOut, ShieldAlert } from 'lucide-react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
@@ -44,17 +44,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
                                     </>
                                 )}
                             </Button>
-
-                            <Link href={dashboard()} className="block w-full">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="w-full h-11 rounded-xl font-medium gap-2"
-                                >
-                                    <LayoutDashboard className="h-4 w-4" />
-                                    Continue to Dashboard
-                                </Button>
-                            </Link>
 
                             <div className="pt-2 text-center">
                                 <TextLink

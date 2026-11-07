@@ -39,6 +39,15 @@ class EmailVerificationTest extends TestCase
         $response->assertRedirect(route('verification.notice'));
     }
 
+    public function test_unverified_user_cannot_access_dashboard(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertRedirect(route('verification.notice'));
+    }
+
     public function test_email_can_be_verified()
     {
         $user = User::factory()->unverified()->create();
