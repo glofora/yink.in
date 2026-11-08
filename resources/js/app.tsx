@@ -2,6 +2,8 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { registerServiceWorker } from '@/lib/pwa';
+import { PwaInstallPrompt } from '@/components/pwa-install-prompt';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -28,6 +30,7 @@ void createInertiaApp({
             <TooltipProvider delayDuration={0}>
                 {app}
                 <Toaster />
+                <PwaInstallPrompt />
             </TooltipProvider>
         );
     },
@@ -38,3 +41,6 @@ void createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Register Progressive Web App Service Worker
+registerServiceWorker();

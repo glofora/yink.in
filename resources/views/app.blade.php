@@ -36,9 +36,22 @@
         <meta name="robots" content="index, follow">
         <link rel="canonical" href="{{ url('/') }}">
 
+        <!-- PWA Web App Manifest & Mobile Capability -->
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="yink.in">
+        <meta name="application-name" content="yink.in">
+        <meta name="msapplication-TileColor" content="#4f46e5">
+
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png">
+        <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png">
 
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
