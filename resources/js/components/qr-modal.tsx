@@ -8,8 +8,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, ExternalLink, QrCode } from 'lucide-react';
+import { Download, ExternalLink, QrCode, Copy, Check } from 'lucide-react';
 import type { LinkItem } from '@/types';
+import { truncateUrl } from '@/lib/format';
+import { toast } from 'sonner';
 
 interface QrModalProps {
     link: LinkItem | null;
@@ -19,6 +21,7 @@ interface QrModalProps {
 
 export function QrModal({ link, isOpen, onClose }: QrModalProps) {
     const [size, setSize] = useState<number>(400);
+    const [copied, setCopied] = useState<boolean>(false);
 
     if (!link) return null;
 
@@ -27,29 +30,90 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
     const qrDownloadUrlSvg = `/links/${link.id}/qr?format=svg&size=${size}`;
     const qrDownloadUrlPng = `/links/${link.id}/qr?format=png&size=${size}`;
 
+    const handleCopy = () => {
+        navigator.clipboard.writeText(shortUrl);
+        setCopied(true);
+        toast.success('Short link copied to clipboard!');
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    const hasDistinctTitle =
+        Boolean(link.title) &&
+        link.title !== link.original_url &&
+        link.title !== link.display_code;
+
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
+            <DialogContent className="max-w-[calc(100vw-2rem)] overflow-x-hidden sm:max-w-md">
+                <DialogHeader className="pr-6">
                     <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-                        <QrCode className="h-5 w-5 text-indigo-500" />
-                        QR Code for {link.title || link.display_code}
+                        <QrCode className="h-5 w-5 shrink-0 text-indigo-500" />
+                        <span>QR Code</span>
                     </DialogTitle>
-                    <DialogDescription className="truncate text-sm text-muted-foreground">
-                        {shortUrl}
+                    <DialogDescription asChild>
+                        <div className="mt-1 space-y-1.5 text-left">
+                            {hasDistinctTitle && (
+                                <p
+                                    className="max-w-full truncate text-sm font-medium text-foreground"
+                                    title={link.title ?? undefined}
+                                >
+                                    {link.title}
+                                </p>
+                            )}
+
+                            {/* Short link row with copy */}
+                            <div className="flex max-w-full min-w-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2.5 py-1.5">
+                                <a
+                                    href={shortUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="truncate font-mono text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                    title={shortUrl}
+                                >
+                                    {shortUrl}
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={handleCopy}
+                                    className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
+                                    title="Copy short link"
+                                >
+                                    {copied ? (
+                                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                    ) : (
+                                        <Copy className="h-3.5 w-3.5" />
+                                    )}
+                                </button>
+                            </div>
+
+                            {/* Original destination with truncate */}
+                            <div
+                                className="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+                                title={link.original_url}
+                            >
+                                <span className="shrink-0 font-medium text-foreground/70">
+                                    Target:
+                                </span>
+                                <span className="truncate font-mono">
+                                    {truncateUrl(link.original_url, 45)}
+                                </span>
+                            </div>
+                        </div>
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex flex-col items-center justify-center rounded-xl border bg-muted/40 p-6">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+                {/* QR Display Frame */}
+                <div className="flex flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-5">
+                    <div className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-sm">
                         <img
                             src={qrDownloadUrlSvg}
                             alt={`QR for ${shortUrl}`}
-                            className="h-48 w-48 object-contain"
+                            className="h-44 w-44 object-contain select-none"
                             loading="lazy"
                         />
                     </div>
 
+                    {/* Resolution Switcher */}
                     <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
                         <span className="font-medium">Resolution:</span>
                         <div
@@ -61,9 +125,9 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                                     key={s}
                                     type="button"
                                     onClick={() => setSize(s)}
-                                    className={`border px-2.5 py-1 text-xs font-medium transition-colors first:rounded-l-md last:rounded-r-md ${
+                                    className={`border px-3 py-1 text-xs font-medium transition-colors first:rounded-l-md last:rounded-r-md ${
                                         size === s
-                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            ? 'border-indigo-600 bg-indigo-600 text-white'
                                             : 'border-border bg-background text-foreground hover:bg-muted'
                                     }`}
                                 >
@@ -74,12 +138,12 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                     </div>
                 </div>
 
-                <DialogFooter className="mt-2 flex-col items-center gap-2 sm:flex-row sm:justify-between">
+                <DialogFooter className="mt-1 flex-col items-center gap-2 sm:flex-row sm:justify-between">
                     <a
                         href={shortUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                     >
                         Visit Link <ExternalLink className="h-3 w-3" />
                     </a>
@@ -92,9 +156,9 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="w-full"
+                                className="w-full gap-1.5"
                             >
-                                <Download className="mr-1.5 h-4 w-4" />
+                                <Download className="h-3.5 w-3.5" />
                                 SVG
                             </Button>
                         </a>
@@ -103,8 +167,11 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                             download={`${link.display_code}-qr.png`}
                             className="flex-1 sm:flex-none"
                         >
-                            <Button size="sm" className="w-full">
-                                <Download className="mr-1.5 h-4 w-4" />
+                            <Button
+                                size="sm"
+                                className="w-full gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
+                            >
+                                <Download className="h-3.5 w-3.5" />
                                 PNG
                             </Button>
                         </a>
