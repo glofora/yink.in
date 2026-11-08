@@ -22,14 +22,21 @@ import {
     QrCode,
     Download,
     Eye,
+    AlertCircle,
 } from 'lucide-react';
+import type { UserLimits } from '@/types';
 
 interface ShortenModalProps {
     isOpen: boolean;
     onClose: () => void;
+    userLimits?: UserLimits;
 }
 
-export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
+export function ShortenModal({
+    isOpen,
+    onClose,
+    userLimits,
+}: ShortenModalProps) {
     const slugInputId = useId();
     const urlInputId = useId();
     const titleInputId = useId();
@@ -211,6 +218,44 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                     onSubmit={handleSubmit}
                     className="w-full max-w-full min-w-0 space-y-4 overflow-hidden py-2"
                 >
+                    {/* User Quota Indicator */}
+                    {userLimits && userLimits.daily_limit !== null && (
+                        <div className="flex items-center justify-between rounded-lg border border-border/70 bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+                            <span>
+                                Daily Quota:{' '}
+                                <strong className="font-semibold text-foreground">
+                                    {userLimits.daily_used} /{' '}
+                                    {userLimits.daily_limit}
+                                </strong>
+                            </span>
+                            <span>
+                                Monthly:{' '}
+                                <strong className="font-semibold text-foreground">
+                                    {userLimits.monthly_used} /{' '}
+                                    {userLimits.monthly_limit}
+                                </strong>
+                            </span>
+                        </div>
+                    )}
+
+                    {/* Limit Exceeded Alert */}
+                    {userLimits && !userLimits.can_create && (
+                        <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <div className="space-y-1">
+                                <p className="font-medium">
+                                    {userLimits.error}
+                                </p>
+                                <a
+                                    href="/api-keys"
+                                    className="inline-block font-semibold text-indigo-600 underline dark:text-indigo-400"
+                                >
+                                    Submit limit extension request &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Destination URL */}
                     <div className="min-w-0 space-y-1.5">
                         <Label
@@ -422,7 +467,8 @@ export function ShortenModal({ isOpen, onClose }: ShortenModalProps) {
                             disabled={
                                 processing ||
                                 !urlStatus.valid ||
-                                slugStatus.available === false
+                                slugStatus.available === false ||
+                                (userLimits ? !userLimits.can_create : false)
                             }
                             className="bg-indigo-600 text-white hover:bg-indigo-700"
                         >

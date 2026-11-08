@@ -88,4 +88,121 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(ApiKeyLimitRequest::class);
     }
+
+    /**
+     * Get the count of links created by this user today (both manual and API).
+     */
+    public function linksCreatedToday(): int
+    {
+        return $this->links()
+            ->whereDate('created_at', Carbon::today())
+            ->count();
+    }
+
+    /**
+     * Get the count of links created by this user during the current month.
+     */
+    public function linksCreatedThisMonth(): int
+    {
+        return $this->links()
+            ->whereYear('created_at', Carbon::now()->year)
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->count();
+    }
+
+    /**
+     * Get the effective daily link creation limit for this user.
+     * Standard user cap is 50 links/day.
+     * If user has approved limit extensions or custom API key limits, they inherit the higher limit.
+     */
+    public function getEffectiveDailyLimit(): ?int
+    {
+        if ($this->isAdmin()) {
+            return null; // Unlimited for administrators
+        }
+
+        $approvedDaily = $this->limitRequests()
+            ->where('status', 'approved')
+            ->max('requested_daily_limit');
+
+        $maxKeyDaily = $this->apiKeys()->max('daily_limit');
+
+        return max(50, (int) $approvedDaily, (int) $maxKeyDaily);
+    }
+
+    /**
+     * Get the effective monthly link creation limit for this user.
+     * Standard user cap is 1,500 links/month.
+     * If user has approved limit extensions or custom API key limits, they inherit the higher limit.
+     */
+    public function getEffectiveMonthlyLimit(): ?int
+    {
+        if ($this->isAdmin()) {
+            return null; // Unlimited for administrators
+        }
+
+        $approvedMonthly = $this->limitRequests()
+            ->where('status', 'approved')
+            ->max('requested_monthly_limit');
+
+        $maxKeyMonthly = $this->apiKeys()->max('monthly_limit');
+
+        return max(1500, (int) $approvedMonthly, (int) $maxKeyMonthly);
+    }
+
+    /**
+     * Check if user can create a link (manual or API).
+     *
+     * @return array{can_create: bool, error: string|null, daily_used: int, daily_limit: int|null, monthly_used: int, monthly_limit: int|null}
+     */
+    public function checkLinkCreationLimit(): array
+    {
+        if ($this->isAdmin()) {
+            return [
+                'can_create' => true,
+                'error' => null,
+                'daily_used' => $this->linksCreatedToday(),
+                'daily_limit' => null,
+                'monthly_used' => $this->linksCreatedThisMonth(),
+                'monthly_limit' => null,
+            ];
+        }
+
+        $dailyLimit = $this->getEffectiveDailyLimit();
+        $monthlyLimit = $this->getEffectiveMonthlyLimit();
+
+        $dailyUsed = $this->linksCreatedToday();
+        $monthlyUsed = $this->linksCreatedThisMonth();
+
+        if ($dailyLimit !== null && $dailyUsed >= $dailyLimit) {
+            return [
+                'can_create' => false,
+                'error' => "Daily link creation limit reached ({$dailyUsed}/{$dailyLimit}). Standard accounts can create up to {$dailyLimit} links/day. To request a limit extension, submit an extension request under Developer Access.",
+                'daily_used' => $dailyUsed,
+                'daily_limit' => $dailyLimit,
+                'monthly_used' => $monthlyUsed,
+                'monthly_limit' => $monthlyLimit,
+            ];
+        }
+
+        if ($monthlyLimit !== null && $monthlyUsed >= $monthlyLimit) {
+            return [
+                'can_create' => false,
+                'error' => "Monthly link creation limit reached ({$monthlyUsed}/{$monthlyLimit}). Standard accounts can create up to {$monthlyLimit} links/month. To request a limit extension, submit an extension request under Developer Access.",
+                'daily_used' => $dailyUsed,
+                'daily_limit' => $dailyLimit,
+                'monthly_used' => $monthlyUsed,
+                'monthly_limit' => $monthlyLimit,
+            ];
+        }
+
+        return [
+            'can_create' => true,
+            'error' => null,
+            'daily_used' => $dailyUsed,
+            'daily_limit' => $dailyLimit,
+            'monthly_used' => $monthlyUsed,
+            'monthly_limit' => $monthlyLimit,
+        ];
+    }
 }

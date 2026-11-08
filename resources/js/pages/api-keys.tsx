@@ -93,8 +93,8 @@ export default function ApiKeys({
         reset: resetCreate,
     } = useForm({
         name: '',
-        daily_limit: is_admin ? '' : '100',
-        monthly_limit: is_admin ? '' : '3000',
+        daily_limit: is_admin ? '' : '50',
+        monthly_limit: is_admin ? '' : '1500',
         yearly_limit: '',
         expires_at: '',
     });
@@ -145,8 +145,8 @@ export default function ApiKeys({
     const handleOpenExtensionModal = (key: ApiKeyItem) => {
         setExtensionKey(key);
         setRequestData({
-            requested_daily_limit: String((key.daily_limit || 100) * 5),
-            requested_monthly_limit: String((key.monthly_limit || 3000) * 5),
+            requested_daily_limit: String((key.daily_limit || 50) * 5),
+            requested_monthly_limit: String((key.monthly_limit || 1500) * 5),
             reason: '',
         });
     };
@@ -1106,7 +1106,7 @@ $shortUrl = $response->json('data.short_url');`,
                                     </Label>
                                     {!is_admin && (
                                         <span className="text-[10px] text-muted-foreground">
-                                            Max 100
+                                            Max 50
                                         </span>
                                     )}
                                 </div>
@@ -1114,8 +1114,8 @@ $shortUrl = $response->json('data.short_url');`,
                                     id="daily_limit"
                                     type="number"
                                     min="1"
-                                    max={is_admin ? undefined : 100}
-                                    placeholder={is_admin ? 'Unlimited' : '100'}
+                                    max={is_admin ? undefined : 50}
+                                    placeholder={is_admin ? 'Unlimited' : '50'}
                                     value={createData.daily_limit}
                                     onChange={(e) =>
                                         setCreateData(
@@ -1128,7 +1128,7 @@ $shortUrl = $response->json('data.short_url');`,
                                 <span className="text-[10px] text-muted-foreground">
                                     {is_admin
                                         ? 'Blank = unlimited'
-                                        : 'Default: 100/day'}
+                                        : 'Default: 50/day'}
                                 </span>
                                 {createErrors.daily_limit && (
                                     <p className="text-[11px] text-rose-500">
@@ -1147,7 +1147,7 @@ $shortUrl = $response->json('data.short_url');`,
                                     </Label>
                                     {!is_admin && (
                                         <span className="text-[10px] text-muted-foreground">
-                                            Max 3,000
+                                            Max 1,500
                                         </span>
                                     )}
                                 </div>
@@ -1155,9 +1155,9 @@ $shortUrl = $response->json('data.short_url');`,
                                     id="monthly_limit"
                                     type="number"
                                     min="1"
-                                    max={is_admin ? undefined : 3000}
+                                    max={is_admin ? undefined : 1500}
                                     placeholder={
-                                        is_admin ? 'Unlimited' : '3000'
+                                        is_admin ? 'Unlimited' : '1500'
                                     }
                                     value={createData.monthly_limit}
                                     onChange={(e) =>
@@ -1171,7 +1171,7 @@ $shortUrl = $response->json('data.short_url');`,
                                 <span className="text-[10px] text-muted-foreground">
                                     {is_admin
                                         ? 'Blank = unlimited'
-                                        : 'Default: 3,000/mo'}
+                                        : 'Default: 1,500/mo'}
                                 </span>
                                 {createErrors.monthly_limit && (
                                     <p className="text-[11px] text-rose-500">
@@ -1255,11 +1255,11 @@ $shortUrl = $response->json('data.short_url');`,
                                 Current limits for this key:
                             </div>
                             <div className="font-semibold text-foreground">
-                                Daily: {extensionKey?.daily_limit ?? 100}{' '}
+                                Daily: {extensionKey?.daily_limit ?? 50}{' '}
                                 links/day &bull; Monthly:{' '}
                                 {extensionKey?.monthly_limit
                                     ? extensionKey.monthly_limit.toLocaleString()
-                                    : '3,000'}{' '}
+                                    : '1,500'}{' '}
                                 links/month
                             </div>
                         </div>

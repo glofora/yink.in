@@ -57,6 +57,15 @@ export interface DashboardCounts {
     expired: number;
 }
 
+export interface UserLimits {
+    can_create: boolean;
+    error: string | null;
+    daily_used: number;
+    daily_limit: number | null;
+    monthly_used: number;
+    monthly_limit: number | null;
+}
+
 export interface MetricCardData {
     total_clicks: number;
     unique_visitors: number;

@@ -142,6 +142,22 @@ const PALETTE = [
     '#14b8a6',
 ];
 
+function getDeviceIcon(deviceType: string) {
+    switch (deviceType?.toLowerCase()) {
+        case 'mobile':
+            return (
+                <Smartphone className="h-3.5 w-3.5 shrink-0 text-cyan-500" />
+            );
+        case 'tablet':
+            return <Tablet className="h-3.5 w-3.5 shrink-0 text-amber-500" />;
+        case 'bot':
+            return <Bot className="h-3.5 w-3.5 shrink-0 text-gray-500" />;
+        case 'desktop':
+        default:
+            return <Monitor className="h-3.5 w-3.5 shrink-0 text-indigo-500" />;
+    }
+}
+
 export default function AnalyticsShow({
     link,
     timeframe,
@@ -1199,10 +1215,23 @@ export default function AnalyticsShow({
                 {/* Real-time Click Stream / Activity Feed */}
                 <Card className="shadow-xs">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                            <Clock className="h-4 w-4 text-emerald-500" />
-                            Live Click Stream & Inspection Feed
-                        </CardTitle>
+                        <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                                <Clock className="h-4 w-4 text-emerald-500" />
+                                Live Click Stream & Inspection Feed
+                            </CardTitle>
+                            {recent_clicks.length > 0 && (
+                                <Badge
+                                    variant="secondary"
+                                    className="text-[11px] font-medium"
+                                >
+                                    {recent_clicks.length} recent{' '}
+                                    {recent_clicks.length === 1
+                                        ? 'event'
+                                        : 'events'}
+                                </Badge>
+                            )}
+                        </div>
                         <CardDescription className="text-xs">
                             Real-time visit stream showing full client
                             parameters, geolocation, channel and hardware
@@ -1216,90 +1245,220 @@ export default function AnalyticsShow({
                                 appear here in real time.
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-xs">
-                                    <thead>
-                                        <tr className="border-b font-semibold text-muted-foreground">
-                                            <th className="pb-2 pl-1">
-                                                Timestamp
-                                            </th>
-                                            <th className="pb-2">Location</th>
-                                            <th className="pb-2">Channel</th>
-                                            <th className="pb-2">
-                                                Platform & Browser
-                                            </th>
-                                            <th className="pb-2">Referrer</th>
-                                            <th className="pb-2">Display</th>
-                                            <th className="pr-1 pb-2 text-right">
-                                                IP Hash
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border/60">
-                                        {recent_clicks.map((click) => {
-                                            const channelCfg =
-                                                CHANNEL_COLORS[click.channel] ||
-                                                CHANNEL_COLORS.Referral;
-                                            return (
-                                                <tr
-                                                    key={click.id}
-                                                    className="transition-colors hover:bg-muted/40"
-                                                >
-                                                    <td className="py-2.5 pl-1 font-medium whitespace-nowrap text-foreground">
-                                                        {click.clicked_at}
-                                                    </td>
-                                                    <td className="py-2.5">
-                                                        <div className="flex items-center gap-1.5 font-medium">
-                                                            <span>
-                                                                {getCountryFlag(
-                                                                    click.country_code,
-                                                                )}
-                                                            </span>
-                                                            <span>
+                            <>
+                                {/* Mobile Cards View (md:hidden) */}
+                                <div className="space-y-3 md:hidden">
+                                    {recent_clicks.map((click) => {
+                                        const channelCfg =
+                                            CHANNEL_COLORS[click.channel] ||
+                                            CHANNEL_COLORS.Referral;
+                                        const ChannelIcon =
+                                            channelCfg?.icon || Radio;
+                                        return (
+                                            <div
+                                                key={click.id}
+                                                className="rounded-lg border border-border/70 bg-card/60 p-3 shadow-2xs transition-colors hover:border-border"
+                                            >
+                                                {/* Top Row: Location & Channel Badge */}
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="flex min-w-0 items-center gap-2">
+                                                        <span className="shrink-0 text-lg leading-none">
+                                                            {getCountryFlag(
+                                                                click.country_code,
+                                                            )}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <div className="truncate text-xs font-semibold text-foreground">
                                                                 {click.city !==
                                                                 'Unknown'
-                                                                    ? click.city
+                                                                    ? `${click.city}, ${click.country_name}`
                                                                     : click.country_name}
-                                                            </span>
+                                                            </div>
+                                                            <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                                                <Clock className="h-3 w-3 shrink-0 text-muted-foreground/80" />
+                                                                <span className="truncate">
+                                                                    {
+                                                                        click.clicked_at
+                                                                    }
+                                                                </span>
+                                                            </div>
                                                         </div>
-                                                    </td>
-                                                    <td className="py-2.5">
-                                                        <Badge
-                                                            variant="outline"
-                                                            className={`px-2 py-0.5 text-[10px] font-semibold ${channelCfg.bg} ${channelCfg.text}`}
+                                                    </div>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className={`inline-flex shrink-0 items-center gap-1 px-2 py-0.5 text-[10px] font-semibold ${channelCfg.bg} ${channelCfg.text}`}
+                                                    >
+                                                        <ChannelIcon className="h-2.5 w-2.5" />
+                                                        {click.channel}
+                                                    </Badge>
+                                                </div>
+
+                                                {/* Middle Row: Device, Browser, OS & Display */}
+                                                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/40 pt-2 text-xs">
+                                                    <div className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+                                                        {getDeviceIcon(
+                                                            click.device_type,
+                                                        )}
+                                                        <span className="truncate">
+                                                            {click.browser}
+                                                        </span>
+                                                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                                                            • {click.os} (
+                                                            {click.device_type})
+                                                        </span>
+                                                    </div>
+                                                    {click.screen_resolution && (
+                                                        <span className="shrink-0 rounded border border-border/30 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                                            {
+                                                                click.screen_resolution
+                                                            }
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {/* Bottom Row: Referrer & Masked IP */}
+                                                <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-2 text-[11px]">
+                                                    <div className="flex min-w-0 items-center gap-1 text-muted-foreground">
+                                                        <span className="shrink-0 font-medium text-foreground/70">
+                                                            Ref:
+                                                        </span>
+                                                        <span
+                                                            className="truncate font-mono text-[10px]"
+                                                            title={
+                                                                click.referrer
+                                                            }
                                                         >
-                                                            {click.channel}
-                                                        </Badge>
-                                                    </td>
-                                                    <td className="py-2.5">
-                                                        <div className="flex flex-col">
-                                                            <span className="font-semibold text-foreground">
-                                                                {click.browser}
-                                                            </span>
-                                                            <span className="text-[11px] text-muted-foreground">
-                                                                {click.os} •{' '}
+                                                            {click.referrer ||
+                                                                'Direct / None'}
+                                                        </span>
+                                                    </div>
+                                                    <span className="shrink-0 rounded border border-border/30 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                                        {click.ip_preview}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Desktop Table View (hidden md:block) */}
+                                <div className="hidden overflow-x-auto md:block">
+                                    <table className="w-full text-left text-xs">
+                                        <thead>
+                                            <tr className="border-b font-semibold text-muted-foreground">
+                                                <th className="pb-2.5 pl-1">
+                                                    Timestamp
+                                                </th>
+                                                <th className="pb-2.5">
+                                                    Location
+                                                </th>
+                                                <th className="pb-2.5">
+                                                    Channel
+                                                </th>
+                                                <th className="pb-2.5">
+                                                    Platform & Browser
+                                                </th>
+                                                <th className="pb-2.5">
+                                                    Referrer
+                                                </th>
+                                                <th className="pb-2.5">
+                                                    Display
+                                                </th>
+                                                <th className="pr-1 pb-2.5 text-right">
+                                                    IP Hash
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border/60">
+                                            {recent_clicks.map((click) => {
+                                                const channelCfg =
+                                                    CHANNEL_COLORS[
+                                                        click.channel
+                                                    ] ||
+                                                    CHANNEL_COLORS.Referral;
+                                                const ChannelIcon =
+                                                    channelCfg?.icon || Radio;
+                                                return (
+                                                    <tr
+                                                        key={click.id}
+                                                        className="transition-colors hover:bg-muted/40"
+                                                    >
+                                                        <td className="py-2.5 pl-1 font-medium whitespace-nowrap text-foreground">
+                                                            {click.clicked_at}
+                                                        </td>
+                                                        <td className="py-2.5">
+                                                            <div className="flex items-center gap-1.5 font-medium">
+                                                                <span className="text-base leading-none">
+                                                                    {getCountryFlag(
+                                                                        click.country_code,
+                                                                    )}
+                                                                </span>
+                                                                <span className="max-w-[130px] truncate">
+                                                                    {click.city !==
+                                                                    'Unknown'
+                                                                        ? `${click.city}, ${click.country_name}`
+                                                                        : click.country_name}
+                                                                </span>
+                                                            </div>
+                                                        </td>
+                                                        <td className="py-2.5">
+                                                            <Badge
+                                                                variant="outline"
+                                                                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold ${channelCfg.bg} ${channelCfg.text}`}
+                                                            >
+                                                                <ChannelIcon className="h-2.5 w-2.5" />
+                                                                {click.channel}
+                                                            </Badge>
+                                                        </td>
+                                                        <td className="py-2.5">
+                                                            <div className="flex items-center gap-2">
+                                                                {getDeviceIcon(
+                                                                    click.device_type,
+                                                                )}
+                                                                <div className="flex flex-col">
+                                                                    <span className="font-semibold text-foreground">
+                                                                        {
+                                                                            click.browser
+                                                                        }
+                                                                    </span>
+                                                                    <span className="text-[11px] text-muted-foreground">
+                                                                        {
+                                                                            click.os
+                                                                        }{' '}
+                                                                        •{' '}
+                                                                        {
+                                                                            click.device_type
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td
+                                                            className="max-w-[160px] truncate py-2.5 font-mono text-[11px] text-muted-foreground"
+                                                            title={
+                                                                click.referrer
+                                                            }
+                                                        >
+                                                            {click.referrer}
+                                                        </td>
+                                                        <td className="py-2.5 font-mono text-[11px] text-muted-foreground">
+                                                            {click.screen_resolution ||
+                                                                '—'}
+                                                        </td>
+                                                        <td className="py-2.5 pr-1 text-right font-mono text-[10px] text-muted-foreground">
+                                                            <span className="rounded border border-border/30 bg-muted/40 px-1.5 py-0.5">
                                                                 {
-                                                                    click.device_type
+                                                                    click.ip_preview
                                                                 }
                                                             </span>
-                                                        </div>
-                                                    </td>
-                                                    <td className="max-w-[140px] truncate py-2.5 text-muted-foreground">
-                                                        {click.referrer}
-                                                    </td>
-                                                    <td className="py-2.5 font-mono text-[11px] text-muted-foreground">
-                                                        {click.screen_resolution ||
-                                                            '—'}
-                                                    </td>
-                                                    <td className="py-2.5 pr-1 text-right font-mono text-[10px] text-muted-foreground">
-                                                        {click.ip_preview}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
                         )}
                     </CardContent>
                 </Card>

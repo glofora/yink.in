@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Select,
     SelectContent,
@@ -40,6 +40,7 @@ import {
     SlidersHorizontal,
     ArrowUpDown,
     Clock,
+    Share2,
 } from 'lucide-react';
 import type {
     PaginatedLinks,
@@ -47,6 +48,7 @@ import type {
     LinkItem,
     DashboardFilters,
     DashboardCounts,
+    UserLimits,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
@@ -56,6 +58,7 @@ interface DashboardProps {
     filters: DashboardFilters;
     counts?: DashboardCounts;
     stats: DashboardStats;
+    user_limits?: UserLimits;
 }
 
 function getPaginationPages(
@@ -95,6 +98,7 @@ export default function Dashboard({
     filters,
     counts,
     stats,
+    user_limits,
 }: DashboardProps) {
     const [searchTerm, setSearchTerm] = useState<string>(filters?.search || '');
     const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
@@ -213,6 +217,33 @@ export default function Dashboard({
         setTimeout(() => setCopiedId(null), 2000);
     };
 
+    const handleShare = async (link: LinkItem) => {
+        const shareData = {
+            title: link.title || link.display_code,
+            text: `Short link for ${link.title || link.display_code}: ${link.short_url}`,
+            url: link.short_url,
+        };
+
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+            try {
+                await navigator.share(shareData);
+                return;
+            } catch (err: unknown) {
+                if (err instanceof Error && err.name === 'AbortError') {
+                    return;
+                }
+            }
+        }
+
+        // Fallback to copy if Web Share API is not supported or was cancelled
+        handleCopy(link);
+    };
+
     const handleToggleActive = (link: LinkItem) => {
         router.patch(
             `/links/${link.id}/toggle`,
@@ -244,14 +275,14 @@ export default function Dashboard({
         <>
             <Head title="Dashboard - Link Management" />
 
-            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-4 p-3 pt-4 sm:space-y-6 sm:p-6 md:p-8">
                 {/* Header & Quick Action */}
-                <div className="flex flex-col items-start justify-between gap-4 border-b pb-5 sm:flex-row sm:items-center">
+                <div className="flex items-center justify-between gap-3 border-b pb-3 sm:pb-5">
                     <div>
-                        <h1 className="text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
+                        <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl md:text-3xl">
                             Links & Analytics
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block sm:text-sm">
                             Create, manage, filter, and track real-time
                             performance of your short URLs.
                         </p>
@@ -259,61 +290,61 @@ export default function Dashboard({
 
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="flex items-center gap-2 bg-indigo-600 px-4 py-2 font-medium text-white shadow-sm hover:bg-indigo-700"
+                        className="flex shrink-0 items-center gap-1.5 bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
                     >
                         <Plus className="h-4 w-4" />
-                        Create Short Link
+                        <span>Create Short Link</span>
                     </Button>
                 </div>
 
-                {/* Aggregate Metric Stats */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <Card className="shadow-xs transition-colors hover:border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Total Links
-                            </CardTitle>
-                            <Link2 className="h-4 w-4 text-indigo-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
+                {/* Aggregate Metric Stats (Mobile-friendly 3-col row) */}
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                    <Card className="border border-border/70 shadow-2xs transition-colors hover:border-border/80">
+                        <CardContent className="p-2.5 sm:p-5">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-medium text-muted-foreground sm:text-sm">
+                                    Total Links
+                                </span>
+                                <Link2 className="h-3.5 w-3.5 text-indigo-500 sm:h-4 sm:w-4" />
+                            </div>
+                            <div className="mt-1 text-base font-bold sm:mt-2 sm:text-2xl">
                                 {formatNumber(stats.total_links)}
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                                 Managed across your account
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs transition-colors hover:border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Total Clicks
-                            </CardTitle>
-                            <MousePointerClick className="h-4 w-4 text-emerald-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
+                    <Card className="border border-border/70 shadow-2xs transition-colors hover:border-border/80">
+                        <CardContent className="p-2.5 sm:p-5">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-medium text-muted-foreground sm:text-sm">
+                                    Total Clicks
+                                </span>
+                                <MousePointerClick className="h-3.5 w-3.5 text-emerald-500 sm:h-4 sm:w-4" />
+                            </div>
+                            <div className="mt-1 text-base font-bold sm:mt-2 sm:text-2xl">
                                 {formatNumber(stats.total_clicks)}
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                                 Real-time aggregate redirects
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs transition-colors hover:border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Active Links
-                            </CardTitle>
-                            <Activity className="h-4 w-4 text-blue-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
+                    <Card className="border border-border/70 shadow-2xs transition-colors hover:border-border/80">
+                        <CardContent className="p-2.5 sm:p-5">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-medium text-muted-foreground sm:text-sm">
+                                    Active Links
+                                </span>
+                                <Activity className="h-3.5 w-3.5 text-blue-500 sm:h-4 sm:w-4" />
+                            </div>
+                            <div className="mt-1 text-base font-bold sm:mt-2 sm:text-2xl">
                                 {formatNumber(stats.active_links)}
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                                 Currently routing live traffic
                             </p>
                         </CardContent>
@@ -321,11 +352,11 @@ export default function Dashboard({
                 </div>
 
                 {/* Status Filter Tabs */}
-                <div className="flex flex-wrap items-center gap-2 border-b pb-3">
+                <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-b pb-2 sm:flex-wrap sm:gap-2 sm:pb-3">
                     <button
                         type="button"
                         onClick={() => handleStatusChange('all')}
-                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${
                             activeStatus === 'all'
                                 ? 'bg-indigo-600 text-white shadow-xs'
                                 : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -346,13 +377,13 @@ export default function Dashboard({
                     <button
                         type="button"
                         onClick={() => handleStatusChange('active')}
-                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${
                             activeStatus === 'active'
                                 ? 'bg-emerald-600 text-white shadow-xs'
                                 : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
                     >
-                        <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
+                        <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-400 sm:h-2 sm:w-2" />
                         <span>Active</span>
                         <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -368,13 +399,13 @@ export default function Dashboard({
                     <button
                         type="button"
                         onClick={() => handleStatusChange('paused')}
-                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${
                             activeStatus === 'paused'
                                 ? 'bg-amber-600 text-white shadow-xs'
                                 : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
                     >
-                        <span className="flex h-2 w-2 rounded-full bg-amber-400" />
+                        <span className="flex h-1.5 w-1.5 rounded-full bg-amber-400 sm:h-2 sm:w-2" />
                         <span>Paused</span>
                         <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -390,7 +421,7 @@ export default function Dashboard({
                     <button
                         type="button"
                         onClick={() => handleStatusChange('expired')}
-                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${
                             activeStatus === 'expired'
                                 ? 'bg-rose-600 text-white shadow-xs'
                                 : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -414,19 +445,22 @@ export default function Dashboard({
                             variant="ghost"
                             size="sm"
                             onClick={handleResetAllFilters}
-                            className="ml-auto h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                            className="ml-auto h-7 shrink-0 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                         >
                             <RotateCcw className="h-3 w-3" />
-                            Reset filters
+                            <span className="xs:inline hidden">
+                                Reset filters
+                            </span>
+                            <span className="xs:hidden">Reset</span>
                         </Button>
                     )}
                 </div>
 
                 {/* Filter Toolbar: Search, Sort, Per-Page */}
-                <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+                <div className="flex flex-col items-stretch justify-between gap-2.5 md:flex-row md:items-center">
                     <form
                         onSubmit={handleSearchSubmit}
-                        className="relative max-w-lg min-w-[280px] flex-1"
+                        className="relative max-w-lg min-w-0 flex-1"
                     >
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -434,7 +468,7 @@ export default function Dashboard({
                             placeholder="Search by title, short slug, or destination..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pr-9 pl-9 text-sm"
+                            className="h-9 pr-9 pl-9 text-xs sm:text-sm"
                         />
                         {searchTerm && (
                             <button
@@ -448,10 +482,10 @@ export default function Dashboard({
                         )}
                     </form>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2.5">
                         {/* Sort Selector */}
                         <div className="flex items-center gap-1.5">
-                            <span className="hidden text-xs text-muted-foreground sm:inline-block">
+                            <span className="hidden text-xs text-muted-foreground lg:inline-block">
                                 <ArrowUpDown className="mr-1 inline h-3.5 w-3.5" />
                                 Sort:
                             </span>
@@ -459,7 +493,7 @@ export default function Dashboard({
                                 value={activeSort}
                                 onValueChange={handleSortChange}
                             >
-                                <SelectTrigger className="h-9 w-[170px] text-xs">
+                                <SelectTrigger className="h-9 w-full text-xs sm:w-[160px]">
                                     <SelectValue placeholder="Sort links..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -487,7 +521,7 @@ export default function Dashboard({
 
                         {/* Per Page Selector */}
                         <div className="flex items-center gap-1.5">
-                            <span className="hidden text-xs text-muted-foreground sm:inline-block">
+                            <span className="hidden text-xs text-muted-foreground lg:inline-block">
                                 <SlidersHorizontal className="mr-1 inline h-3.5 w-3.5" />
                                 Show:
                             </span>
@@ -495,7 +529,7 @@ export default function Dashboard({
                                 value={String(activePerPage)}
                                 onValueChange={handlePerPageChange}
                             >
-                                <SelectTrigger className="h-9 w-[110px] text-xs">
+                                <SelectTrigger className="h-9 w-full text-xs sm:w-[110px]">
                                     <SelectValue placeholder="Rows" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -593,12 +627,12 @@ export default function Dashboard({
                                     key={link.id}
                                     className="overflow-hidden border border-border/70 shadow-2xs transition-shadow hover:shadow-sm"
                                 >
-                                    <CardContent className="p-4 sm:p-5">
-                                        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                                    <CardContent className="p-3.5 sm:p-5">
+                                        <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:items-center">
                                             {/* Link Info */}
-                                            <div className="min-w-0 flex-1 space-y-1.5">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="truncate text-base font-semibold text-foreground">
+                                            <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
+                                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                                    <span className="truncate text-sm font-semibold text-foreground sm:text-base">
                                                         {link.title ||
                                                             link.display_code}
                                                     </span>
@@ -714,7 +748,19 @@ export default function Dashboard({
                                                 </Link>
 
                                                 {/* Action Buttons */}
-                                                <div className="flex items-center gap-1">
+                                                <div className="flex items-center gap-0.5 sm:gap-1">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            handleShare(link)
+                                                        }
+                                                        title="Share short link"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                    >
+                                                        <Share2 className="h-4 w-4" />
+                                                    </Button>
+
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -909,6 +955,7 @@ export default function Dashboard({
             <ShortenModal
                 isOpen={isCreateOpen}
                 onClose={() => setIsCreateOpen(false)}
+                userLimits={user_limits}
             />
 
             <EditLinkModal

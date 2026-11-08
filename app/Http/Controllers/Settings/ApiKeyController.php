@@ -96,15 +96,15 @@ class ApiKeyController extends Controller
             'is_admin' => $isAdmin,
             'limit_requests' => $limitRequests,
             'max_defaults' => [
-                'normal_max_daily' => 100,
-                'normal_max_monthly' => 3000,
+                'normal_max_daily' => 50,
+                'normal_max_monthly' => 1500,
             ],
         ]);
     }
 
     /**
      * Create a new API key with custom limitation settings.
-     * Normal users default to / cap at 100 daily and 3,000 monthly.
+     * Normal users default to / cap at 50 daily and 1,500 monthly.
      * Admins can set any custom limits.
      */
     public function store(Request $request): RedirectResponse
@@ -114,26 +114,26 @@ class ApiKeyController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'daily_limit' => ['nullable', 'integer', 'min:1', $isAdmin ? 'max:10000000' : 'max:100'],
-            'monthly_limit' => ['nullable', 'integer', 'min:1', $isAdmin ? 'max:100000000' : 'max:3000'],
+            'daily_limit' => ['nullable', 'integer', 'min:1', $isAdmin ? 'max:10000000' : 'max:50'],
+            'monthly_limit' => ['nullable', 'integer', 'min:1', $isAdmin ? 'max:100000000' : 'max:1500'],
             'yearly_limit' => ['nullable', 'integer', 'min:1', 'max:1000000000'],
             'expires_at' => ['nullable', 'date', 'after:now'],
         ], [
-            'daily_limit.max' => 'Standard user account cap is 100 links/day. You can request a limit extension from an administrator.',
-            'monthly_limit.max' => 'Standard user account cap is 3,000 links/month. You can request a limit extension from an administrator.',
+            'daily_limit.max' => 'Standard user account cap is 50 links/day. You can request a limit extension from an administrator.',
+            'monthly_limit.max' => 'Standard user account cap is 1,500 links/month. You can request a limit extension from an administrator.',
         ]);
 
         $plainSecret = ApiKey::generateSecret();
         $preview = ApiKey::createPreview($plainSecret);
 
-        // Standard user limits defaults: daily 100, monthly 3000
+        // Standard user limits defaults: daily 50, monthly 1500
         $dailyLimit = ! empty($validated['daily_limit'])
             ? (int) $validated['daily_limit']
-            : ($isAdmin ? null : 100);
+            : ($isAdmin ? null : 50);
 
         $monthlyLimit = ! empty($validated['monthly_limit'])
             ? (int) $validated['monthly_limit']
-            : ($isAdmin ? null : 3000);
+            : ($isAdmin ? null : 1500);
 
         $apiKey = $user->apiKeys()->create([
             'name' => trim($validated['name']),

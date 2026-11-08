@@ -114,6 +114,7 @@ class LinkController extends Controller
                 'total_clicks' => $totalClicks,
                 'active_links' => $activeLinks,
             ],
+            'user_limits' => $user->checkLinkCreationLimit(),
         ]);
     }
 
@@ -122,6 +123,13 @@ class LinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $limitCheck = $request->user()->checkLinkCreationLimit();
+        if (! $limitCheck['can_create']) {
+            throw ValidationException::withMessages([
+                'original_url' => $limitCheck['error'],
+            ]);
+        }
+
         $validated = $request->validate([
             'original_url' => ['required', 'string', 'url', 'max:2048'],
             'title' => ['nullable', 'string', 'max:255'],
