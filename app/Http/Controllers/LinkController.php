@@ -179,12 +179,14 @@ class LinkController extends Controller
 
         // Extract Open Graph metadata (image & title) from the destination URL
         $meta = OpenGraphService::extractMetadata($validated['original_url']);
-        $title = $validated['title'] ?: ($meta['title'] ?: self::guessTitle($validated['original_url']));
+        $title = (! empty($validated['title']))
+            ? $validated['title']
+            : ((! empty($meta['title'])) ? $meta['title'] : self::guessTitle($validated['original_url']));
 
         $link = $request->user()->links()->create([
             'original_url' => $validated['original_url'],
             'title' => $title,
-            'og_image_url' => $meta['image'],
+            'og_image_url' => $meta['image'] ?? null,
             'short_code' => $shortCode,
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
@@ -243,12 +245,12 @@ class LinkController extends Controller
         $ogImageUrl = $link->og_image_url;
         if ($validated['original_url'] !== $link->original_url) {
             $meta = OpenGraphService::extractMetadata($validated['original_url']);
-            $ogImageUrl = $meta['image'];
+            $ogImageUrl = $meta['image'] ?? null;
         }
 
         $link->update([
             'original_url' => $validated['original_url'],
-            'title' => $validated['title'] ?: $link->title,
+            'title' => (! empty($validated['title'])) ? $validated['title'] : $link->title,
             'og_image_url' => $ogImageUrl,
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
