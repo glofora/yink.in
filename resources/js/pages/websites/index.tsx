@@ -23,6 +23,7 @@ import {
     TrackerScriptModal,
     type TrackedWebsiteItem,
 } from '@/components/tracker-script-modal';
+import { WebsiteHelpModal } from '@/components/website-help-modal';
 import {
     Globe,
     Plus,
@@ -38,6 +39,7 @@ import {
     Clock,
     Sparkles,
     ShieldCheck,
+    BookOpen,
 } from 'lucide-react';
 import { formatNumber } from '@/lib/format';
 import { toast } from 'sonner';
@@ -57,6 +59,7 @@ export default function WebsitesIndexPage({
 
     const [search, setSearch] = useState('');
     const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [isHelpOpen, setIsHelpOpen] = useState(false);
     const [selectedSnippetWebsite, setSelectedSnippetWebsite] =
         useState<TrackedWebsiteItem | null>(null);
     const [deleteWebsite, setDeleteWebsite] =
@@ -134,7 +137,7 @@ export default function WebsitesIndexPage({
 
     return (
         <>
-            <Head title="Website Telemetry & Analytics - Yink.in" />
+            <Head title="Web Analytics & Telemetry - Yink.in" />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
                 {/* Header Toolbar */}
@@ -142,10 +145,10 @@ export default function WebsitesIndexPage({
                     <div>
                         <div className="flex items-center gap-2">
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-                                <Globe className="h-5 w-5" />
+                                <BarChart3 className="h-5 w-5" />
                             </div>
                             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                                Websites & Telemetry
+                                Web Analytics & Telemetry
                             </h1>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -155,14 +158,26 @@ export default function WebsitesIndexPage({
                         </p>
                     </div>
 
-                    <Button
-                        type="button"
-                        onClick={() => setIsCreateOpen(true)}
-                        className="gap-2 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
-                    >
-                        <Plus className="h-4 w-4" />
-                        <span>Register Website</span>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsHelpOpen(true)}
+                            className="gap-2 border-border"
+                        >
+                            <BookOpen className="h-4 w-4 text-indigo-500" />
+                            <span>Setup Guide</span>
+                        </Button>
+
+                        <Button
+                            type="button"
+                            onClick={() => setIsCreateOpen(true)}
+                            className="gap-2 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>Register Website</span>
+                        </Button>
+                    </div>
                 </div>
 
                 {/* 4 Summary Metric Cards */}
@@ -594,6 +609,13 @@ export default function WebsitesIndexPage({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* Integration Help & FAQ Guide Modal */}
+            <WebsiteHelpModal
+                isOpen={isHelpOpen}
+                onClose={() => setIsHelpOpen(false)}
+                appUrl={app_url}
+            />
         </>
     );
 }
@@ -601,7 +623,7 @@ export default function WebsitesIndexPage({
 WebsitesIndexPage.layout = {
     breadcrumbs: [
         {
-            title: 'Websites',
+            title: 'Analytics',
             href: '/websites',
         },
     ],

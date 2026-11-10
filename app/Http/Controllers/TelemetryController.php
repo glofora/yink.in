@@ -102,6 +102,27 @@ class TelemetryController extends Controller
             }
         }
 
+        // Extract UTM marketing campaign tags from URL
+        $utmSource = null;
+        $utmMedium = null;
+        $utmCampaign = null;
+        $queryString = parse_url($pageUrl, PHP_URL_QUERY);
+        if ($queryString) {
+            parse_str($queryString, $queryParams);
+            if (! empty($queryParams['utm_source'])) {
+                $utmSource = substr((string) $queryParams['utm_source'], 0, 100);
+            }
+            if (! empty($queryParams['utm_medium'])) {
+                $utmMedium = substr((string) $queryParams['utm_medium'], 0, 100);
+            }
+            if (! empty($queryParams['utm_campaign'])) {
+                $utmCampaign = substr((string) $queryParams['utm_campaign'], 0, 100);
+            }
+        }
+
+        // Language resolution from Accept-Language header
+        $langInfo = $this->parseAcceptLanguage($request->header('Accept-Language'));
+
         // Screen resolution
         $screen = isset($data['screen']) ? substr(preg_replace('/[^0-9xX]/', '', (string) $data['screen']), 0, 20) : null;
 
@@ -115,8 +136,13 @@ class TelemetryController extends Controller
             'page_url' => substr($pageUrl, 0, 2048),
             'pathname' => $pathname,
             'referrer_host' => $referrerHost,
+            'utm_source' => $utmSource,
+            'utm_medium' => $utmMedium,
+            'utm_campaign' => $utmCampaign,
             'country_code' => $geo['country_code'] ?: 'XX',
             'city' => $geo['city'] ? substr($geo['city'], 0, 100) : null,
+            'language' => $langInfo['code'] ? substr($langInfo['code'], 0, 20) : null,
+            'language_name' => $langInfo['name'] ? substr($langInfo['name'], 0, 60) : null,
             'device_type' => in_array($deviceType, ['desktop', 'mobile', 'tablet', 'bot', 'other'], true) ? $deviceType : 'desktop',
             'browser' => $browser ? substr($browser, 0, 50) : null,
             'os' => $os ? substr($os, 0, 50) : null,
@@ -177,6 +203,60 @@ class TelemetryController extends Controller
         }
 
         return $result;
+    }
+
+    /**
+     * Parse Accept-Language header into language code and readable name.
+     *
+     * @return array{code: string|null, name: string|null}
+     */
+    protected function parseAcceptLanguage(?string $header): array
+    {
+        if (empty($header)) {
+            return ['code' => null, 'name' => null];
+        }
+
+        $parts = explode(',', $header);
+        $primary = trim(explode(';', $parts[0])[0]);
+
+        if (empty($primary)) {
+            return ['code' => null, 'name' => null];
+        }
+
+        $base = strtolower(explode('-', $primary)[0]);
+        $languageNames = [
+            'en' => 'English',
+            'hi' => 'Hindi',
+            'es' => 'Spanish',
+            'fr' => 'French',
+            'de' => 'German',
+            'zh' => 'Chinese',
+            'ja' => 'Japanese',
+            'pt' => 'Portuguese',
+            'ar' => 'Arabic',
+            'ru' => 'Russian',
+            'it' => 'Italian',
+            'ko' => 'Korean',
+            'nl' => 'Dutch',
+            'tr' => 'Turkish',
+            'pl' => 'Polish',
+            'vi' => 'Vietnamese',
+            'id' => 'Indonesian',
+            'bn' => 'Bengali',
+            'ta' => 'Tamil',
+            'te' => 'Telugu',
+            'mr' => 'Marathi',
+            'ur' => 'Urdu',
+            'ml' => 'Malayalam',
+        ];
+
+        $name = $languageNames[$base] ?? strtoupper($base);
+        if (str_contains($primary, '-')) {
+            $regionCode = strtoupper(explode('-', $primary)[1]);
+            $name .= " ({$regionCode})";
+        }
+
+        return ['code' => $primary, 'name' => $name];
     }
 
     /**

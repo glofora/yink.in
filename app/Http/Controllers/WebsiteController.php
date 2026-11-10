@@ -299,6 +299,64 @@ class WebsiteController extends Controller
                 ];
             });
 
+        // Top Languages
+        $languages = (clone $baseQuery)
+            ->select('language_name', 'language', DB::raw('count(*) as count'))
+            ->whereNotNull('language_name')
+            ->groupBy('language_name', 'language')
+            ->orderByDesc('count')
+            ->limit(8)
+            ->get()
+            ->map(function ($item) use ($totalPageviews) {
+                $count = (int) $item->count;
+                $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+
+                return [
+                    'name' => $item->language_name ?: $item->language,
+                    'code' => $item->language ?: 'en',
+                    'count' => $count,
+                    'percentage' => $pct,
+                ];
+            });
+
+        // UTM Marketing Campaigns
+        $utmCampaigns = (clone $baseQuery)
+            ->select('utm_campaign', DB::raw('count(*) as count'))
+            ->whereNotNull('utm_campaign')
+            ->groupBy('utm_campaign')
+            ->orderByDesc('count')
+            ->limit(8)
+            ->get()
+            ->map(function ($item) use ($totalPageviews) {
+                $count = (int) $item->count;
+                $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+
+                return [
+                    'name' => $item->utm_campaign,
+                    'count' => $count,
+                    'percentage' => $pct,
+                ];
+            });
+
+        // UTM Traffic Sources
+        $utmSources = (clone $baseQuery)
+            ->select('utm_source', DB::raw('count(*) as count'))
+            ->whereNotNull('utm_source')
+            ->groupBy('utm_source')
+            ->orderByDesc('count')
+            ->limit(8)
+            ->get()
+            ->map(function ($item) use ($totalPageviews) {
+                $count = (int) $item->count;
+                $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+
+                return [
+                    'name' => $item->utm_source,
+                    'count' => $count,
+                    'percentage' => $pct,
+                ];
+            });
+
         // Trend Chart Data
         $trendData = $this->buildTrendData($website, $timeframe, $startDate, $now);
 
@@ -352,6 +410,9 @@ class WebsiteController extends Controller
             'devices' => $devices,
             'browsers' => $browsers,
             'operating_systems' => $operatingSystems,
+            'languages' => $languages,
+            'utm_campaigns' => $utmCampaigns,
+            'utm_sources' => $utmSources,
             'recent_pageviews' => $recentPageviews,
             'app_url' => config('app.url') ?: url('/'),
         ]);
@@ -373,8 +434,12 @@ class WebsiteController extends Controller
                 'Pathname',
                 'Page URL',
                 'Referrer Host',
+                'UTM Source',
+                'UTM Medium',
+                'UTM Campaign',
                 'Country Code',
                 'City',
+                'Language',
                 'Device Type',
                 'Browser',
                 'OS',
@@ -389,8 +454,12 @@ class WebsiteController extends Controller
                         $pv->pathname,
                         $pv->page_url,
                         $pv->referrer_host ?? 'Direct',
+                        $pv->utm_source ?? '',
+                        $pv->utm_medium ?? '',
+                        $pv->utm_campaign ?? '',
                         $pv->country_code,
                         $pv->city ?? '',
+                        $pv->language_name ?: ($pv->language ?? ''),
                         $pv->device_type,
                         $pv->browser ?? '',
                         $pv->os ?? '',
