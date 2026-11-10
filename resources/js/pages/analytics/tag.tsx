@@ -92,6 +92,7 @@ interface TagAnalyticsProps {
     operating_systems?: OsItem[];
     recent_clicks?: RecentClickItem[];
     tagged_links?: LinkItem[];
+    total_tagged_links_count?: number;
 }
 
 const DEVICE_COLORS: Record<string, string> = {
@@ -147,6 +148,7 @@ export default function TagAnalyticsPage({
     operating_systems = [],
     recent_clicks = [],
     tagged_links = [],
+    total_tagged_links_count,
 }: TagAnalyticsProps) {
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
@@ -155,6 +157,31 @@ export default function TagAnalyticsPage({
         setCopiedId(link.id);
         toast.success('Short link copied to clipboard!');
         setTimeout(() => setCopiedId(null), 2000);
+    };
+
+    const handleShare = async (link: LinkItem) => {
+        const shareData = {
+            title: link.title || link.custom_slug || link.short_code,
+            text: `Short link for ${link.title || link.custom_slug || link.short_code}: ${link.short_url}`,
+            url: link.short_url,
+        };
+
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+            try {
+                await navigator.share(shareData);
+            } catch (err: any) {
+                if (err.name !== 'AbortError') {
+                    handleCopy(link);
+                }
+            }
+        } else {
+            handleCopy(link);
+        }
     };
 
     const handleTimeframeChange = (tf: string) => {
@@ -452,18 +479,25 @@ export default function TagAnalyticsPage({
                     <div>
                         <CardTitle className="flex items-center gap-2 text-base font-bold sm:text-lg">
                             <Link2 className="h-4 w-4 text-indigo-500" />
-                            <span>Short Links under #{tag.name}</span>
+                            <span>Recent Short Links under #{tag.name}</span>
                         </CardTitle>
                         <CardDescription className="text-xs">
-                            All {tagged_links.length} shortened links
-                            categorized with this tag
+                            Displaying {tagged_links.length} most recent of{' '}
+                            {total_tagged_links_count ??
+                                metrics.total_links ??
+                                tagged_links.length}{' '}
+                            shortened links categorized with this tag
                         </CardDescription>
                     </div>
                     <Link
                         href={`/links?tag=${encodeURIComponent(tag.name)}`}
                         className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                     >
-                        View all in Links tab &rarr;
+                        View all (
+                        {total_tagged_links_count ??
+                            metrics.total_links ??
+                            tagged_links.length}
+                        ) in Links tab &rarr;
                     </Link>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -545,6 +579,17 @@ export default function TagAnalyticsPage({
                                                     )}
                                                 </button>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleShare(link)
+                                                }
+                                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                title="Share link"
+                                            >
+                                                <Share2 className="h-3.5 w-3.5" />
+                                            </button>
 
                                             <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                                                 <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />

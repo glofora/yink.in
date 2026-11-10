@@ -189,6 +189,31 @@ export default function AnalyticsShow({
         setTimeout(() => setCopied(false), 2000);
     };
 
+    const handleShare = async () => {
+        const shareData = {
+            title: link.title || link.display_code,
+            text: `Short link for ${link.title || link.display_code}: ${link.short_url}`,
+            url: link.short_url,
+        };
+
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+            try {
+                await navigator.share(shareData);
+            } catch (err: any) {
+                if (err.name !== 'AbortError') {
+                    handleCopy();
+                }
+            }
+        } else {
+            handleCopy();
+        }
+    };
+
     const handleTimeframeChange = (newTf: string) => {
         router.get(
             `/analytics/${link.id}`,
@@ -272,47 +297,59 @@ export default function AnalyticsShow({
                                 <Calendar className="h-3 w-3" /> Created{' '}
                                 {formatDate(link.created_at)}
                             </span>
+
+                            {/* Action Buttons placed right after Created Date */}
+                            {/* Hidden on mobile, Button 2 (QR Code) hidden based on has_qr logic */}
+                            <div className="hidden items-center gap-1.5 pl-1 sm:inline-flex">
+                                {/* Button 1: Export CSV */}
+                                <a
+                                    href={`/analytics/${link.id}/export`}
+                                    download
+                                >
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 gap-1 px-2.5 text-xs font-medium"
+                                        title="Download complete click analytics stream as CSV"
+                                    >
+                                        <Download className="h-3.5 w-3.5 text-emerald-500" />
+                                        <span>Export CSV</span>
+                                    </Button>
+                                </a>
+
+                                {/* Button 2: QR Code (Conditional based on has_qr logic) */}
+                                {Boolean(link.has_qr) && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setIsQrOpen(true)}
+                                        className="h-7 gap-1 px-2.5 text-xs font-medium"
+                                        title="View & Download QR Code"
+                                    >
+                                        <QrCode className="h-3.5 w-3.5 text-indigo-500" />
+                                        <span>QR Code</span>
+                                    </Button>
+                                )}
+
+                                {/* Button 3: Share Link */}
+                                <Button
+                                    variant="default"
+                                    size="sm"
+                                    onClick={handleShare}
+                                    className="h-7 gap-1 bg-indigo-600 px-2.5 text-xs font-medium text-white hover:bg-indigo-700"
+                                    title="Share short link"
+                                >
+                                    {copied ? (
+                                        <Check className="h-3.5 w-3.5" />
+                                    ) : (
+                                        <Share2 className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>
+                                        {copied ? 'Copied' : 'Share Link'}
+                                    </span>
+                                </Button>
+                            </div>
                         </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-                        <a href={`/analytics/${link.id}/export`} download>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5"
-                                title="Download complete click analytics stream as CSV"
-                            >
-                                <Download className="h-4 w-4 text-emerald-500" />
-                                Export CSV
-                            </Button>
-                        </a>
-
-                        {Boolean(link.has_qr) && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setIsQrOpen(true)}
-                                className="gap-1.5"
-                            >
-                                <QrCode className="h-4 w-4 text-indigo-500" />
-                                QR Code
-                            </Button>
-                        )}
-
-                        <Button
-                            variant="default"
-                            size="sm"
-                            onClick={handleCopy}
-                            className="gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
-                        >
-                            {copied ? (
-                                <Check className="h-4 w-4" />
-                            ) : (
-                                <Share2 className="h-4 w-4" />
-                            )}
-                            {copied ? 'Copied' : 'Share Link'}
-                        </Button>
                     </div>
                 </div>
 

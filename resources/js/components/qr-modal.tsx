@@ -103,18 +103,18 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                 </DialogHeader>
 
                 {/* QR Display Frame */}
-                <div className="flex w-full min-w-0 flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-4 sm:p-5">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-neutral-700">
+                <div className="flex w-full min-w-0 flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-4 text-center sm:p-5">
+                    <div className="mx-auto flex items-center justify-center rounded-xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-neutral-700">
                         <img
                             src={qrPreviewUrlSvg}
                             alt={`QR for ${shortUrl}`}
-                            className="h-44 w-44 max-w-full object-contain select-none"
+                            className="mx-auto h-44 w-44 max-w-full object-contain select-none"
                             loading="lazy"
                         />
                     </div>
 
                     {/* Resolution Switcher */}
-                    <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+                    <div className="mx-auto mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
                         <span className="font-medium">Resolution:</span>
                         <div
                             className="inline-flex rounded-md shadow-xs"

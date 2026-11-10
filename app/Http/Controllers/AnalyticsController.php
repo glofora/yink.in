@@ -81,22 +81,28 @@ class AnalyticsController extends Controller
             'all' => null,
         };
 
-        $taggedLinks = $tagModel->links()
-            ->where('links.user_id', $user->id)
-            ->withCount('clicks')
-            ->orderByDesc('total_clicks')
-            ->get();
+        $baseTaggedLinksQuery = $tagModel->links()
+            ->where('links.user_id', $user->id);
 
-        $linkIds = $taggedLinks->pluck('id');
+        $totalLinksCount = (clone $baseTaggedLinksQuery)->count();
+        $linkIds = (clone $baseTaggedLinksQuery)->pluck('links.id');
         $clicksBaseQuery = Click::whereIn('link_id', $linkIds);
 
         $payload = $this->compileAnalyticsPayload($clicksBaseQuery, $timeframe, $startDate, $now);
 
+        // Fetch just the 5 most recent short links for this tag
+        $recentTaggedLinks = (clone $baseTaggedLinksQuery)
+            ->withCount('clicks')
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get();
+
         return Inertia::render('analytics/tag', array_merge($payload, [
             'tag' => $tagModel,
-            'tagged_links' => $taggedLinks,
+            'tagged_links' => $recentTaggedLinks,
+            'total_tagged_links_count' => $totalLinksCount,
             'metrics' => array_merge($payload['metrics'], [
-                'total_links' => $taggedLinks->count(),
+                'total_links' => $totalLinksCount,
             ]),
         ]));
     }
