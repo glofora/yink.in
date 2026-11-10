@@ -40,6 +40,8 @@ import {
     Share2,
     Tag,
     Globe,
+    Users,
+    MousePointerClick,
 } from 'lucide-react';
 import type {
     PaginatedLinks,
@@ -671,6 +673,75 @@ export default function LinksPage({
                             </Button>
                         </div>
                     )}
+                </div>
+
+                {/* Filter-responsive Metric Summary Cards */}
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    {/* 1. Total Unique Visitors */}
+                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
+                        <CardContent className="p-3 sm:p-4">
+                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                                <span className="truncate text-[11px] font-medium sm:text-xs">
+                                    Total Unique Visitors
+                                </span>
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 sm:h-7 sm:w-7 dark:bg-indigo-500/20 dark:text-indigo-400">
+                                    <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                </div>
+                            </div>
+                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                                {formatNumber(stats.unique_visitors ?? 0)}
+                            </div>
+                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                                {hasActiveFilters
+                                    ? 'Filtered unique IPs'
+                                    : 'Distinct IP visitors'}
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    {/* 2. Total Links */}
+                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
+                        <CardContent className="p-3 sm:p-4">
+                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                                <span className="truncate text-[11px] font-medium sm:text-xs">
+                                    Total Links
+                                </span>
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 sm:h-7 sm:w-7 dark:bg-sky-500/20 dark:text-sky-400">
+                                    <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                </div>
+                            </div>
+                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                                {formatNumber(stats.total_links)}
+                            </div>
+                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                                {hasActiveFilters
+                                    ? 'Matching current filter'
+                                    : 'Total short links'}
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    {/* 3. Total Clicks */}
+                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
+                        <CardContent className="p-3 sm:p-4">
+                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
+                                <span className="truncate text-[11px] font-medium sm:text-xs">
+                                    Total Clicks
+                                </span>
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 sm:h-7 sm:w-7 dark:bg-emerald-500/20 dark:text-emerald-400">
+                                    <MousePointerClick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                </div>
+                            </div>
+                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                                {formatNumber(stats.total_clicks)}
+                            </div>
+                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                                {hasActiveFilters
+                                    ? 'Clicks on filtered links'
+                                    : 'All-time engagements'}
+                            </p>
+                        </CardContent>
+                    </Card>
                 </div>
 
                 {/* Active filter summary pill */}

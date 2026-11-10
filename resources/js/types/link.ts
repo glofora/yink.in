@@ -43,6 +43,7 @@ export interface DashboardStats {
     total_links: number;
     total_clicks: number;
     active_links: number;
+    unique_visitors?: number;
 }
 
 export interface DashboardFilters {

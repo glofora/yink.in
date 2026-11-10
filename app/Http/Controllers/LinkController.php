@@ -42,11 +42,11 @@ class LinkController extends Controller
             $perPage = 10;
         }
 
-        $query = $user->links()->with('tags');
+        $baseQuery = $user->links();
 
         // Search across title, slug, code, original url, and tags
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
+            $baseQuery->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('short_code', 'like', "%{$search}%")
                     ->orWhere('custom_slug', 'like', "%{$search}%")
@@ -59,21 +59,35 @@ class LinkController extends Controller
 
         // Tag Filter
         if ($tagFilter !== '') {
-            $query->whereHas('tags', function ($tq) use ($tagFilter) {
+            $baseQuery->whereHas('tags', function ($tq) use ($tagFilter) {
                 $tq->where('name', $tagFilter);
             });
         }
 
         // Status Filter
         if ($status === 'active') {
-            $query->where('is_active', true)->where(function ($q) {
+            $baseQuery->where('is_active', true)->where(function ($q) {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
             });
         } elseif ($status === 'paused') {
-            $query->where('is_active', false);
+            $baseQuery->where('is_active', false);
         } elseif ($status === 'expired') {
-            $query->whereNotNull('expires_at')->where('expires_at', '<=', now());
+            $baseQuery->whereNotNull('expires_at')->where('expires_at', '<=', now());
         }
+
+        // Calculate dynamic filtered statistics based on active filters
+        $filteredTotalLinks = (int) (clone $baseQuery)->count();
+        $filteredTotalClicks = (int) (clone $baseQuery)->sum('total_clicks');
+        $filteredUniqueVisitors = 0;
+
+        if ($filteredTotalLinks > 0) {
+            $filteredUniqueVisitors = (int) \App\Models\Click::whereIn(
+                'link_id',
+                (clone $baseQuery)->select('links.id')
+            )->distinct('ip_hash')->count('ip_hash');
+        }
+
+        $query = (clone $baseQuery)->with('tags');
 
         // Sorting
         switch ($sort) {
@@ -132,8 +146,9 @@ class LinkController extends Controller
                 'expired' => $expiredLinks,
             ],
             'stats' => [
-                'total_links' => $totalLinks,
-                'total_clicks' => $totalClicks,
+                'total_links' => $filteredTotalLinks,
+                'total_clicks' => $filteredTotalClicks,
+                'unique_visitors' => $filteredUniqueVisitors,
                 'active_links' => $activeLinks,
             ],
             'user_limits' => $user->checkLinkCreationLimit(),

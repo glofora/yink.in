@@ -19,7 +19,6 @@ import {
     XCircle,
     Loader2,
     Calendar,
-    QrCode,
     Eye,
     AlertCircle,
     Tag,
@@ -78,9 +77,6 @@ export function ShortenModal({
         available: null,
         message: '',
     });
-
-    // Optional QR generation opt-in
-    const [generateQr, setGenerateQr] = useState<boolean>(false);
 
     // Validate URL syntax in real time
     useEffect(() => {
@@ -222,8 +218,8 @@ export function ShortenModal({
                         Create New Short Link
                     </DialogTitle>
                     <DialogDescription>
-                        Generate a fast, trackable short link with custom slug
-                        and instant QR code.
+                        Generate a fast, trackable short link with custom slug,
+                        tags, and expiration date.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -456,30 +452,10 @@ export function ShortenModal({
                         )}
                     </div>
 
-                    {/* QR Code Opt-in Checkbox */}
-                    <div className="flex items-center gap-2 pt-0.5">
-                        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground/80 select-none hover:text-foreground">
-                            <input
-                                type="checkbox"
-                                checked={generateQr}
-                                onChange={(e) =>
-                                    setGenerateQr(e.target.checked)
-                                }
-                                className="h-4 w-4 rounded border-border text-indigo-600 focus:ring-indigo-500"
-                            />
-                            <QrCode className="h-3.5 w-3.5 text-indigo-500" />
-                            <span>Also generate QR Code for this link</span>
-                        </label>
-                    </div>
-
                     {/* Interactive Preview Card */}
                     <div className="flex max-w-full min-w-0 items-center gap-3.5 overflow-hidden rounded-xl border border-border/80 bg-muted/50 p-3.5">
                         <div className="shrink-0 rounded-lg border bg-white p-2 shadow-xs">
-                            {generateQr ? (
-                                <QrCode className="h-9 w-9 text-indigo-600" />
-                            ) : (
-                                <LinkIcon className="h-9 w-9 text-indigo-600" />
-                            )}
+                            <LinkIcon className="h-9 w-9 text-indigo-600" />
                         </div>
                         <div className="min-w-0 flex-1 overflow-hidden">
                             <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -526,14 +502,7 @@ export function ShortenModal({
                             {processing ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
-                                    {generateQr
-                                        ? 'Generating QR...'
-                                        : 'Shortening...'}
-                                </>
-                            ) : generateQr ? (
-                                <>
-                                    <QrCode className="mr-1.5 h-4 w-4" />
-                                    <span>Shorten & Get QR</span>
+                                    Shortening...
                                 </>
                             ) : (
                                 <>

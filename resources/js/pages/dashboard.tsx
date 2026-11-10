@@ -314,7 +314,7 @@ export default function DashboardPage({
                         </h1>
                         <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
                             {heroTab === 'link'
-                                ? 'Generate clean, trackable short URLs in one click. Fast, reliable, and share-ready.'
+                                ? 'Generate clean, trackable short URLs in one click. If you need a QR code, use the QR Code tab above.'
                                 : 'Generate crisp vector SVG and high-resolution PNG QR codes ready for print and packaging.'}
                         </p>
 
@@ -613,7 +613,7 @@ export default function DashboardPage({
                                         </Button>
                                     </div>
 
-                                    {/* Bottom controls: Tags, Analytics, and View QR button */}
+                                    {/* Bottom controls: Tags and Analytics */}
                                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                                         {latestCreated.tags &&
                                         latestCreated.tags.length > 0 ? (
@@ -635,26 +635,11 @@ export default function DashboardPage({
                                         )}
 
                                         <div className="flex items-center gap-3">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setQrModalLink(
-                                                        latestCreated,
-                                                    )
-                                                }
-                                                className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                                            >
-                                                <QrCode className="h-3.5 w-3.5" />
-                                                <span>
-                                                    View / Download QR &rarr;
-                                                </span>
-                                            </button>
-
                                             <Link
                                                 href={`/analytics/${latestCreated.id}`}
-                                                className="font-medium text-muted-foreground hover:text-foreground"
+                                                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                                             >
-                                                Analytics &rarr;
+                                                View Live Analytics &rarr;
                                             </Link>
                                         </div>
                                     </div>
