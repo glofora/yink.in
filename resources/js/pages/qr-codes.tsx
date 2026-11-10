@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/select';
 import { ShortenModal } from '@/components/shorten-modal';
 import { QrModal } from '@/components/qr-modal';
+import { EditLinkModal } from '@/components/edit-link-modal';
+import { DeleteLinkModal } from '@/components/delete-link-modal';
 import { toast } from 'sonner';
 import {
     Search,
@@ -34,6 +36,11 @@ import {
     Tag,
     Plus,
     Maximize2,
+    Edit2,
+    Trash2,
+    Power,
+    Share2,
+    Calendar,
 } from 'lucide-react';
 import type {
     PaginatedLinks,
@@ -44,7 +51,7 @@ import type {
     UserLimits,
     TagItem,
 } from '@/types';
-import { truncateUrl, formatNumber } from '@/lib/format';
+import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
 
 interface QrCodesPageProps {
     links: PaginatedLinks;
@@ -116,6 +123,8 @@ export default function QrCodesPage({
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [zoomLink, setZoomLink] = useState<LinkItem | null>(null);
+    const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
+    const [deletingLink, setDeletingLink] = useState<LinkItem | null>(null);
 
     const activeStatus = filters.status || 'all';
     const activeSort = filters.sort || 'newest';
@@ -225,6 +234,52 @@ export default function QrCodesPage({
             setTimeout(() => setCopiedId(null), 2000);
         } catch {
             toast.error('Failed to copy link.');
+        }
+    };
+
+    const handleToggleActive = (link: LinkItem) => {
+        router.patch(
+            `/links/${link.id}/toggle`,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success(
+                        link.is_active
+                            ? 'Link paused successfully'
+                            : 'Link activated successfully',
+                    );
+                },
+                onError: () => {
+                    toast.error('Failed to toggle link status');
+                },
+            },
+        );
+    };
+
+    const handleShare = async (link: LinkItem) => {
+        const shortUrl = `${window.location.origin}/${link.custom_slug || link.short_code}`;
+        const shareData = {
+            title: link.title || link.display_code,
+            text: `Short link for ${link.title || link.display_code}: ${shortUrl}`,
+            url: shortUrl,
+        };
+
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+            try {
+                await navigator.share(shareData);
+            } catch (err: any) {
+                if (err.name !== 'AbortError') {
+                    copyShortUrl(link);
+                }
+            }
+        } else {
+            copyShortUrl(link);
         }
     };
 
@@ -556,198 +611,335 @@ export default function QrCodesPage({
                     )}
                 </div>
 
-                {/* QR Cards Grid */}
+                {/* QR Links List (List layout like links.tsx with 11.6rem QR image and edit action) */}
                 {links.data.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="space-y-3">
                         {links.data.map((link) => {
                             const isCopied = copiedId === link.id;
                             const isLinkExpired =
                                 link.expires_at &&
                                 new Date(link.expires_at) <= new Date();
-                            const isPaused = !link.is_active;
 
-                            const qrPreviewUrl = `/links/${link.id}/qr?format=svg&size=240`;
+                            const qrPreviewUrl = `/links/${link.id}/qr?format=svg&size=300`;
                             const svgDownloadUrl = `/links/${link.id}/qr?format=svg&size=512&download=1`;
                             const pngDownloadUrl = `/links/${link.id}/qr?format=png&size=1024&download=1`;
 
                             return (
                                 <Card
                                     key={link.id}
-                                    className="group relative flex flex-col justify-between overflow-hidden border border-border/70 bg-card transition-all hover:border-indigo-400/60 hover:shadow-md dark:hover:border-indigo-500/40"
+                                    className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/50 hover:shadow-xs"
                                 >
-                                    <CardContent className="flex h-full flex-col justify-between p-2.5 sm:p-5">
-                                        {/* Top Meta: Status Badge & Clicks */}
-                                        <div className="flex items-center justify-between gap-1 pb-2 sm:pb-3">
-                                            {isLinkExpired ? (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 sm:text-[11px] dark:text-rose-400"
-                                                >
-                                                    Expired
-                                                </Badge>
-                                            ) : isPaused ? (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 sm:text-[11px] dark:text-amber-400"
-                                                >
-                                                    Paused
-                                                </Badge>
-                                            ) : (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 sm:text-[11px] dark:text-emerald-400"
-                                                >
-                                                    Active
-                                                </Badge>
-                                            )}
-
-                                            <div className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground sm:text-xs">
-                                                <MousePointerClick className="h-3 w-3 text-indigo-500 sm:h-3.5 sm:w-3.5" />
-                                                <span>
-                                                    {formatNumber(
-                                                        link.total_clicks,
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {/* Center QR Code Image with Zoom button */}
-                                        <div className="relative mx-auto my-1 flex aspect-square w-full max-w-[125px] items-center justify-center overflow-hidden rounded-lg border border-border/50 bg-white p-1.5 shadow-2xs sm:max-w-none sm:rounded-xl sm:p-3 dark:border-border/60">
-                                            <img
-                                                src={qrPreviewUrl}
-                                                alt={`QR Code for ${link.title || link.short_code}`}
-                                                className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                                                loading="lazy"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setZoomLink(link)
-                                                }
-                                                className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-70 shadow-sm backdrop-blur-xs transition-opacity hover:bg-black/80 sm:h-7 sm:w-7 sm:opacity-0 sm:group-hover:opacity-100"
-                                                title="Enlarge QR Code"
-                                            >
-                                                <Maximize2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                            </button>
-                                        </div>
-
-                                        {/* Link Title */}
-                                        <h3
-                                            className="mt-2 truncate text-xs font-bold text-foreground sm:mt-3 sm:text-sm"
-                                            title={
-                                                link.title || link.short_code
-                                            }
-                                        >
-                                            {link.title || link.short_code}
-                                        </h3>
-
-                                        {/* Short URL with 1-click copy */}
-                                        <div className="mt-1 flex items-center justify-between gap-1 rounded-md border border-border/40 bg-muted/50 px-1.5 py-0.5 sm:mt-1.5 sm:px-2 sm:py-1">
-                                            <span className="truncate font-mono text-[10px] font-medium text-indigo-600 sm:text-xs dark:text-indigo-400">
-                                                {window.location.host}/
-                                                {link.custom_slug ||
-                                                    link.short_code}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    copyShortUrl(link)
-                                                }
-                                                className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground sm:p-1"
-                                                title="Copy short link"
-                                            >
-                                                {isCopied ? (
-                                                    <Check className="h-3 w-3 text-emerald-600 sm:h-3.5 sm:w-3.5" />
-                                                ) : (
-                                                    <Copy className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                                )}
-                                            </button>
-                                        </div>
-
-                                        {/* Original Destination URL */}
-                                        <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground sm:mt-1.5 sm:text-[11px]">
-                                            <span
-                                                className="truncate"
-                                                title={link.original_url}
-                                            >
-                                                {truncateUrl(
-                                                    link.original_url,
-                                                    26,
-                                                )}
-                                            </span>
-                                            <a
-                                                href={link.original_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="shrink-0 hover:text-foreground"
-                                            >
-                                                <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                                            </a>
-                                        </div>
-
-                                        {/* Tags */}
-                                        {link.tags && link.tags.length > 0 && (
-                                            <div className="mt-1.5 flex flex-wrap gap-1 sm:mt-2">
-                                                {link.tags.map((t) => (
+                                    <CardContent className="p-3.5 sm:p-5">
+                                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                            {/* Left: QR Code (11.6rem on both mobile and web) + Link Details */}
+                                            <div className="flex min-w-0 flex-1 flex-col gap-3.5 sm:flex-row sm:items-start sm:gap-4.5">
+                                                {/* QR Code Container (exact height 11.6rem on both mobile and web) */}
+                                                <div className="mx-auto shrink-0 sm:mx-0">
                                                     <button
-                                                        key={t.id}
                                                         type="button"
                                                         onClick={() =>
-                                                            updateQuery({
-                                                                tag: t.name,
-                                                                page: undefined,
-                                                            })
+                                                            setZoomLink(link)
                                                         }
-                                                        className="inline-flex items-center gap-0.5 rounded bg-indigo-500/10 px-1 py-0.5 text-[9px] font-medium text-indigo-600 hover:bg-indigo-500/20 sm:px-1.5 sm:text-[10px] dark:text-indigo-400"
+                                                        className="group/qr relative flex h-[11.6rem] w-[11.6rem] items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-white p-2.5 shadow-xs transition-all hover:border-indigo-500 hover:shadow-md dark:border-border/60"
+                                                        title="Click to enlarge QR Code & view details"
                                                     >
-                                                        <span>#{t.name}</span>
+                                                        <img
+                                                            src={qrPreviewUrl}
+                                                            alt={`QR Code for ${link.title || link.short_code}`}
+                                                            className="h-full w-full object-contain transition-transform duration-200 select-none group-hover/qr:scale-105"
+                                                            loading="lazy"
+                                                        />
+                                                        <div className="backdrop-blur-2xs absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 transition-opacity group-hover/qr:opacity-100">
+                                                            <div className="flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+                                                                <Maximize2 className="h-3.5 w-3.5" />
+                                                                <span>
+                                                                    Enlarge
+                                                                </span>
+                                                            </div>
+                                                        </div>
                                                     </button>
-                                                ))}
-                                            </div>
-                                        )}
+                                                </div>
 
-                                        {/* Action Buttons: Download SVG, Download PNG, Analytics */}
-                                        <div className="mt-2.5 border-t border-border/50 pt-2 sm:mt-4 sm:pt-3">
-                                            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                                                <a
-                                                    href={svgDownloadUrl}
-                                                    download={`qr-${link.custom_slug || link.short_code}.svg`}
-                                                    className="flex items-center justify-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[10px] font-semibold text-foreground transition-colors hover:bg-muted sm:px-2.5 sm:py-1.5 sm:text-xs"
-                                                    title="Download Vector SVG (lossless scaling)"
-                                                >
-                                                    <Download className="h-3 w-3 text-indigo-500 sm:h-3.5 sm:w-3.5" />
-                                                    <span>SVG</span>
-                                                </a>
-                                                <a
-                                                    href={pngDownloadUrl}
-                                                    download={`qr-${link.custom_slug || link.short_code}.png`}
-                                                    className="flex items-center justify-center gap-1 rounded-md border border-border bg-background px-1.5 py-1 text-[10px] font-semibold text-foreground transition-colors hover:bg-muted sm:px-2.5 sm:py-1.5 sm:text-xs"
-                                                    title="Download High-Res PNG (1024x1024)"
-                                                >
-                                                    <Download className="h-3 w-3 text-emerald-500 sm:h-3.5 sm:w-3.5" />
-                                                    <span>PNG</span>
-                                                </a>
+                                                {/* Link Details */}
+                                                <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+                                                    {/* Title & Status Badge */}
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <h3
+                                                            className="truncate text-sm font-bold text-foreground sm:text-base"
+                                                            title={
+                                                                link.title ||
+                                                                link.display_code
+                                                            }
+                                                        >
+                                                            {link.title ||
+                                                                link.display_code}
+                                                        </h3>
+
+                                                        {!link.is_active ? (
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="border-border text-xs text-muted-foreground"
+                                                            >
+                                                                Paused
+                                                            </Badge>
+                                                        ) : isLinkExpired ? (
+                                                            <Badge
+                                                                variant="destructive"
+                                                                className="text-xs"
+                                                            >
+                                                                Expired
+                                                            </Badge>
+                                                        ) : (
+                                                            <Badge className="border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400">
+                                                                Active
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Short URL & Copy */}
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <a
+                                                            href={
+                                                                link.short_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="flex items-center gap-1 font-mono text-xs font-semibold text-indigo-600 hover:underline sm:text-sm dark:text-indigo-400"
+                                                        >
+                                                            {link.short_url}
+                                                            <ExternalLink className="h-3 w-3" />
+                                                        </a>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                copyShortUrl(
+                                                                    link,
+                                                                )
+                                                            }
+                                                            className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
+                                                            title="Copy short link"
+                                                        >
+                                                            {isCopied ? (
+                                                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                            ) : (
+                                                                <Copy className="h-3.5 w-3.5" />
+                                                            )}
+                                                        </button>
+                                                    </div>
+
+                                                    {/* Destination URL */}
+                                                    <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                                                        <span className="shrink-0 font-medium text-foreground/70">
+                                                            Destination:
+                                                        </span>
+                                                        <a
+                                                            href={
+                                                                link.original_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="truncate transition-colors hover:text-foreground"
+                                                            title={
+                                                                link.original_url
+                                                            }
+                                                        >
+                                                            {truncateUrl(
+                                                                link.original_url,
+                                                                55,
+                                                            )}
+                                                        </a>
+                                                    </div>
+
+                                                    {/* Metadata: Created Date / Expires Date */}
+                                                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                                                        <span className="flex items-center gap-1">
+                                                            <Calendar className="h-3 w-3" />{' '}
+                                                            {formatDate(
+                                                                link.created_at,
+                                                            )}
+                                                        </span>
+                                                        {link.expires_at && (
+                                                            <span className="flex items-center gap-1">
+                                                                Expires:{' '}
+                                                                {formatDate(
+                                                                    link.expires_at,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Tags */}
+                                                    {link.tags &&
+                                                        link.tags.length >
+                                                            0 && (
+                                                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                                                {link.tags.map(
+                                                                    (tag) => (
+                                                                        <button
+                                                                            key={
+                                                                                tag.id
+                                                                            }
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                updateQuery(
+                                                                                    {
+                                                                                        tag:
+                                                                                            activeTag ===
+                                                                                            tag.name
+                                                                                                ? undefined
+                                                                                                : tag.name,
+                                                                                        page: undefined,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-all ${
+                                                                                activeTag ===
+                                                                                tag.name
+                                                                                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-2xs'
+                                                                                    : 'border-indigo-500/20 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 dark:bg-indigo-500/20 dark:text-indigo-400'
+                                                                            }`}
+                                                                        >
+                                                                            <Tag className="h-2.5 w-2.5" />
+                                                                            <span>
+                                                                                #
+                                                                                {
+                                                                                    tag.name
+                                                                                }
+                                                                            </span>
+                                                                        </button>
+                                                                    ),
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                </div>
                                             </div>
 
-                                            <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                                                <Link
-                                                    href={`/analytics/${link.id}`}
-                                                    className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-indigo-600 sm:text-xs dark:hover:text-indigo-400"
-                                                >
-                                                    <BarChart3 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                                    <span className="truncate">
-                                                        Analytics
+                                            {/* Right / Actions: Scans, Downloads, Analytics, Edit, Pause, Delete */}
+                                            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-t-0 sm:pt-0">
+                                                {/* Scans Badge */}
+                                                <div className="flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground">
+                                                    <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />
+                                                    <span>
+                                                        {formatNumber(
+                                                            link.total_clicks,
+                                                        )}
                                                     </span>
-                                                </Link>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setZoomLink(link)
-                                                    }
-                                                    className="text-left text-[10px] font-medium text-indigo-600 hover:underline sm:text-right sm:text-xs dark:text-indigo-400"
-                                                >
-                                                    Studio &rarr;
-                                                </button>
+                                                    <span className="font-normal text-muted-foreground">
+                                                        scans
+                                                    </span>
+                                                </div>
+
+                                                {/* Download SVG & PNG Quick Buttons */}
+                                                <div className="flex items-center gap-1.5">
+                                                    <a
+                                                        href={svgDownloadUrl}
+                                                        download={`qr-${link.custom_slug || link.short_code}.svg`}
+                                                        className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                                                        title="Download lossless Vector SVG"
+                                                    >
+                                                        <Download className="h-3 w-3 text-indigo-500" />
+                                                        <span>SVG</span>
+                                                    </a>
+                                                    <a
+                                                        href={pngDownloadUrl}
+                                                        download={`qr-${link.custom_slug || link.short_code}.png`}
+                                                        className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                                                        title="Download High-Res 1024x1024 PNG"
+                                                    >
+                                                        <Download className="h-3 w-3 text-emerald-500" />
+                                                        <span>PNG</span>
+                                                    </a>
+                                                </div>
+
+                                                {/* Action Buttons Toolbar (with Edit, Analytics, Enlarge, Share, Toggle, Delete) */}
+                                                <div className="flex items-center gap-1">
+                                                    {/* Analytics Button */}
+                                                    <Link
+                                                        href={`/analytics/${link.id}`}
+                                                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                        title="View QR Analytics"
+                                                    >
+                                                        <BarChart3 className="h-4 w-4 text-indigo-500" />
+                                                    </Link>
+
+                                                    {/* Enlarge QR Modal */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            setZoomLink(link)
+                                                        }
+                                                        title="View Large QR Studio"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                    >
+                                                        <Maximize2 className="h-4 w-4" />
+                                                    </Button>
+
+                                                    {/* Share Button */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            handleShare(link)
+                                                        }
+                                                        title="Share short link"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                    >
+                                                        <Share2 className="h-4 w-4" />
+                                                    </Button>
+
+                                                    {/* Toggle Active / Pause */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            handleToggleActive(
+                                                                link,
+                                                            )
+                                                        }
+                                                        title={
+                                                            link.is_active
+                                                                ? 'Pause QR'
+                                                                : 'Activate QR'
+                                                        }
+                                                        className={`h-8 w-8 p-0 ${
+                                                            link.is_active
+                                                                ? 'text-emerald-600 hover:text-emerald-700'
+                                                                : 'text-muted-foreground hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        <Power className="h-4 w-4" />
+                                                    </Button>
+
+                                                    {/* Edit Button */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            setEditingLink(link)
+                                                        }
+                                                        title="Edit link details"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                                                    >
+                                                        <Edit2 className="h-4 w-4" />
+                                                    </Button>
+
+                                                    {/* Delete Button */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            setDeletingLink(
+                                                                link,
+                                                            )
+                                                        }
+                                                        title="Delete link"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
                                             </div>
                                         </div>
                                     </CardContent>
@@ -926,6 +1118,21 @@ export default function QrCodesPage({
                 link={zoomLink}
                 isOpen={Boolean(zoomLink)}
                 onClose={() => setZoomLink(null)}
+            />
+
+            {/* Edit Link Modal */}
+            <EditLinkModal
+                link={editingLink}
+                isOpen={Boolean(editingLink)}
+                onClose={() => setEditingLink(null)}
+                availableTags={user_tags}
+            />
+
+            {/* Delete Link Modal */}
+            <DeleteLinkModal
+                link={deletingLink}
+                isOpen={Boolean(deletingLink)}
+                onClose={() => setDeletingLink(null)}
             />
         </>
     );

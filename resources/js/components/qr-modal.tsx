@@ -44,17 +44,17 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-[calc(100vw-2rem)] overflow-x-hidden sm:max-w-md">
-                <DialogHeader className="pr-6">
-                    <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+            <DialogContent className="w-full max-w-[calc(100vw-2rem)] overflow-hidden p-5 sm:max-w-md sm:p-6">
+                <DialogHeader className="w-full min-w-0 pr-6 text-left">
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold sm:text-lg">
                         <QrCode className="h-5 w-5 shrink-0 text-indigo-500" />
                         <span>QR Code</span>
                     </DialogTitle>
                     <DialogDescription asChild>
-                        <div className="mt-1 space-y-1.5 text-left">
+                        <div className="mt-1.5 w-full min-w-0 space-y-1.5 text-left">
                             {hasDistinctTitle && (
                                 <p
-                                    className="max-w-full truncate text-sm font-medium text-foreground"
+                                    className="w-full min-w-0 truncate text-xs font-medium text-foreground sm:text-sm"
                                     title={link.title ?? undefined}
                                 >
                                     {link.title}
@@ -62,12 +62,12 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                             )}
 
                             {/* Short link row with copy */}
-                            <div className="flex max-w-full min-w-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2.5 py-1.5">
+                            <div className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2.5 py-1.5">
                                 <a
                                     href={shortUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="truncate font-mono text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                    className="min-w-0 truncate font-mono text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                                     title={shortUrl}
                                 >
                                     {shortUrl}
@@ -88,14 +88,14 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
 
                             {/* Original destination with truncate */}
                             <div
-                                className="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+                                className="flex w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
                                 title={link.original_url}
                             >
                                 <span className="shrink-0 font-medium text-foreground/70">
                                     Target:
                                 </span>
-                                <span className="truncate font-mono">
-                                    {truncateUrl(link.original_url, 45)}
+                                <span className="min-w-0 truncate font-mono">
+                                    {truncateUrl(link.original_url, 40)}
                                 </span>
                             </div>
                         </div>
@@ -103,18 +103,18 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                 </DialogHeader>
 
                 {/* QR Display Frame */}
-                <div className="flex flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-5">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-sm">
+                <div className="flex w-full min-w-0 flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-4 sm:p-5">
+                    <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-neutral-700">
                         <img
                             src={qrPreviewUrlSvg}
                             alt={`QR for ${shortUrl}`}
-                            className="h-44 w-44 object-contain select-none"
+                            className="h-44 w-44 max-w-full object-contain select-none"
                             loading="lazy"
                         />
                     </div>
 
                     {/* Resolution Switcher */}
-                    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
                         <span className="font-medium">Resolution:</span>
                         <div
                             className="inline-flex rounded-md shadow-xs"
@@ -125,7 +125,7 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                                     key={s}
                                     type="button"
                                     onClick={() => setSize(s)}
-                                    className={`border px-3 py-1 text-xs font-medium transition-colors first:rounded-l-md last:rounded-r-md ${
+                                    className={`border px-2.5 py-1 text-xs font-medium transition-colors first:rounded-l-md last:rounded-r-md ${
                                         size === s
                                             ? 'border-indigo-600 bg-indigo-600 text-white'
                                             : 'border-border bg-background text-foreground hover:bg-muted'
@@ -138,7 +138,7 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                     </div>
                 </div>
 
-                <DialogFooter className="mt-1 flex-col items-center gap-2 sm:flex-row sm:justify-between">
+                <DialogFooter className="mt-1 flex w-full min-w-0 flex-col items-center gap-2 sm:flex-row sm:justify-between">
                     <a
                         href={shortUrl}
                         target="_blank"
