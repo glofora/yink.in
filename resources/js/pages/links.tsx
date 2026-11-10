@@ -155,13 +155,13 @@ function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
 
     if (faviconUrl && !faviconError) {
         return (
-            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-2">
+            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-1.5">
                 <img
                     src={faviconUrl}
                     alt={domain}
                     loading="lazy"
                     onError={() => setFaviconError(true)}
-                    className="h-6 w-6 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-7 sm:w-7"
+                    className="h-4 w-4 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5"
                 />
             </div>
         );
@@ -169,7 +169,7 @@ function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
 
     return (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
-            <Globe className="h-5 w-5 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-6 sm:w-6" />
+            <Globe className="h-4 w-4 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5" />
         </div>
     );
 }
@@ -609,23 +609,36 @@ export default function LinksPage({
                             )}
 
                             {activeTag && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
-                                    <Tag className="h-3 w-3" />
-                                    <span>#{activeTag}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            updateQuery({
-                                                tag: undefined,
-                                                page: undefined,
-                                            })
-                                        }
-                                        className="ml-0.5 rounded p-0.5 hover:bg-indigo-500/20"
-                                        title="Clear tag filter"
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                                        <Tag className="h-3 w-3" />
+                                        <span>#{activeTag}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                updateQuery({
+                                                    tag: undefined,
+                                                    page: undefined,
+                                                })
+                                            }
+                                            className="ml-0.5 rounded p-0.5 hover:bg-indigo-500/20"
+                                            title="Clear tag filter"
+                                        >
+                                            <X className="h-3 w-3" />
+                                        </button>
+                                    </span>
+                                    <Link
+                                        href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
+                                        className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
+                                        title={`Open detailed analytics dashboard for #${activeTag}`}
                                     >
-                                        <X className="h-3 w-3" />
-                                    </button>
-                                </span>
+                                        <BarChart3 className="h-3 w-3" />
+                                        <span>
+                                            Detailed #{activeTag} Analytics
+                                            &rarr;
+                                        </span>
+                                    </Link>
+                                </div>
                             )}
 
                             {activeSort !== 'newest' && (
@@ -674,6 +687,33 @@ export default function LinksPage({
                         </div>
                     )}
                 </div>
+
+                {/* Active Tag Analytics Banner */}
+                {activeTag && (
+                    <div className="flex flex-col gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-500/40 dark:bg-indigo-950/30">
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-2xs">
+                                <Tag className="h-4 w-4" />
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-foreground sm:text-sm">
+                                    Tag Filter Active: #{activeTag}
+                                </h4>
+                                <p className="text-[11px] text-muted-foreground">
+                                    Displaying filtered metrics and links. Open
+                                    full visual breakdown for this tag.
+                                </p>
+                            </div>
+                        </div>
+                        <Link
+                            href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
+                        >
+                            <BarChart3 className="h-3.5 w-3.5" />
+                            <span>Detailed #{activeTag} Analytics &rarr;</span>
+                        </Link>
+                    </div>
+                )}
 
                 {/* Filter-responsive Metric Summary Cards */}
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -829,7 +869,7 @@ export default function LinksPage({
                                                     href={link.original_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="group/thumb relative mt-0.5 h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-14 sm:w-14"
+                                                    className="group/thumb relative mt-0.5 h-8 w-8 shrink-0 overflow-hidden rounded-md border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-9 sm:w-9"
                                                     title="Open destination in new tab"
                                                 >
                                                     <LinkThumbnail
@@ -953,38 +993,54 @@ export default function LinksPage({
                                                             <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
                                                                 {link.tags.map(
                                                                     (tag) => (
-                                                                        <button
+                                                                        <div
                                                                             key={
                                                                                 tag.id
                                                                             }
-                                                                            type="button"
-                                                                            onClick={() =>
-                                                                                updateQuery(
-                                                                                    {
-                                                                                        tag:
-                                                                                            activeTag ===
-                                                                                            tag.name
-                                                                                                ? undefined
-                                                                                                : tag.name,
-                                                                                        page: undefined,
-                                                                                    },
-                                                                                )
-                                                                            }
-                                                                            title={`Filter links tagged "${tag.name}"`}
-                                                                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition-all ${
+                                                                            className={`inline-flex items-center rounded-md border text-[11px] font-medium transition-all ${
                                                                                 activeTag ===
                                                                                 tag.name
-                                                                                    ? 'bg-indigo-600 font-semibold text-white shadow-2xs'
-                                                                                    : 'border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 dark:bg-indigo-500/20 dark:text-indigo-400'
+                                                                                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-2xs'
+                                                                                    : 'border-indigo-500/20 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/15 dark:bg-indigo-500/20 dark:text-indigo-400'
                                                                             }`}
                                                                         >
-                                                                            <Tag className="h-2.5 w-2.5" />
-                                                                            <span>
-                                                                                {
-                                                                                    tag.name
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    updateQuery(
+                                                                                        {
+                                                                                            tag:
+                                                                                                activeTag ===
+                                                                                                tag.name
+                                                                                                    ? undefined
+                                                                                                    : tag.name,
+                                                                                            page: undefined,
+                                                                                        },
+                                                                                    )
                                                                                 }
-                                                                            </span>
-                                                                        </button>
+                                                                                title={`Filter links tagged "${tag.name}"`}
+                                                                                className="inline-flex items-center gap-1 px-2 py-0.5"
+                                                                            >
+                                                                                <Tag className="h-2.5 w-2.5" />
+                                                                                <span>
+                                                                                    {
+                                                                                        tag.name
+                                                                                    }
+                                                                                </span>
+                                                                            </button>
+                                                                            <Link
+                                                                                href={`/analytics/tags/${encodeURIComponent(tag.name)}`}
+                                                                                title={`View #${tag.name} detailed analytics`}
+                                                                                className={`border-l px-1 py-0.5 transition-colors ${
+                                                                                    activeTag ===
+                                                                                    tag.name
+                                                                                        ? 'border-white/30 text-white hover:bg-white/20'
+                                                                                        : 'border-indigo-500/20 text-indigo-500 hover:bg-indigo-500/20'
+                                                                                }`}
+                                                                            >
+                                                                                <BarChart3 className="h-2.5 w-2.5" />
+                                                                            </Link>
+                                                                        </div>
                                                                     ),
                                                                 )}
                                                             </div>

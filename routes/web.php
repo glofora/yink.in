@@ -48,7 +48,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 3) QR Codes: Dedicated QR Codes Gallery with Filtering, SVG & PNG Downloads
     Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr-codes.index');
 
-    // Detailed Link Analytics View & CSV Export
+    // Detailed Link & Tag Analytics View & CSV Export
+    Route::get('/analytics/tags/{tag}', [AnalyticsController::class, 'showTagAnalytics'])->name('analytics.tag');
+    Route::get('/analytics/tags/{tag}/export', [AnalyticsController::class, 'exportTagCsv'])->name('analytics.tag.export');
     Route::get('/analytics/{link}', [AnalyticsController::class, 'show'])->name('analytics.show');
     Route::get('/analytics/{link}/export', [AnalyticsController::class, 'exportCsv'])->name('analytics.export');
 

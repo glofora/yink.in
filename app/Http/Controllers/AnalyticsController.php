@@ -42,8 +42,148 @@ class AnalyticsController extends Controller
             'all' => null,
         };
 
-        // Base clicks query
-        $query = $link->clicks();
+        $payload = $this->compileAnalyticsPayload($link->clicks(), $timeframe, $startDate, $now);
+
+        // Generate dynamic QR preview Data URI for this link
+        $qrDataUri = $this->qrCodeService->generateDataUri($link->short_url, 300);
+
+        return Inertia::render('analytics/show', array_merge($payload, [
+            'link' => $link,
+            'qr_preview' => $qrDataUri,
+        ]));
+    }
+
+    /**
+     * Display detailed aggregate analytics for a specific tag across all tagged short links.
+     */
+    public function showTagAnalytics(Request $request, string $tag): InertiaResponse
+    {
+        $user = $request->user();
+        $tagModel = $user->tags()
+            ->where('name', $tag)
+            ->orWhere('id', is_numeric($tag) ? (int) $tag : 0)
+            ->first();
+
+        if (! $tagModel) {
+            abort(404, 'Tag not found.');
+        }
+
+        $timeframe = (string) $request->query('timeframe', '7d');
+        if (! in_array($timeframe, ['24h', '7d', '30d', 'all'], true)) {
+            $timeframe = '7d';
+        }
+
+        $now = now();
+        $startDate = match ($timeframe) {
+            '24h' => $now->copy()->subHours(24),
+            '7d' => $now->copy()->subDays(7)->startOfDay(),
+            '30d' => $now->copy()->subDays(30)->startOfDay(),
+            'all' => null,
+        };
+
+        $taggedLinks = $tagModel->links()
+            ->where('links.user_id', $user->id)
+            ->withCount('clicks')
+            ->orderByDesc('total_clicks')
+            ->get();
+
+        $linkIds = $taggedLinks->pluck('id');
+        $clicksBaseQuery = Click::whereIn('link_id', $linkIds);
+
+        $payload = $this->compileAnalyticsPayload($clicksBaseQuery, $timeframe, $startDate, $now);
+
+        return Inertia::render('analytics/tag', array_merge($payload, [
+            'tag' => $tagModel,
+            'tagged_links' => $taggedLinks,
+            'metrics' => array_merge($payload['metrics'], [
+                'total_links' => $taggedLinks->count(),
+            ]),
+        ]));
+    }
+
+    /**
+     * Export raw click analytics stream as CSV for a tag.
+     */
+    public function exportTagCsv(Request $request, string $tag): StreamedResponse
+    {
+        $user = $request->user();
+        $tagModel = $user->tags()
+            ->where('name', $tag)
+            ->orWhere('id', is_numeric($tag) ? (int) $tag : 0)
+            ->firstOrFail();
+
+        $linkIds = $tagModel->links()->where('links.user_id', $user->id)->pluck('links.id');
+        $fileName = 'tag_clicks_'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $tagModel->name).'_'.date('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($linkIds) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'Clicked At',
+                'Link Code',
+                'Original URL',
+                'Country Code',
+                'Country Name',
+                'City',
+                'Region',
+                'Channel',
+                'Referrer Domain',
+                'UTM Source',
+                'UTM Medium',
+                'UTM Campaign',
+                'Device Type',
+                'Device Brand',
+                'Browser',
+                'Browser Version',
+                'OS',
+                'OS Version',
+                'Language',
+                'Screen Resolution',
+                'Anonymized IP Hash',
+            ]);
+
+            Click::whereIn('link_id', $linkIds)->with('link')->orderByDesc('clicked_at')->chunk(500, function ($clicks) use ($handle) {
+                foreach ($clicks as $c) {
+                    fputcsv($handle, [
+                        $c->clicked_at?->toIso8601String() ?? '',
+                        $c->link?->display_code ?? '',
+                        $c->link?->original_url ?? '',
+                        $c->country_code,
+                        $c->country_name ?? '',
+                        $c->city ?? '',
+                        $c->region ?? '',
+                        $c->channel ?? 'Direct',
+                        $c->referrer_domain ?? '',
+                        $c->utm_source ?? '',
+                        $c->utm_medium ?? '',
+                        $c->utm_campaign ?? '',
+                        $c->device_type,
+                        $c->device_brand ?? '',
+                        $c->browser ?? '',
+                        $c->browser_version ?? '',
+                        $c->os ?? '',
+                        $c->os_version ?? '',
+                        $c->language_name ?: $c->language ?? '',
+                        $c->screen_resolution ?? '',
+                        $c->ip_hash,
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $fileName, [
+            'Content-Type' => 'text/csv',
+        ]);
+    }
+
+    /**
+     * Compile comprehensive analytics metrics from a clicks query builder.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\HasMany  $clicksBaseQuery
+     * @return array<string, mixed>
+     */
+    protected function compileAnalyticsPayload($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $now): array
+    {
+        $query = (clone $clicksBaseQuery);
         if ($startDate) {
             $query->where('clicked_at', '>=', $startDate);
         }
@@ -105,7 +245,7 @@ class AnalyticsController extends Controller
         ] : null;
 
         // Trend Chart data
-        $trendData = $this->buildTrendData($link, $timeframe, $startDate, $now);
+        $trendData = $this->buildTrendData($clicksBaseQuery, $timeframe, $startDate, $now);
 
         // Marketing Acquisition Channels Breakdown
         $channels = (clone $query)
@@ -325,11 +465,7 @@ class AnalyticsController extends Controller
                 ];
             });
 
-        // Generate dynamic QR preview Data URI for this link
-        $qrDataUri = $this->qrCodeService->generateDataUri($link->short_url, 300);
-
-        return Inertia::render('analytics/show', [
-            'link' => $link,
+        return [
             'timeframe' => $timeframe,
             'metrics' => [
                 'total_clicks' => $totalClicks,
@@ -351,8 +487,7 @@ class AnalyticsController extends Controller
             'browsers' => $browsers,
             'operating_systems' => $operatingSystems,
             'recent_clicks' => $recentClicks,
-            'qr_preview' => $qrDataUri,
-        ]);
+        ];
     }
 
     /**
@@ -423,11 +558,12 @@ class AnalyticsController extends Controller
     }
 
     /**
-     * Build time-series bucketed trend data.
+     * Build time-series bucketed trend data from a clicks query builder.
      *
+     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\HasMany  $clicksBaseQuery
      * @return array<int, array{label: string, clicks: int}>
      */
-    protected function buildTrendData(Link $link, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $endDate): array
+    protected function buildTrendData($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $endDate): array
     {
         $driver = DB::connection()->getDriverName();
 
@@ -447,7 +583,7 @@ class AnalyticsController extends Controller
                 ? "strftime('%Y-%m-%d %H:00:00', clicked_at)"
                 : "DATE_FORMAT(clicked_at, '%Y-%m-%d %H:00:00')";
 
-            $results = $link->clicks()
+            $results = (clone $clicksBaseQuery)
                 ->where('clicked_at', '>=', $startDate)
                 ->select(DB::raw("{$dateExpr} as bucket"), DB::raw('count(*) as count'))
                 ->groupBy('bucket')
@@ -463,7 +599,8 @@ class AnalyticsController extends Controller
         }
 
         // Daily buckets for 7d, 30d, or all
-        $start = $startDate ?: ($link->clicks()->min('clicked_at') ? Carbon::parse($link->clicks()->min('clicked_at'))->startOfDay() : $endDate->copy()->subDays(7)->startOfDay());
+        $minDate = (clone $clicksBaseQuery)->min('clicked_at');
+        $start = $startDate ?: ($minDate ? Carbon::parse($minDate)->startOfDay() : $endDate->copy()->subDays(7)->startOfDay());
         $period = CarbonPeriod::create($start, '1 day', $endDate);
 
         $buckets = [];
@@ -475,7 +612,7 @@ class AnalyticsController extends Controller
             ];
         }
 
-        $query = $link->clicks();
+        $query = (clone $clicksBaseQuery);
         if ($startDate) {
             $query->where('clicked_at', '>=', $startDate);
         }

@@ -73,13 +73,13 @@ function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
 
     if (faviconUrl && !faviconError) {
         return (
-            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-2">
+            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-1.5">
                 <img
                     src={faviconUrl}
                     alt={domain}
                     loading="lazy"
                     onError={() => setFaviconError(true)}
-                    className="h-6 w-6 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-7 sm:w-7"
+                    className="h-4 w-4 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5"
                 />
             </div>
         );
@@ -87,7 +87,7 @@ function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
 
     return (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
-            <Globe className="h-5 w-5 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-6 sm:w-6" />
+            <Globe className="h-4 w-4 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5" />
         </div>
     );
 }
@@ -828,9 +828,9 @@ export default function DashboardPage({
                                         className="flex flex-col gap-3 p-3 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                     >
                                         {/* Left: OG Image/Favicon Thumbnail + Title, Destination, Tags */}
-                                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                                        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                                             {/* Thumbnail */}
-                                            <div className="group/thumb relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs sm:h-14 sm:w-14">
+                                            <div className="group/thumb relative h-8 w-8 shrink-0 overflow-hidden rounded-md border border-border/70 bg-muted/30 shadow-2xs sm:h-9 sm:w-9">
                                                 <LinkThumbnail
                                                     url={link.original_url}
                                                     ogImage={link.og_image_url}
