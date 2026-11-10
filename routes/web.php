@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\AdminClientController;
 use App\Http\Controllers\Admin\AdminLimitRequestController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LinkController;
+use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\Settings\ApiKeyController;
 use Illuminate\Support\Facades\Route;
@@ -31,14 +33,20 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    // Link Management Dashboard
-    Route::get('/dashboard', [LinkController::class, 'index'])->name('dashboard');
+    // 1) Home / Dashboard: Quick Link & QR Generator, Stats, Shortcuts, Recent Activity
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // 2) Links: Full Links Management, Tag & Status Filters, Search, Thumbnails, Pagination
+    Route::get('/links', [LinkController::class, 'index'])->name('links.index');
     Route::get('/links/check-slug', [LinkController::class, 'checkSlug'])->name('links.check-slug');
     Route::post('/links', [LinkController::class, 'store'])->middleware('throttle:shorten')->name('links.store');
     Route::put('/links/{link}', [LinkController::class, 'update'])->name('links.update');
     Route::patch('/links/{link}/toggle', [LinkController::class, 'toggle'])->name('links.toggle');
     Route::delete('/links/{link}', [LinkController::class, 'destroy'])->name('links.destroy');
     Route::get('/links/{link}/qr', [LinkController::class, 'downloadQr'])->name('links.qr');
+
+    // 3) QR Codes: Dedicated QR Codes Gallery with Filtering, SVG & PNG Downloads
+    Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr-codes.index');
 
     // Detailed Link Analytics View & CSV Export
     Route::get('/analytics/{link}', [AnalyticsController::class, 'show'])->name('analytics.show');

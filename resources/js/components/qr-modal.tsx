@@ -26,9 +26,9 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
     if (!link) return null;
 
     const shortUrl = link.short_url;
-    // Generate inline SVG preview QR using canvas or standard SVG data
-    const qrDownloadUrlSvg = `/links/${link.id}/qr?format=svg&size=${size}`;
-    const qrDownloadUrlPng = `/links/${link.id}/qr?format=png&size=${size}`;
+    const qrDownloadUrlSvg = `/links/${link.id}/qr?format=svg&size=${size}&download=1`;
+    const qrDownloadUrlPng = `/links/${link.id}/qr?format=png&size=${size}&download=1`;
+    const qrPreviewUrlSvg = `/links/${link.id}/qr?format=svg&size=300`;
 
     const handleCopy = () => {
         navigator.clipboard.writeText(shortUrl);
@@ -106,7 +106,7 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                 <div className="flex flex-col items-center justify-center rounded-xl border border-border/70 bg-muted/30 p-5">
                     <div className="rounded-xl border border-neutral-200 bg-white p-3.5 shadow-sm">
                         <img
-                            src={qrDownloadUrlSvg}
+                            src={qrPreviewUrlSvg}
                             alt={`QR for ${shortUrl}`}
                             className="h-44 w-44 object-contain select-none"
                             loading="lazy"

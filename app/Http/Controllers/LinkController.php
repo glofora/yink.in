@@ -115,7 +115,7 @@ class LinkController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return Inertia::render('dashboard', [
+        return Inertia::render('links', [
             'links' => $links,
             'user_tags' => $userTags,
             'filters' => [
@@ -194,7 +194,9 @@ class LinkController extends Controller
 
         self::syncTagsForLink($link, $request->user(), $request->input('tags'));
 
-        return back()->with('success', 'Short link created successfully!')->with('new_link_id', $link->id);
+        return back()->with('success', 'Short link created successfully!')
+            ->with('new_link_id', $link->id)
+            ->with('created_link', $link->load('tags'));
     }
 
     /**
@@ -340,13 +342,17 @@ class LinkController extends Controller
         $size = max(100, min(1000, (int) $request->query('size', 400)));
         $url = $link->short_url;
         $filename = ($link->custom_slug ?: $link->short_code).'-qr.'.($format === 'png' ? 'png' : 'svg');
+        $disposition = $request->boolean('download')
+            ? "attachment; filename=\"{$filename}\""
+            : "inline; filename=\"{$filename}\"";
 
         if ($format === 'png') {
             $png = $this->qrCodeService->generatePng($url, $size);
 
             return response($png, 200, [
                 'Content-Type' => 'image/png',
-                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+                'Content-Disposition' => $disposition,
+                'Cache-Control' => 'public, max-age=86400',
             ]);
         }
 
@@ -354,7 +360,8 @@ class LinkController extends Controller
 
         return response($svg, 200, [
             'Content-Type' => 'image/svg+xml',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Content-Disposition' => $disposition,
+            'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 

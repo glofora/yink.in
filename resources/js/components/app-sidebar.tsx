@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { KeyRound, LayoutGrid, Users, FileCheck } from 'lucide-react';
+import {
+    KeyRound,
+    LayoutGrid,
+    Users,
+    FileCheck,
+    Link2,
+    QrCode,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -20,6 +27,16 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Links',
+        href: '/links',
+        icon: Link2,
+    },
+    {
+        title: 'QR Codes',
+        href: '/qr-codes',
+        icon: QrCode,
     },
     {
         title: 'Developer Access',
