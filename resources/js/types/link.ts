@@ -1,3 +1,9 @@
+export interface TagItem {
+    id: number;
+    name: string;
+    links_count?: number;
+}
+
 export interface LinkItem {
     id: number;
     user_id: number;
@@ -7,9 +13,11 @@ export interface LinkItem {
     display_code: string;
     short_url: string;
     title: string | null;
+    og_image_url?: string | null;
     is_active: boolean;
     expires_at: string | null;
     total_clicks: number;
+    tags?: TagItem[];
     created_at: string;
     updated_at: string;
 }
@@ -40,6 +48,7 @@ export interface DashboardStats {
 export interface DashboardFilters {
     search?: string;
     status?: 'all' | 'active' | 'paused' | 'expired';
+    tag?: string;
     sort?:
         | 'newest'
         | 'oldest'

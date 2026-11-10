@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\LinkController;
 use App\Models\ApiKey;
 use App\Models\Link;
+use App\Services\OpenGraphService;
 use App\Services\QrCodeService;
 use App\Services\UrlValidator;
 use Carbon\Carbon;
@@ -58,6 +59,8 @@ class LinkApiController extends Controller
             'custom_slug' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/', 'unique:links,custom_slug', 'unique:links,short_code'],
             'title' => ['nullable', 'string', 'max:255'],
             'expires_at' => ['nullable', 'date', 'after:now'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
         ]);
 
         // 3. Security Guardrail: SSRF and reserved network checks
@@ -81,10 +84,11 @@ class LinkApiController extends Controller
             }
         }
 
-        // 5. Generate unique short code
+        // 5. Generate unique short code and extract OG metadata
         $shortCode = LinkController::generateUniqueShortCode();
         $customSlug = ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null;
-        $title = $validated['title'] ?? LinkController::guessTitle($validated['original_url']);
+        $meta = OpenGraphService::extractMetadata($validated['original_url']);
+        $title = $validated['title'] ?? ($meta['title'] ?? LinkController::guessTitle($validated['original_url']));
         $expiresAt = ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null;
 
         // 6. Create link record associated with user and API key
@@ -95,10 +99,13 @@ class LinkApiController extends Controller
             'short_code' => $shortCode,
             'custom_slug' => $customSlug,
             'title' => $title,
+            'og_image_url' => $meta['image'],
             'expires_at' => $expiresAt,
             'is_active' => true,
             'total_clicks' => 0,
         ]);
+
+        LinkController::syncTagsForLink($link, $apiKey->user, $request->input('tags'));
 
         // 7. Warm Redis Cache for 24 hours
         $cachePayload = [
@@ -136,6 +143,8 @@ class LinkApiController extends Controller
                 'is_active' => $link->is_active,
                 'expires_at' => $link->expires_at?->toIso8601String(),
                 'total_clicks' => $link->total_clicks,
+                'og_image_url' => $link->og_image_url,
+                'tags' => $link->tags()->pluck('name')->values(),
                 'qr_code_svg' => route('links.qr', ['link' => $link->id, 'format' => 'svg']),
                 'qr_code_png' => route('links.qr', ['link' => $link->id, 'format' => 'png']),
                 'created_at' => $link->created_at?->toIso8601String(),
@@ -156,7 +165,8 @@ class LinkApiController extends Controller
         /** @var ApiKey $apiKey */
         $apiKey = $request->attributes->get('api_key');
 
-        $links = Link::where('user_id', $apiKey->user_id)
+        $links = Link::with('tags')
+            ->where('user_id', $apiKey->user_id)
             ->orderByDesc('created_at')
             ->paginate(15);
 
@@ -207,6 +217,8 @@ class LinkApiController extends Controller
                 'is_active' => $link->is_active,
                 'expires_at' => $link->expires_at?->toIso8601String(),
                 'total_clicks' => $link->total_clicks,
+                'og_image_url' => $link->og_image_url,
+                'tags' => $link->tags()->pluck('name')->values(),
                 'qr_code_svg' => route('links.qr', ['link' => $link->id, 'format' => 'svg']),
                 'qr_code_png' => route('links.qr', ['link' => $link->id, 'format' => 'png']),
                 'created_at' => $link->created_at?->toIso8601String(),

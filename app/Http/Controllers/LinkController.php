@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Link;
+use App\Models\Tag;
+use App\Models\User;
+use App\Services\OpenGraphService;
 use App\Services\QrCodeService;
 use App\Services\UrlValidator;
 use Carbon\Carbon;
@@ -31,6 +34,7 @@ class LinkController extends Controller
         $user = $request->user();
         $search = trim((string) $request->input('search', ''));
         $status = (string) $request->input('status', 'all');
+        $tagFilter = trim((string) $request->input('tag', ''));
         $sort = (string) $request->input('sort', 'newest');
         $perPage = (int) $request->input('per_page', 10);
 
@@ -38,15 +42,25 @@ class LinkController extends Controller
             $perPage = 10;
         }
 
-        $query = $user->links();
+        $query = $user->links()->with('tags');
 
-        // Search across title, slug, code, and original url
+        // Search across title, slug, code, original url, and tags
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('short_code', 'like', "%{$search}%")
                     ->orWhere('custom_slug', 'like', "%{$search}%")
-                    ->orWhere('original_url', 'like', "%{$search}%");
+                    ->orWhere('original_url', 'like', "%{$search}%")
+                    ->orWhereHas('tags', function ($tq) use ($search) {
+                        $tq->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Tag Filter
+        if ($tagFilter !== '') {
+            $query->whereHas('tags', function ($tq) use ($tagFilter) {
+                $tq->where('name', $tagFilter);
             });
         }
 
@@ -95,11 +109,19 @@ class LinkController extends Controller
         $pausedLinks = $user->links()->where('is_active', false)->count();
         $expiredLinks = $user->links()->whereNotNull('expires_at')->where('expires_at', '<=', now())->count();
 
+        $userTags = $user->tags()
+            ->withCount('links')
+            ->orderByDesc('links_count')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
         return Inertia::render('dashboard', [
             'links' => $links,
+            'user_tags' => $userTags,
             'filters' => [
                 'search' => $search,
                 'status' => $status,
+                'tag' => $tagFilter,
                 'sort' => $sort,
                 'per_page' => $perPage,
             ],
@@ -135,6 +157,8 @@ class LinkController extends Controller
             'title' => ['nullable', 'string', 'max:255'],
             'custom_slug' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/', 'unique:links,custom_slug', 'unique:links,short_code'],
             'expires_at' => ['nullable', 'date', 'after:now'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
         ]);
 
         if (! UrlValidator::isSafeUrl($validated['original_url'])) {
@@ -153,15 +177,22 @@ class LinkController extends Controller
 
         $shortCode = self::generateUniqueShortCode();
 
+        // Extract Open Graph metadata (image & title) from the destination URL
+        $meta = OpenGraphService::extractMetadata($validated['original_url']);
+        $title = $validated['title'] ?: ($meta['title'] ?: self::guessTitle($validated['original_url']));
+
         $link = $request->user()->links()->create([
             'original_url' => $validated['original_url'],
-            'title' => $validated['title'] ?: self::guessTitle($validated['original_url']),
+            'title' => $title,
+            'og_image_url' => $meta['image'],
             'short_code' => $shortCode,
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
             'is_active' => true,
             'total_clicks' => 0,
         ]);
+
+        self::syncTagsForLink($link, $request->user(), $request->input('tags'));
 
         return back()->with('success', 'Short link created successfully!')->with('new_link_id', $link->id);
     }
@@ -186,6 +217,8 @@ class LinkController extends Controller
             ],
             'expires_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
         ]);
 
         if (! UrlValidator::isSafeUrl($validated['original_url'])) {
@@ -205,13 +238,22 @@ class LinkController extends Controller
         // Invalidate old cache entries
         $this->clearLinkCache($link);
 
+        $ogImageUrl = $link->og_image_url;
+        if ($validated['original_url'] !== $link->original_url) {
+            $meta = OpenGraphService::extractMetadata($validated['original_url']);
+            $ogImageUrl = $meta['image'];
+        }
+
         $link->update([
             'original_url' => $validated['original_url'],
             'title' => $validated['title'] ?: $link->title,
+            'og_image_url' => $ogImageUrl,
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
             'is_active' => (bool) $validated['is_active'],
         ]);
+
+        self::syncTagsForLink($link, $request->user(), $request->input('tags'));
 
         // Invalidate new cache entries if slug changed
         $this->clearLinkCache($link);
@@ -377,6 +419,72 @@ class LinkController extends Controller
         }
 
         return 'Short Link';
+    }
+
+    /**
+     * Extract the domain host as a tag name from a URL.
+     * e.g. https://uaevartha.com/... -> uaevartha.com
+     *      https://english.uaevartha.com/... -> english.uaevartha.com
+     */
+    public static function extractDomainTag(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        $host = parse_url(trim($url), PHP_URL_HOST);
+        if (! $host) {
+            return null;
+        }
+
+        $host = mb_strtolower(trim($host));
+        // Strip leading www. if present
+        $host = preg_replace('/^www\./i', '', $host);
+
+        return $host ?: null;
+    }
+
+    /**
+     * Synchronize tags for a given link.
+     * If no tags are provided, automatically tags to the URL's domain/host.
+     *
+     * @param  array<int, string>|null  $tagNames
+     */
+    public static function syncTagsForLink(Link $link, User $user, ?array $tagNames = null): void
+    {
+        $cleanNames = [];
+
+        if (is_array($tagNames)) {
+            foreach ($tagNames as $name) {
+                if (is_string($name)) {
+                    $trimmed = mb_strtolower(trim($name));
+                    $trimmed = trim(str_replace(',', '', $trimmed));
+                    if ($trimmed !== '' && mb_strlen($trimmed) <= 50) {
+                        $cleanNames[] = $trimmed;
+                    }
+                }
+            }
+            $cleanNames = array_values(array_unique($cleanNames));
+        }
+
+        // Auto-tag with domain host if no tags were selected
+        if (empty($cleanNames)) {
+            $domainTag = self::extractDomainTag($link->original_url);
+            if ($domainTag) {
+                $cleanNames[] = $domainTag;
+            }
+        }
+
+        $tagIds = [];
+        foreach ($cleanNames as $name) {
+            $tag = Tag::firstOrCreate([
+                'user_id' => $user->id,
+                'name' => $name,
+            ]);
+            $tagIds[] = $tag->id;
+        }
+
+        $link->tags()->sync($tagIds);
     }
 
     protected function authorizeLink(Request $request, Link $link): void

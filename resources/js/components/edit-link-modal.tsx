@@ -19,27 +19,43 @@ import {
     Link as LinkIcon,
     CheckCircle2,
     XCircle,
+    Tag,
 } from 'lucide-react';
-import type { LinkItem } from '@/types';
+import type { LinkItem, TagItem } from '@/types';
+import { TagSelector } from '@/components/tag-selector';
 
 interface EditLinkModalProps {
     link: LinkItem | null;
     isOpen: boolean;
     onClose: () => void;
+    availableTags?: (TagItem | string)[];
 }
 
-export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
+export function EditLinkModal({
+    link,
+    isOpen,
+    onClose,
+    availableTags = [],
+}: EditLinkModalProps) {
     const urlId = useId();
     const titleId = useId();
     const slugId = useId();
     const expireId = useId();
 
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors, reset } = useForm<{
+        original_url: string;
+        title: string;
+        custom_slug: string;
+        expires_at: string;
+        is_active: boolean;
+        tags: string[];
+    }>({
         original_url: '',
         title: '',
         custom_slug: '',
         expires_at: '',
         is_active: true,
+        tags: [],
     });
 
     const [slugStatus, setSlugStatus] = useState<{
@@ -60,6 +76,7 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                 custom_slug: link.custom_slug || '',
                 expires_at: link.expires_at ? link.expires_at.slice(0, 16) : '',
                 is_active: link.is_active,
+                tags: link.tags ? link.tags.map((t) => t.name) : [],
             });
             setSlugStatus({ checking: false, available: null, message: '' });
         }
@@ -240,6 +257,24 @@ export function EditLinkModal({ link, isOpen, onClose }: EditLinkModalProps) {
                                 {errors.custom_slug}
                             </p>
                         )}
+                    </div>
+
+                    {/* Tags (WordPress / Bitly style with domain auto-tagging) */}
+                    <div className="space-y-1.5">
+                        <Label className="flex items-center gap-1.5 text-sm font-medium">
+                            <Tag className="h-3.5 w-3.5 text-indigo-500" />
+                            Tags{' '}
+                            <span className="text-xs text-muted-foreground">
+                                (Optional)
+                            </span>
+                        </Label>
+                        <TagSelector
+                            selectedTags={data.tags}
+                            onChange={(tags) => setData('tags', tags)}
+                            availableTags={availableTags}
+                            destinationUrl={data.original_url}
+                            placeholder="Select or type tags (e.g. news, campaign)..."
+                        />
                     </div>
 
                     <div className="space-y-1.5">

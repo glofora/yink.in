@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +41,8 @@ import {
     ArrowUpDown,
     Clock,
     Share2,
+    Tag,
+    Globe,
 } from 'lucide-react';
 import type {
     PaginatedLinks,
@@ -49,6 +51,7 @@ import type {
     DashboardFilters,
     DashboardCounts,
     UserLimits,
+    TagItem,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
@@ -59,6 +62,7 @@ interface DashboardProps {
     counts?: DashboardCounts;
     stats: DashboardStats;
     user_limits?: UserLimits;
+    user_tags?: TagItem[];
 }
 
 function getPaginationPages(
@@ -93,12 +97,74 @@ function getPaginationPages(
     ];
 }
 
+interface LinkThumbnailProps {
+    url: string;
+    ogImage?: string | null;
+    title?: string | null;
+}
+
+function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
+    const [imgError, setImgError] = useState(false);
+    const [faviconError, setFaviconError] = useState(false);
+
+    const domain = useMemo(() => {
+        try {
+            const trimmed = url.trim();
+            const withProto =
+                trimmed.startsWith('http://') || trimmed.startsWith('https://')
+                    ? trimmed
+                    : `https://${trimmed}`;
+            const parsed = new URL(withProto);
+            return parsed.hostname.replace(/^www\./, '');
+        } catch {
+            return '';
+        }
+    }, [url]);
+
+    const faviconUrl = domain
+        ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
+        : null;
+
+    if (ogImage && !imgError) {
+        return (
+            <img
+                src={ogImage}
+                alt={title || domain || 'Preview'}
+                loading="lazy"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
+            />
+        );
+    }
+
+    if (faviconUrl && !faviconError) {
+        return (
+            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-2">
+                <img
+                    src={faviconUrl}
+                    alt={domain}
+                    loading="lazy"
+                    onError={() => setFaviconError(true)}
+                    className="h-6 w-6 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-7 sm:w-7"
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
+            <Globe className="h-5 w-5 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-6 sm:w-6" />
+        </div>
+    );
+}
+
 export default function Dashboard({
     links,
     filters,
     counts,
     stats,
     user_limits,
+    user_tags = [],
 }: DashboardProps) {
     const [searchTerm, setSearchTerm] = useState<string>(filters?.search || '');
     const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
@@ -115,10 +181,12 @@ export default function Dashboard({
     const activeStatus = filters?.status || 'all';
     const activeSort = filters?.sort || 'newest';
     const activePerPage = filters?.per_page || 10;
+    const activeTag = filters?.tag;
 
     const hasActiveFilters = Boolean(
         searchTerm.trim() ||
         (activeStatus && activeStatus !== 'all') ||
+        activeTag ||
         (activeSort && activeSort !== 'newest') ||
         (activePerPage && Number(activePerPage) !== 10),
     );
@@ -134,6 +202,7 @@ export default function Dashboard({
                 : searchTerm.trim();
         const status =
             newParams.status !== undefined ? newParams.status : activeStatus;
+        const tag = newParams.tag !== undefined ? newParams.tag : activeTag;
         const sort = newParams.sort !== undefined ? newParams.sort : activeSort;
         const perPage =
             newParams.per_page !== undefined
@@ -144,6 +213,7 @@ export default function Dashboard({
         if (search && String(search).trim())
             query.search = String(search).trim();
         if (status && status !== 'all') query.status = String(status);
+        if (tag && String(tag).trim()) query.tag = String(tag).trim();
         if (sort && sort !== 'newest') query.sort = String(sort);
         if (perPage && Number(perPage) !== 10) query.per_page = Number(perPage);
         if (page && Number(page) > 1) query.page = Number(page);
@@ -456,6 +526,64 @@ export default function Dashboard({
                     )}
                 </div>
 
+                {/* Quick Tag Pills Horizontal Filter Bar */}
+                {user_tags.length > 0 && (
+                    <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto pb-1">
+                        <span className="flex shrink-0 items-center gap-1 pr-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            <Tag className="h-3 w-3 text-indigo-500" />
+                            Tags:
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                updateQuery({ tag: undefined, page: undefined })
+                            }
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                                !activeTag
+                                    ? 'bg-indigo-600 font-semibold text-white shadow-2xs'
+                                    : 'border border-border/50 bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                            }`}
+                        >
+                            All Tags
+                        </button>
+                        {user_tags.map((t) => {
+                            const isSelected = activeTag === t.name;
+                            return (
+                                <button
+                                    key={t.id}
+                                    type="button"
+                                    onClick={() =>
+                                        updateQuery({
+                                            tag: isSelected
+                                                ? undefined
+                                                : t.name,
+                                            page: undefined,
+                                        })
+                                    }
+                                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                                        isSelected
+                                            ? 'bg-indigo-600 font-semibold text-white shadow-2xs'
+                                            : 'border border-border/50 bg-card text-foreground hover:border-indigo-500/40 hover:bg-muted/60'
+                                    }`}
+                                >
+                                    <span>{t.name}</span>
+                                    {typeof t.links_count === 'number' && (
+                                        <span
+                                            className={`py-0.2 rounded-full px-1.5 text-[10px] font-semibold ${
+                                                isSelected
+                                                    ? 'bg-white/20 text-white'
+                                                    : 'bg-muted text-muted-foreground'
+                                            }`}
+                                        >
+                                            {t.links_count}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+
                 {/* Filter Toolbar: Search, Sort, Per-Page */}
                 <div className="flex flex-col items-stretch justify-between gap-2.5 md:flex-row md:items-center">
                     <form
@@ -465,7 +593,7 @@ export default function Dashboard({
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
-                            placeholder="Search by title, short slug, or destination..."
+                            placeholder="Search by title, slug, destination, or tag..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="h-9 pr-9 pl-9 text-xs sm:text-sm"
@@ -482,9 +610,58 @@ export default function Dashboard({
                         )}
                     </form>
 
-                    <div className="grid grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5">
+                        {/* Tag Selector Dropdown */}
+                        {user_tags.length > 0 && (
+                            <div className="flex min-w-[130px] flex-1 items-center gap-1.5 sm:flex-initial">
+                                <span className="hidden text-xs text-muted-foreground lg:inline-block">
+                                    <Tag className="mr-1 inline h-3.5 w-3.5 text-indigo-500" />
+                                    Tag:
+                                </span>
+                                <Select
+                                    value={activeTag || 'all'}
+                                    onValueChange={(val) =>
+                                        updateQuery({
+                                            tag:
+                                                val === 'all' ? undefined : val,
+                                            page: undefined,
+                                        })
+                                    }
+                                >
+                                    <SelectTrigger className="h-9 w-full text-xs sm:w-[150px]">
+                                        <SelectValue placeholder="All Tags" />
+                                    </SelectTrigger>
+                                    <SelectContent className="max-h-64">
+                                        <SelectItem value="all">
+                                            <span className="font-medium">
+                                                All Tags ({tabCounts.all})
+                                            </span>
+                                        </SelectItem>
+                                        {user_tags.map((t) => (
+                                            <SelectItem
+                                                key={t.id}
+                                                value={t.name}
+                                            >
+                                                <div className="flex w-full items-center justify-between gap-2">
+                                                    <span className="max-w-[120px] truncate">
+                                                        {t.name}
+                                                    </span>
+                                                    {typeof t.links_count ===
+                                                        'number' && (
+                                                        <span className="text-[10px] text-muted-foreground">
+                                                            ({t.links_count})
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
+
                         {/* Sort Selector */}
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex min-w-[130px] flex-1 items-center gap-1.5 sm:flex-initial">
                             <span className="hidden text-xs text-muted-foreground lg:inline-block">
                                 <ArrowUpDown className="mr-1 inline h-3.5 w-3.5" />
                                 Sort:
@@ -493,7 +670,7 @@ export default function Dashboard({
                                 value={activeSort}
                                 onValueChange={handleSortChange}
                             >
-                                <SelectTrigger className="h-9 w-full text-xs sm:w-[160px]">
+                                <SelectTrigger className="h-9 w-full text-xs sm:w-[150px]">
                                     <SelectValue placeholder="Sort links..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -520,7 +697,7 @@ export default function Dashboard({
                         </div>
 
                         {/* Per Page Selector */}
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex min-w-[90px] flex-1 items-center gap-1.5 sm:flex-initial">
                             <span className="hidden text-xs text-muted-foreground lg:inline-block">
                                 <SlidersHorizontal className="mr-1 inline h-3.5 w-3.5" />
                                 Show:
@@ -550,6 +727,32 @@ export default function Dashboard({
                         </div>
                     </div>
                 </div>
+
+                {/* Active Tag Filter Pill */}
+                {activeTag && (
+                    <div className="flex items-center gap-2 pt-0.5">
+                        <span className="text-xs text-muted-foreground">
+                            Filtered by tag:
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
+                            <Tag className="h-3 w-3" />
+                            <span>{activeTag}</span>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    updateQuery({
+                                        tag: undefined,
+                                        page: undefined,
+                                    })
+                                }
+                                className="ml-1 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-destructive"
+                                title="Clear tag filter"
+                            >
+                                <X className="h-3 w-3" />
+                            </button>
+                        </span>
+                    </div>
+                )}
 
                 {/* Active filter summary pill */}
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -629,102 +832,173 @@ export default function Dashboard({
                                 >
                                     <CardContent className="p-3.5 sm:p-5">
                                         <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:items-center">
-                                            {/* Link Info */}
-                                            <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
-                                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                                    <span className="truncate text-sm font-semibold text-foreground sm:text-base">
-                                                        {link.title ||
-                                                            link.display_code}
-                                                    </span>
-
-                                                    {/* Status Badges */}
-                                                    {!link.is_active ? (
-                                                        <Badge
-                                                            variant="outline"
-                                                            className="border-border text-xs text-muted-foreground"
-                                                        >
-                                                            Paused
-                                                        </Badge>
-                                                    ) : isExpired ? (
-                                                        <Badge
-                                                            variant="destructive"
-                                                            className="text-xs"
-                                                        >
-                                                            Expired
-                                                        </Badge>
-                                                    ) : (
-                                                        <Badge className="border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400">
-                                                            Active
-                                                        </Badge>
-                                                    )}
-                                                </div>
-
-                                                {/* Short URL & Copy */}
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <a
-                                                        href={link.short_url}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="flex items-center gap-1 font-mono text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-                                                    >
-                                                        {link.short_url}
-                                                        <ExternalLink className="h-3 w-3" />
-                                                    </a>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            handleCopy(link)
+                                            {/* Link Info with Thumbnail Wrapper */}
+                                            <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
+                                                {/* Destination Thumbnail Preview */}
+                                                <a
+                                                    href={link.original_url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="group/thumb relative mt-0.5 h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-14 sm:w-14"
+                                                    title="Open destination in new tab"
+                                                >
+                                                    <LinkThumbnail
+                                                        url={link.original_url}
+                                                        ogImage={
+                                                            link.og_image_url
                                                         }
-                                                        className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
-                                                        title="Copy short link"
-                                                    >
-                                                        {copiedId ===
-                                                        link.id ? (
-                                                            <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                                        ) : (
-                                                            <Copy className="h-3.5 w-3.5" />
-                                                        )}
-                                                    </button>
-                                                </div>
-
-                                                {/* Destination URL */}
-                                                <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                                                    <span className="shrink-0 font-medium text-foreground/70">
-                                                        Destination:
-                                                    </span>
-                                                    <a
-                                                        href={link.original_url}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="truncate transition-colors hover:text-foreground"
                                                         title={
-                                                            link.original_url
+                                                            link.title ||
+                                                            link.display_code
                                                         }
-                                                    >
-                                                        {truncateUrl(
-                                                            link.original_url,
-                                                            60,
-                                                        )}
-                                                    </a>
-                                                </div>
+                                                    />
+                                                </a>
 
-                                                {/* Metadata footer */}
-                                                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
-                                                    <span className="flex items-center gap-1">
-                                                        <Calendar className="h-3 w-3" />{' '}
-                                                        {formatDate(
-                                                            link.created_at,
+                                                {/* Link Info */}
+                                                <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
+                                                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                                        <span className="truncate text-sm font-semibold text-foreground sm:text-base">
+                                                            {link.title ||
+                                                                link.display_code}
+                                                        </span>
+
+                                                        {/* Status Badges */}
+                                                        {!link.is_active ? (
+                                                            <Badge
+                                                                variant="outline"
+                                                                className="border-border text-xs text-muted-foreground"
+                                                            >
+                                                                Paused
+                                                            </Badge>
+                                                        ) : isExpired ? (
+                                                            <Badge
+                                                                variant="destructive"
+                                                                className="text-xs"
+                                                            >
+                                                                Expired
+                                                            </Badge>
+                                                        ) : (
+                                                            <Badge className="border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400">
+                                                                Active
+                                                            </Badge>
                                                         )}
-                                                    </span>
-                                                    {link.expires_at && (
+                                                    </div>
+
+                                                    {/* Short URL & Copy */}
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <a
+                                                            href={
+                                                                link.short_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="flex items-center gap-1 font-mono text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                                        >
+                                                            {link.short_url}
+                                                            <ExternalLink className="h-3 w-3" />
+                                                        </a>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleCopy(link)
+                                                            }
+                                                            className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
+                                                            title="Copy short link"
+                                                        >
+                                                            {copiedId ===
+                                                            link.id ? (
+                                                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                            ) : (
+                                                                <Copy className="h-3.5 w-3.5" />
+                                                            )}
+                                                        </button>
+                                                    </div>
+
+                                                    {/* Destination URL */}
+                                                    <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                                                        <span className="shrink-0 font-medium text-foreground/70">
+                                                            Destination:
+                                                        </span>
+                                                        <a
+                                                            href={
+                                                                link.original_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="truncate transition-colors hover:text-foreground"
+                                                            title={
+                                                                link.original_url
+                                                            }
+                                                        >
+                                                            {truncateUrl(
+                                                                link.original_url,
+                                                                60,
+                                                            )}
+                                                        </a>
+                                                    </div>
+
+                                                    {/* Metadata footer */}
+                                                    <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
                                                         <span className="flex items-center gap-1">
-                                                            Expires:{' '}
+                                                            <Calendar className="h-3 w-3" />{' '}
                                                             {formatDate(
-                                                                link.expires_at,
+                                                                link.created_at,
                                                             )}
                                                         </span>
-                                                    )}
+                                                        {link.expires_at && (
+                                                            <span className="flex items-center gap-1">
+                                                                Expires:{' '}
+                                                                {formatDate(
+                                                                    link.expires_at,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Link Tags */}
+                                                    {link.tags &&
+                                                        link.tags.length >
+                                                            0 && (
+                                                            <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                                                                {link.tags.map(
+                                                                    (tag) => (
+                                                                        <button
+                                                                            key={
+                                                                                tag.id
+                                                                            }
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                updateQuery(
+                                                                                    {
+                                                                                        tag:
+                                                                                            activeTag ===
+                                                                                            tag.name
+                                                                                                ? undefined
+                                                                                                : tag.name,
+                                                                                        page: undefined,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            title={`Filter links tagged "${tag.name}"`}
+                                                                            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition-all ${
+                                                                                activeTag ===
+                                                                                tag.name
+                                                                                    ? 'bg-indigo-600 font-semibold text-white shadow-2xs'
+                                                                                    : 'border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 dark:bg-indigo-500/20 dark:text-indigo-400'
+                                                                            }`}
+                                                                        >
+                                                                            <Tag className="h-2.5 w-2.5" />
+                                                                            <span>
+                                                                                {
+                                                                                    tag.name
+                                                                                }
+                                                                            </span>
+                                                                        </button>
+                                                                    ),
+                                                                )}
+                                                            </div>
+                                                        )}
                                                 </div>
                                             </div>
 
@@ -956,12 +1230,14 @@ export default function Dashboard({
                 isOpen={isCreateOpen}
                 onClose={() => setIsCreateOpen(false)}
                 userLimits={user_limits}
+                availableTags={user_tags}
             />
 
             <EditLinkModal
                 link={editingLink}
                 isOpen={Boolean(editingLink)}
                 onClose={() => setEditingLink(null)}
+                availableTags={user_tags}
             />
 
             <QrModal

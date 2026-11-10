@@ -23,19 +23,23 @@ import {
     Download,
     Eye,
     AlertCircle,
+    Tag,
 } from 'lucide-react';
-import type { UserLimits } from '@/types';
+import type { UserLimits, TagItem } from '@/types';
+import { TagSelector } from '@/components/tag-selector';
 
 interface ShortenModalProps {
     isOpen: boolean;
     onClose: () => void;
     userLimits?: UserLimits;
+    availableTags?: (TagItem | string)[];
 }
 
 export function ShortenModal({
     isOpen,
     onClose,
     userLimits,
+    availableTags = [],
 }: ShortenModalProps) {
     const slugInputId = useId();
     const urlInputId = useId();
@@ -43,11 +47,18 @@ export function ShortenModal({
     const expireInputId = useId();
 
     const { data, setData, post, processing, errors, reset, clearErrors } =
-        useForm({
+        useForm<{
+            original_url: string;
+            title: string;
+            custom_slug: string;
+            expires_at: string;
+            tags: string[];
+        }>({
             original_url: '',
             title: '',
             custom_slug: '',
             expires_at: '',
+            tags: [],
         });
 
     // Real-time URL validation state
@@ -394,6 +405,24 @@ export function ShortenModal({
                                 {errors.custom_slug}
                             </p>
                         )}
+                    </div>
+
+                    {/* Tags (WordPress / Bitly style with domain auto-tagging) */}
+                    <div className="space-y-1.5">
+                        <Label className="flex items-center gap-1.5 text-sm font-medium">
+                            <Tag className="h-3.5 w-3.5 text-indigo-500" />
+                            Tags{' '}
+                            <span className="text-xs text-muted-foreground">
+                                (Optional)
+                            </span>
+                        </Label>
+                        <TagSelector
+                            selectedTags={data.tags}
+                            onChange={(tags) => setData('tags', tags)}
+                            availableTags={availableTags}
+                            destinationUrl={data.original_url}
+                            placeholder="Select or type tags (e.g. news, campaign)..."
+                        />
                     </div>
 
                     {/* Optional Expiration Date */}
