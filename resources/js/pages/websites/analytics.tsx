@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -173,15 +172,7 @@ export default function WebsiteAnalyticsPage({
     const hasAnyTraffic = metrics.total_pageviews > 0;
 
     return (
-        <AppLayout
-            breadcrumbs={[
-                { title: 'Websites', href: '/websites' },
-                {
-                    title: website.name,
-                    href: `/websites/${website.id}/analytics`,
-                },
-            ]}
-        >
+        <>
             <Head title={`${website.name} Telemetry & Analytics - Yink.in`} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
@@ -883,7 +874,15 @@ export default function WebsiteAnalyticsPage({
                 onClose={() => setIsScriptModalOpen(false)}
                 appUrl={app_url}
             />
-        </AppLayout>
+        </>
     );
 }
+
+WebsiteAnalyticsPage.layout = {
+    breadcrumbs: [
+        { title: 'Websites', href: '/websites' },
+        { title: 'Analytics', href: '#' },
+    ],
+};
+
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -134,7 +133,7 @@ export default function WebsitesIndexPage({
     const activeWebsites = websites.filter((w) => w.is_active).length;
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Websites', href: '/websites' }]}>
+        <>
             <Head title="Website Telemetry & Analytics - Yink.in" />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
@@ -595,7 +594,17 @@ export default function WebsitesIndexPage({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </>
     );
 }
+
+WebsitesIndexPage.layout = {
+    breadcrumbs: [
+        {
+            title: 'Websites',
+            href: '/websites',
+        },
+    ],
+};
+
 
