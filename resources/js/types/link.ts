@@ -59,6 +59,9 @@ export interface DashboardFilters {
         | 'title_asc'
         | 'title_desc';
     per_page?: number;
+    date_preset?: string;
+    date_from?: string;
+    date_to?: string;
 }
 
 export interface DashboardCounts {

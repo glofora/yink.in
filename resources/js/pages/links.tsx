@@ -11,6 +11,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+    DialogDescription,
+} from '@/components/ui/dialog';
 import { ShortenModal } from '@/components/shorten-modal';
 import { EditLinkModal } from '@/components/edit-link-modal';
 import { QrModal } from '@/components/qr-modal';
@@ -189,6 +197,31 @@ export default function LinksPage({
     const [deletingLink, setDeletingLink] = useState<LinkItem | null>(null);
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
+    // Filter Modals
+    const [isDateModalOpen, setIsDateModalOpen] = useState<boolean>(false);
+    const [isAddFilterModalOpen, setIsAddFilterModalOpen] =
+        useState<boolean>(false);
+
+    // Modal Temporary Working State
+    const [tempDatePreset, setTempDatePreset] = useState<string>(
+        filters?.date_preset || '',
+    );
+    const [tempDateFrom, setTempDateFrom] = useState<string>(
+        filters?.date_from || '',
+    );
+    const [tempDateTo, setTempDateTo] = useState<string>(
+        filters?.date_to || '',
+    );
+
+    const [tempStatus, setTempStatus] = useState<
+        'all' | 'active' | 'paused' | 'expired'
+    >(filters?.status || 'all');
+    const [tempTag, setTempTag] = useState<string>(filters?.tag || 'all');
+    const [tempSort, setTempSort] = useState<string>(filters?.sort || 'newest');
+    const [tempPerPage, setTempPerPage] = useState<string>(
+        String(filters?.per_page || 10),
+    );
+
     // Keep searchTerm in sync with props
     useEffect(() => {
         setSearchTerm(filters?.search || '');
@@ -198,14 +231,66 @@ export default function LinksPage({
     const activeSort = filters?.sort || 'newest';
     const activePerPage = filters?.per_page || 10;
     const activeTag = filters?.tag;
+    const activeDatePreset = filters?.date_preset;
+    const activeDateFrom = filters?.date_from;
+    const activeDateTo = filters?.date_to;
+
+    const isDateFilterActive = Boolean(
+        activeDatePreset || activeDateFrom || activeDateTo,
+    );
+
+    const extraFiltersActiveCount =
+        (activeStatus !== 'all' ? 1 : 0) +
+        (activeTag ? 1 : 0) +
+        (activeSort !== 'newest' ? 1 : 0) +
+        (Number(activePerPage) !== 10 ? 1 : 0);
 
     const hasActiveFilters = Boolean(
         searchTerm.trim() ||
-        (activeStatus && activeStatus !== 'all') ||
+        isDateFilterActive ||
+        activeStatus !== 'all' ||
         activeTag ||
-        (activeSort && activeSort !== 'newest') ||
-        (activePerPage && Number(activePerPage) !== 10),
+        activeSort !== 'newest' ||
+        Number(activePerPage) !== 10,
     );
+
+    const getDatePresetLabel = (preset?: string) => {
+        switch (preset) {
+            case 'last_hour':
+                return 'Last hour';
+            case 'today':
+                return 'Today';
+            case '7d':
+                return 'Last 7 days';
+            case '30d':
+                return 'Last 30 days';
+            case '60d':
+                return 'Last 60 days';
+            case '90d':
+                return 'Last 90 days';
+            case 'custom':
+                if (activeDateFrom && activeDateTo) {
+                    return activeDateFrom === activeDateTo
+                        ? activeDateFrom
+                        : `${activeDateFrom} to ${activeDateTo}`;
+                }
+                if (activeDateFrom) return `From ${activeDateFrom}`;
+                if (activeDateTo) return `Until ${activeDateTo}`;
+                return 'Custom range';
+            default:
+                if (activeDateFrom && activeDateTo) {
+                    return activeDateFrom === activeDateTo
+                        ? activeDateFrom
+                        : `${activeDateFrom} to ${activeDateTo}`;
+                }
+                return 'Date filter';
+        }
+    };
+
+    const getDateFilterButtonLabel = () => {
+        if (!isDateFilterActive) return 'Filter by date';
+        return getDatePresetLabel(activeDatePreset);
+    };
 
     const updateQuery = (
         newParams: Record<string, string | number | undefined | null>,
@@ -225,6 +310,16 @@ export default function LinksPage({
                 ? newParams.per_page
                 : activePerPage;
         const page = newParams.page !== undefined ? newParams.page : undefined;
+        const datePreset =
+            newParams.date_preset !== undefined
+                ? newParams.date_preset
+                : activeDatePreset;
+        const dateFrom =
+            newParams.date_from !== undefined
+                ? newParams.date_from
+                : activeDateFrom;
+        const dateTo =
+            newParams.date_to !== undefined ? newParams.date_to : activeDateTo;
 
         if (search && String(search).trim())
             query.search = String(search).trim();
@@ -233,6 +328,9 @@ export default function LinksPage({
         if (sort && sort !== 'newest') query.sort = String(sort);
         if (perPage && Number(perPage) !== 10) query.per_page = Number(perPage);
         if (page && Number(page) > 1) query.page = Number(page);
+        if (datePreset) query.date_preset = String(datePreset);
+        if (dateFrom) query.date_from = String(dateFrom);
+        if (dateTo) query.date_to = String(dateTo);
 
         router.get('/links', query, {
             preserveState: true,
@@ -252,6 +350,61 @@ export default function LinksPage({
     const handleClearSearch = () => {
         setSearchTerm('');
         updateQuery({ search: undefined, page: undefined });
+    };
+
+    const handleApplyDateFilter = () => {
+        updateQuery({
+            date_preset: tempDatePreset || undefined,
+            date_from:
+                tempDatePreset === 'custom' || !tempDatePreset
+                    ? tempDateFrom || undefined
+                    : undefined,
+            date_to:
+                tempDatePreset === 'custom' || !tempDatePreset
+                    ? tempDateTo || undefined
+                    : undefined,
+            page: undefined,
+        });
+        setIsDateModalOpen(false);
+    };
+
+    const handleClearDateFilter = () => {
+        setTempDatePreset('');
+        setTempDateFrom('');
+        setTempDateTo('');
+        updateQuery({
+            date_preset: undefined,
+            date_from: undefined,
+            date_to: undefined,
+            page: undefined,
+        });
+        setIsDateModalOpen(false);
+    };
+
+    const handleApplyAddFilter = () => {
+        updateQuery({
+            status: tempStatus === 'all' ? undefined : tempStatus,
+            tag: tempTag === 'all' ? undefined : tempTag,
+            sort: tempSort === 'newest' ? undefined : tempSort,
+            per_page: Number(tempPerPage) === 10 ? undefined : tempPerPage,
+            page: undefined,
+        });
+        setIsAddFilterModalOpen(false);
+    };
+
+    const handleClearExtraFilters = () => {
+        setTempStatus('all');
+        setTempTag('all');
+        setTempSort('newest');
+        setTempPerPage('10');
+        updateQuery({
+            status: undefined,
+            tag: undefined,
+            sort: undefined,
+            per_page: undefined,
+            page: undefined,
+        });
+        setIsAddFilterModalOpen(false);
     };
 
     const handleStatusChange = (
@@ -410,163 +563,81 @@ export default function LinksPage({
                             )}
                         </form>
 
-                        {/* Filter Controls Row */}
+                        {/* Filter Controls Row: Date Filter Modal, Add Filter Modal, and Analytics Trigger */}
                         <div className="flex flex-wrap items-center gap-2">
-                            {/* Status Dropdown */}
-                            <Select
-                                value={activeStatus}
-                                onValueChange={(val) =>
-                                    handleStatusChange(
-                                        val as
-                                            | 'all'
-                                            | 'active'
-                                            | 'paused'
-                                            | 'expired',
-                                    )
-                                }
+                            {/* Filter by date button */}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setTempDatePreset(activeDatePreset || '');
+                                    setTempDateFrom(activeDateFrom || '');
+                                    setTempDateTo(activeDateTo || '');
+                                    setIsDateModalOpen(true);
+                                }}
+                                className={`h-9 gap-1.5 text-xs ${
+                                    isDateFilterActive
+                                        ? 'border-indigo-500 bg-indigo-50/60 font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                                        : ''
+                                }`}
                             >
-                                <SelectTrigger className="h-9 min-w-[125px] text-xs">
-                                    <SelectValue placeholder="Status" />
-                                </SelectTrigger>
-                                <SelectContent align="end">
-                                    <SelectItem value="all">
-                                        <span>
-                                            All Statuses ({tabCounts.all})
-                                        </span>
-                                    </SelectItem>
-                                    <SelectItem value="active">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                            <span>
-                                                Active ({tabCounts.active})
-                                            </span>
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="paused">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="h-2 w-2 rounded-full bg-amber-500" />
-                                            <span>
-                                                Paused ({tabCounts.paused})
-                                            </span>
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="expired">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="h-2 w-2 rounded-full bg-rose-500" />
-                                            <span>
-                                                Expired ({tabCounts.expired})
-                                            </span>
-                                        </div>
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
+                                <Calendar className="h-3.5 w-3.5 text-indigo-500" />
+                                <span>{getDateFilterButtonLabel()}</span>
+                            </Button>
 
-                            {/* Tag Dropdown (Only dropdown kept, repeat pills removed) */}
-                            {user_tags.length > 0 && (
-                                <Select
-                                    value={activeTag || 'all'}
-                                    onValueChange={(val) =>
-                                        updateQuery({
-                                            tag:
-                                                val === 'all' ? undefined : val,
-                                            page: undefined,
-                                        })
-                                    }
+                            {/* Add filter button */}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setTempStatus(activeStatus);
+                                    setTempTag(activeTag || 'all');
+                                    setTempSort(activeSort);
+                                    setTempPerPage(String(activePerPage));
+                                    setIsAddFilterModalOpen(true);
+                                }}
+                                className={`h-9 gap-1.5 text-xs ${
+                                    extraFiltersActiveCount > 0
+                                        ? 'border-indigo-500 bg-indigo-50/60 font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                                        : ''
+                                }`}
+                            >
+                                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                                <span>
+                                    Add filter
+                                    {extraFiltersActiveCount > 0
+                                        ? ` (${extraFiltersActiveCount})`
+                                        : ''}
+                                </span>
+                            </Button>
+
+                            {/* Analytics Trigger Near Filter */}
+                            {activeTag ? (
+                                <Link
+                                    href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
+                                    title={`View detailed analytics for #${activeTag}`}
+                                    className="flex h-9 items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/70"
                                 >
-                                    <SelectTrigger className="h-9 min-w-[125px] text-xs">
-                                        <Tag className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                                        <SelectValue placeholder="All Tags" />
-                                    </SelectTrigger>
-                                    <SelectContent
-                                        align="end"
-                                        className="max-h-64"
-                                    >
-                                        <SelectItem value="all">
-                                            <span>
-                                                All Tags ({tabCounts.all})
-                                            </span>
-                                        </SelectItem>
-                                        {user_tags.map((t) => (
-                                            <SelectItem
-                                                key={t.id}
-                                                value={t.name}
-                                            >
-                                                <div className="flex w-full items-center justify-between gap-3">
-                                                    <span className="truncate">
-                                                        #{t.name}
-                                                    </span>
-                                                    {typeof t.links_count ===
-                                                        'number' && (
-                                                        <span className="text-[10px] text-muted-foreground">
-                                                            ({t.links_count})
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-
-                            {/* Sort Selector */}
-                            <Select
-                                value={activeSort}
-                                onValueChange={handleSortChange}
-                            >
-                                <SelectTrigger className="h-9 min-w-[125px] text-xs">
-                                    <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                                    <SelectValue placeholder="Sort" />
-                                </SelectTrigger>
-                                <SelectContent align="end">
-                                    <SelectItem value="newest">
-                                        Newest first
-                                    </SelectItem>
-                                    <SelectItem value="oldest">
-                                        Oldest first
-                                    </SelectItem>
-                                    <SelectItem value="most_clicks">
-                                        Most clicks
-                                    </SelectItem>
-                                    <SelectItem value="least_clicks">
-                                        Least clicks
-                                    </SelectItem>
-                                    <SelectItem value="title_asc">
-                                        Title (A → Z)
-                                    </SelectItem>
-                                    <SelectItem value="title_desc">
-                                        Title (Z → A)
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            {/* Per-Page Selector */}
-                            <Select
-                                value={String(activePerPage)}
-                                onValueChange={handlePerPageChange}
-                            >
-                                <SelectTrigger className="h-9 w-[100px] text-xs">
-                                    <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                                    <SelectValue placeholder="Rows" />
-                                </SelectTrigger>
-                                <SelectContent align="end">
-                                    <SelectItem value="10">
-                                        10 / page
-                                    </SelectItem>
-                                    <SelectItem value="25">
-                                        25 / page
-                                    </SelectItem>
-                                    <SelectItem value="50">
-                                        50 / page
-                                    </SelectItem>
-                                    <SelectItem value="100">
-                                        100 / page
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
+                                    <BarChart3 className="h-4 w-4" />
+                                    <span className="hidden sm:inline">
+                                        #{activeTag} Analytics
+                                    </span>
+                                </Link>
+                            ) : links.data.length > 0 ? (
+                                <Link
+                                    href={`/analytics/${links.data[0].id}`}
+                                    title="View analytics for recent link"
+                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground transition-colors hover:border-indigo-500/50 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400"
+                                >
+                                    <BarChart3 className="h-4 w-4" />
+                                </Link>
+                            ) : null}
                         </div>
                     </div>
 
-                    {/* Active Filter Chips (Bitly-style, only shown when filtered) */}
+                    {/* Active Filter Chips */}
                     {hasActiveFilters && (
                         <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5 text-xs">
                             <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -584,6 +655,24 @@ export default function LinksPage({
                                         onClick={handleClearSearch}
                                         className="ml-0.5 rounded p-0.5 hover:bg-background"
                                         title="Clear search"
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                </span>
+                            )}
+
+                            {isDateFilterActive && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+                                    <Calendar className="h-3 w-3" />
+                                    <span>
+                                        Date:{' '}
+                                        {getDatePresetLabel(activeDatePreset)}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleClearDateFilter}
+                                        className="ml-0.5 rounded p-0.5 hover:bg-indigo-500/20"
+                                        title="Clear date filter"
                                     >
                                         <X className="h-3 w-3" />
                                     </button>
@@ -627,17 +716,6 @@ export default function LinksPage({
                                             <X className="h-3 w-3" />
                                         </button>
                                     </span>
-                                    <Link
-                                        href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
-                                        className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-700"
-                                        title={`Open detailed analytics dashboard for #${activeTag}`}
-                                    >
-                                        <BarChart3 className="h-3 w-3" />
-                                        <span>
-                                            Detailed #{activeTag} Analytics
-                                            &rarr;
-                                        </span>
-                                    </Link>
                                 </div>
                             )}
 
@@ -687,33 +765,6 @@ export default function LinksPage({
                         </div>
                     )}
                 </div>
-
-                {/* Active Tag Analytics Banner */}
-                {activeTag && (
-                    <div className="flex flex-col gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-500/40 dark:bg-indigo-950/30">
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-2xs">
-                                <Tag className="h-4 w-4" />
-                            </div>
-                            <div>
-                                <h4 className="text-xs font-bold text-foreground sm:text-sm">
-                                    Tag Filter Active: #{activeTag}
-                                </h4>
-                                <p className="text-[11px] text-muted-foreground">
-                                    Displaying filtered metrics and links. Open
-                                    full visual breakdown for this tag.
-                                </p>
-                            </div>
-                        </div>
-                        <Link
-                            href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
-                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
-                        >
-                            <BarChart3 className="h-3.5 w-3.5" />
-                            <span>Detailed #{activeTag} Analytics &rarr;</span>
-                        </Link>
-                    </div>
-                )}
 
                 {/* Filter-responsive Metric Summary Cards */}
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -1051,24 +1102,32 @@ export default function LinksPage({
                                             {/* Metrics & Actions */}
                                             <div className="flex items-center justify-between gap-3 border-t pt-3 md:justify-end md:border-t-0 md:pt-0">
                                                 {/* Click Counter Pill */}
-                                                <Link
-                                                    href={`/analytics/${link.id}`}
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
-                                                    title="View detailed analytics"
+                                                <div
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground"
+                                                    title={`${formatNumber(link.total_clicks)} total clicks recorded`}
                                                 >
-                                                    <BarChart3 className="h-3.5 w-3.5 text-indigo-500" />
+                                                    <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />
                                                     <span>
                                                         {formatNumber(
                                                             link.total_clicks,
                                                         )}
                                                     </span>
-                                                    <span className="font-normal text-muted-foreground">
+                                                    <span className="hidden font-normal text-muted-foreground sm:inline">
                                                         clicks
                                                     </span>
-                                                </Link>
+                                                </div>
 
                                                 {/* Action Buttons */}
                                                 <div className="flex items-center gap-0.5 sm:gap-1">
+                                                    {/* Dedicated View Analytics Icon */}
+                                                    <Link
+                                                        href={`/analytics/${link.id}`}
+                                                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                        title="View link analytics"
+                                                    >
+                                                        <BarChart3 className="h-4 w-4 text-indigo-500" />
+                                                    </Link>
+
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -1081,17 +1140,19 @@ export default function LinksPage({
                                                         <Share2 className="h-4 w-4" />
                                                     </Button>
 
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            setQrLink(link)
-                                                        }
-                                                        title="QR Code & Download"
-                                                        className="h-8 w-8 p-0"
-                                                    >
-                                                        <QrCode className="h-4 w-4" />
-                                                    </Button>
+                                                    {Boolean(link.has_qr) && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                setQrLink(link)
+                                                            }
+                                                            title="QR Code & Download"
+                                                            className="h-8 w-8 p-0"
+                                                        >
+                                                            <QrCode className="h-4 w-4" />
+                                                        </Button>
+                                                    )}
 
                                                     <Button
                                                         variant="ghost"
@@ -1297,6 +1358,377 @@ export default function LinksPage({
                 isOpen={Boolean(deletingLink)}
                 onClose={() => setDeletingLink(null)}
             />
+
+            {/* Filter by Date Modal */}
+            <Dialog open={isDateModalOpen} onOpenChange={setIsDateModalOpen}>
+                <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                            <Calendar className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                            Filter by Date
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground">
+                            Filter shortened links by quick presets, choose a
+                            calendar date, or select a custom range.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4 py-2">
+                        {/* Quick Presets */}
+                        <div>
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Quick Presets
+                            </label>
+                            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                {[
+                                    { id: 'last_hour', label: 'Last hour' },
+                                    { id: 'today', label: 'Today' },
+                                    { id: '7d', label: 'Last 7 days' },
+                                    { id: '30d', label: 'Last 30 days' },
+                                    { id: '60d', label: 'Last 60 days' },
+                                    { id: '90d', label: 'Last 90 days' },
+                                ].map((preset) => (
+                                    <button
+                                        key={preset.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setTempDatePreset(preset.id);
+                                            setTempDateFrom('');
+                                            setTempDateTo('');
+                                        }}
+                                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                                            tempDatePreset === preset.id
+                                                ? 'border-indigo-600 bg-indigo-50 font-semibold text-indigo-700 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
+                                                : 'border-border/70 bg-card text-foreground hover:bg-muted/60'
+                                        }`}
+                                    >
+                                        {preset.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Calendar Picker for Particular Day */}
+                        <div className="border-t border-border/60 pt-3">
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Pick a Particular Day
+                            </label>
+                            <div className="mt-2">
+                                <Input
+                                    type="date"
+                                    value={
+                                        tempDatePreset === 'custom' &&
+                                        tempDateFrom === tempDateTo
+                                            ? tempDateFrom
+                                            : ''
+                                    }
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val) {
+                                            setTempDatePreset('custom');
+                                            setTempDateFrom(val);
+                                            setTempDateTo(val);
+                                        }
+                                    }}
+                                    className="h-9 text-xs"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Custom Date Range */}
+                        <div className="border-t border-border/60 pt-3">
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Or Custom Date Range
+                            </label>
+                            <div className="mt-2 grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        From date
+                                    </span>
+                                    <Input
+                                        type="date"
+                                        value={tempDateFrom}
+                                        onChange={(e) => {
+                                            setTempDatePreset('custom');
+                                            setTempDateFrom(e.target.value);
+                                        }}
+                                        className="mt-1 h-9 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        To date
+                                    </span>
+                                    <Input
+                                        type="date"
+                                        value={tempDateTo}
+                                        onChange={(e) => {
+                                            setTempDatePreset('custom');
+                                            setTempDateTo(e.target.value);
+                                        }}
+                                        className="mt-1 h-9 text-xs"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 sm:justify-between">
+                        <div>
+                            {(tempDatePreset || tempDateFrom || tempDateTo) && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleClearDateFilter}
+                                    className="h-8 text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    Clear
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsDateModalOpen(false)}
+                                className="h-8 text-xs"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={handleApplyDateFilter}
+                                className="h-8 bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Apply
+                            </Button>
+                        </div>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Add Filter Modal */}
+            <Dialog
+                open={isAddFilterModalOpen}
+                onOpenChange={setIsAddFilterModalOpen}
+            >
+                <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                            <SlidersHorizontal className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                            Filter Options
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground">
+                            Filter by link status, tags, sort ordering, and
+                            items per page.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4 py-2">
+                        {/* Status Option */}
+                        <div>
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Link Status
+                            </label>
+                            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                {[
+                                    {
+                                        id: 'all',
+                                        label: 'All',
+                                        count: tabCounts.all,
+                                        color: 'bg-muted-foreground',
+                                    },
+                                    {
+                                        id: 'active',
+                                        label: 'Active',
+                                        count: tabCounts.active,
+                                        color: 'bg-emerald-500',
+                                    },
+                                    {
+                                        id: 'paused',
+                                        label: 'Paused',
+                                        count: tabCounts.paused,
+                                        color: 'bg-amber-500',
+                                    },
+                                    {
+                                        id: 'expired',
+                                        label: 'Expired',
+                                        count: tabCounts.expired,
+                                        color: 'bg-rose-500',
+                                    },
+                                ].map((s) => (
+                                    <button
+                                        key={s.id}
+                                        type="button"
+                                        onClick={() =>
+                                            setTempStatus(s.id as any)
+                                        }
+                                        className={`flex flex-col items-start rounded-lg border p-2 text-left transition-all ${
+                                            tempStatus === s.id
+                                                ? 'border-indigo-600 bg-indigo-50 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50'
+                                                : 'border-border/70 bg-card hover:bg-muted/60'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-1.5 text-xs font-semibold">
+                                            <span
+                                                className={`h-2 w-2 rounded-full ${s.color}`}
+                                            />
+                                            <span>{s.label}</span>
+                                        </div>
+                                        <span className="mt-0.5 text-[10px] text-muted-foreground">
+                                            {s.count} links
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Tag Option */}
+                        {user_tags.length > 0 && (
+                            <div className="border-t border-border/60 pt-3">
+                                <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                    Filter by Tag
+                                </label>
+                                <div className="mt-2">
+                                    <Select
+                                        value={tempTag}
+                                        onValueChange={setTempTag}
+                                    >
+                                        <SelectTrigger className="h-9 w-full text-xs">
+                                            <Tag className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                                            <SelectValue placeholder="All Tags" />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-h-56">
+                                            <SelectItem value="all">
+                                                All Tags ({tabCounts.all})
+                                            </SelectItem>
+                                            {user_tags.map((t) => (
+                                                <SelectItem
+                                                    key={t.id}
+                                                    value={t.name}
+                                                >
+                                                    <div className="flex w-full items-center justify-between gap-3">
+                                                        <span>#{t.name}</span>
+                                                        {typeof t.links_count ===
+                                                            'number' && (
+                                                            <span className="text-[10px] text-muted-foreground">
+                                                                ({t.links_count}
+                                                                )
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Sort Order */}
+                        <div className="border-t border-border/60 pt-3">
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Sort Order
+                            </label>
+                            <div className="mt-2">
+                                <Select
+                                    value={tempSort}
+                                    onValueChange={setTempSort}
+                                >
+                                    <SelectTrigger className="h-9 w-full text-xs">
+                                        <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                                        <SelectValue placeholder="Sort" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="newest">
+                                            Newest first
+                                        </SelectItem>
+                                        <SelectItem value="oldest">
+                                            Oldest first
+                                        </SelectItem>
+                                        <SelectItem value="most_clicks">
+                                            Most clicks
+                                        </SelectItem>
+                                        <SelectItem value="least_clicks">
+                                            Least clicks
+                                        </SelectItem>
+                                        <SelectItem value="title_asc">
+                                            Title (A &rarr; Z)
+                                        </SelectItem>
+                                        <SelectItem value="title_desc">
+                                            Title (Z &rarr; A)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {/* Links Per Page */}
+                        <div className="border-t border-border/60 pt-3">
+                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Links Per Page
+                            </label>
+                            <div className="mt-2 grid grid-cols-4 gap-2">
+                                {['10', '25', '50', '100'].map((num) => (
+                                    <button
+                                        key={num}
+                                        type="button"
+                                        onClick={() => setTempPerPage(num)}
+                                        className={`rounded-lg border py-2 text-center text-xs font-medium transition-all ${
+                                            tempPerPage === num
+                                                ? 'border-indigo-600 bg-indigo-50 font-semibold text-indigo-700 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
+                                                : 'border-border/70 bg-card text-foreground hover:bg-muted/60'
+                                        }`}
+                                    >
+                                        {num} / page
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 sm:justify-between">
+                        <div>
+                            {(tempStatus !== 'all' ||
+                                tempTag !== 'all' ||
+                                tempSort !== 'newest' ||
+                                tempPerPage !== '10') && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleClearExtraFilters}
+                                    className="h-8 text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    Reset
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsAddFilterModalOpen(false)}
+                                className="h-8 text-xs"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={handleApplyAddFilter}
+                                className="h-8 bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Apply
+                            </Button>
+                        </div>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

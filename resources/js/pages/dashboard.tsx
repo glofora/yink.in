@@ -961,16 +961,18 @@ export default function DashboardPage({
                                             </button>
 
                                             {/* QR button */}
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setQrModalLink(link)
-                                                }
-                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                                title="View QR Code"
-                                            >
-                                                <QrCode className="h-4 w-4" />
-                                            </button>
+                                            {Boolean(link.has_qr) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setQrModalLink(link)
+                                                    }
+                                                    className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                    title="View QR Code"
+                                                >
+                                                    <QrCode className="h-4 w-4" />
+                                                </button>
+                                            )}
 
                                             {/* Analytics link */}
                                             <Link

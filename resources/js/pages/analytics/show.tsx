@@ -288,15 +288,17 @@ export default function AnalyticsShow({
                             </Button>
                         </a>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setIsQrOpen(true)}
-                            className="gap-1.5"
-                        >
-                            <QrCode className="h-4 w-4 text-indigo-500" />
-                            QR Code
-                        </Button>
+                        {Boolean(link.has_qr) && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsQrOpen(true)}
+                                className="gap-1.5"
+                            >
+                                <QrCode className="h-4 w-4 text-indigo-500" />
+                                QR Code
+                            </Button>
+                        )}
 
                         <Button
                             variant="default"

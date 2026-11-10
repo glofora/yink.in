@@ -37,6 +37,9 @@ class LinkController extends Controller
         $tagFilter = trim((string) $request->input('tag', ''));
         $sort = (string) $request->input('sort', 'newest');
         $perPage = (int) $request->input('per_page', 10);
+        $datePreset = (string) $request->input('date_preset', '');
+        $dateFrom = (string) $request->input('date_from', '');
+        $dateTo = (string) $request->input('date_to', '');
 
         if (! in_array($perPage, [10, 25, 50, 100], true)) {
             $perPage = 10;
@@ -73,6 +76,35 @@ class LinkController extends Controller
             $baseQuery->where('is_active', false);
         } elseif ($status === 'expired') {
             $baseQuery->whereNotNull('expires_at')->where('expires_at', '<=', now());
+        }
+
+        // Date Filter
+        if ($datePreset !== '') {
+            match ($datePreset) {
+                'last_hour' => $baseQuery->where('links.created_at', '>=', now()->subHour()),
+                'today' => $baseQuery->where('links.created_at', '>=', now()->startOfDay()),
+                '7d' => $baseQuery->where('links.created_at', '>=', now()->subDays(7)->startOfDay()),
+                '30d' => $baseQuery->where('links.created_at', '>=', now()->subDays(30)->startOfDay()),
+                '60d' => $baseQuery->where('links.created_at', '>=', now()->subDays(60)->startOfDay()),
+                '90d' => $baseQuery->where('links.created_at', '>=', now()->subDays(90)->startOfDay()),
+                'custom' => null,
+                default => null,
+            };
+        }
+
+        if ($datePreset === 'custom' || ($datePreset === '' && ($dateFrom !== '' || $dateTo !== ''))) {
+            if ($dateFrom !== '') {
+                try {
+                    $baseQuery->where('links.created_at', '>=', \Illuminate\Support\Carbon::parse($dateFrom)->startOfDay());
+                } catch (\Throwable $e) {
+                }
+            }
+            if ($dateTo !== '') {
+                try {
+                    $baseQuery->where('links.created_at', '<=', \Illuminate\Support\Carbon::parse($dateTo)->endOfDay());
+                } catch (\Throwable $e) {
+                }
+            }
         }
 
         // Calculate dynamic filtered statistics based on active filters
@@ -138,6 +170,9 @@ class LinkController extends Controller
                 'tag' => $tagFilter,
                 'sort' => $sort,
                 'per_page' => $perPage,
+                'date_preset' => $datePreset,
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
             ],
             'counts' => [
                 'all' => $totalLinks,
