@@ -20,7 +20,6 @@ import {
     Loader2,
     Calendar,
     QrCode,
-    Download,
     Eye,
     AlertCircle,
     Tag,

@@ -8,7 +8,6 @@ import { ShortenModal } from '@/components/shorten-modal';
 import { QrModal } from '@/components/qr-modal';
 import { toast } from 'sonner';
 import {
-    Sparkles,
     Link2,
     QrCode,
     Copy,
@@ -26,9 +25,72 @@ import {
     BarChart3,
     Layers,
     AlertCircle,
+    Share2,
+    Globe,
 } from 'lucide-react';
 import type { DashboardStats, LinkItem, UserLimits, TagItem } from '@/types';
 import { truncateUrl, formatNumber } from '@/lib/format';
+
+interface LinkThumbnailProps {
+    url: string;
+    ogImage?: string | null;
+    title?: string | null;
+}
+
+function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
+    const [imgError, setImgError] = useState(false);
+    const [faviconError, setFaviconError] = useState(false);
+
+    const domain = React.useMemo(() => {
+        try {
+            const trimmed = url.trim();
+            const withProto =
+                trimmed.startsWith('http://') || trimmed.startsWith('https://')
+                    ? trimmed
+                    : `https://${trimmed}`;
+            const parsed = new URL(withProto);
+            return parsed.hostname.replace(/^www\./, '');
+        } catch {
+            return '';
+        }
+    }, [url]);
+
+    const faviconUrl = domain
+        ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
+        : null;
+
+    if (ogImage && !imgError) {
+        return (
+            <img
+                src={ogImage}
+                alt={title || domain || 'Preview'}
+                loading="lazy"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
+            />
+        );
+    }
+
+    if (faviconUrl && !faviconError) {
+        return (
+            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-2">
+                <img
+                    src={faviconUrl}
+                    alt={domain}
+                    loading="lazy"
+                    onError={() => setFaviconError(true)}
+                    className="h-6 w-6 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-7 sm:w-7"
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
+            <Globe className="h-5 w-5 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-6 sm:w-6" />
+        </div>
+    );
+}
 
 interface DashboardPageProps {
     stats: DashboardStats;
@@ -52,7 +114,6 @@ export default function DashboardPage({
     }>();
 
     const [heroTab, setHeroTab] = useState<'link' | 'qr'>('link');
-    const [optInQr, setOptInQr] = useState<boolean>(false);
     const [createdWithQr, setCreatedWithQr] = useState<boolean>(false);
     const [quickUrl, setQuickUrl] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -113,7 +174,7 @@ export default function DashboardPage({
             return;
         }
 
-        const willGenerateQr = heroTab === 'qr' || optInQr;
+        const willGenerateQr = heroTab === 'qr';
         setIsSubmitting(true);
 
         router.post(
@@ -167,6 +228,40 @@ export default function DashboardPage({
             toast.success('Short link copied to clipboard!');
         } catch {
             toast.error('Failed to copy short link.');
+        }
+    };
+
+    const handleShare = async (link: LinkItem) => {
+        const shortUrl = `${window.location.origin}/${link.custom_slug || link.short_code}`;
+        const shareData = {
+            title: link.title || link.custom_slug || link.short_code,
+            text: `Short link for ${link.title || link.custom_slug || link.short_code}: ${shortUrl}`,
+            url: shortUrl,
+        };
+
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+            try {
+                await navigator.share(shareData);
+                return;
+            } catch (err: unknown) {
+                if (err instanceof Error && err.name === 'AbortError') {
+                    return;
+                }
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(shortUrl);
+            toast.success('Link copied to clipboard for sharing!', {
+                description: shortUrl,
+            });
+        } catch {
+            toast.error('Failed to copy link to clipboard');
         }
     };
 
@@ -261,7 +356,7 @@ export default function DashboardPage({
                                         <>
                                             <RefreshCw className="h-4 w-4 animate-spin" />
                                             <span>
-                                                {heroTab === 'qr' || optInQr
+                                                {heroTab === 'qr'
                                                     ? 'Generating QR...'
                                                     : 'Shortening...'}
                                             </span>
@@ -270,11 +365,6 @@ export default function DashboardPage({
                                         <>
                                             <QrCode className="h-4 w-4" />
                                             <span>Generate QR Code</span>
-                                        </>
-                                    ) : optInQr ? (
-                                        <>
-                                            <QrCode className="h-4 w-4" />
-                                            <span>Shorten & Get QR</span>
                                         </>
                                     ) : (
                                         <>
@@ -285,35 +375,16 @@ export default function DashboardPage({
                                 </Button>
                             </div>
 
-                            {/* Secondary Controls: Domain Auto-Tag & QR Opt-in Checkbox */}
-                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
-                                {autoTagPreview ? (
-                                    <div className="flex items-center gap-1.5">
-                                        <Tag className="h-3 w-3 text-indigo-500" />
-                                        <span>Auto-domain tag:</span>
-                                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                                            #{autoTagPreview}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <span />
-                                )}
-
-                                {heroTab === 'link' && (
-                                    <label className="flex cursor-pointer items-center gap-1.5 font-medium text-foreground/80 select-none hover:text-foreground">
-                                        <input
-                                            type="checkbox"
-                                            checked={optInQr}
-                                            onChange={(e) =>
-                                                setOptInQr(e.target.checked)
-                                            }
-                                            className="h-4 w-4 rounded border-border text-indigo-600 focus:ring-indigo-500"
-                                        />
-                                        <QrCode className="h-3.5 w-3.5 text-indigo-500" />
-                                        <span>Also generate QR Code</span>
-                                    </label>
-                                )}
-                            </div>
+                            {/* Domain Auto-Tag Preview */}
+                            {autoTagPreview && (
+                                <div className="mt-2.5 flex items-center justify-start gap-1.5 px-2 text-xs text-muted-foreground">
+                                    <Tag className="h-3 w-3 text-indigo-500" />
+                                    <span>Auto-domain tag:</span>
+                                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                        #{autoTagPreview}
+                                    </span>
+                                </div>
+                            )}
 
                             {/* Validation error message */}
                             {quickError && (
@@ -769,72 +840,90 @@ export default function DashboardPage({
                                 return (
                                     <div
                                         key={link.id}
-                                        className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                                        className="flex flex-col gap-3 p-3 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                     >
-                                        {/* Left: Title, Destination, Tags */}
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                <h3
-                                                    className="truncate text-xs font-bold text-foreground sm:text-sm"
-                                                    title={
-                                                        link.title ||
-                                                        link.short_code
-                                                    }
-                                                >
-                                                    {link.title ||
-                                                        link.short_code}
-                                                </h3>
-                                                {link.is_active ? (
-                                                    <span
-                                                        className="inline-flex h-2 w-2 rounded-full bg-emerald-500"
-                                                        title="Active"
-                                                    />
-                                                ) : (
-                                                    <span
-                                                        className="inline-flex h-2 w-2 rounded-full bg-amber-500"
-                                                        title="Paused"
-                                                    />
-                                                )}
+                                        {/* Left: OG Image/Favicon Thumbnail + Title, Destination, Tags */}
+                                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                                            {/* Thumbnail */}
+                                            <div className="group/thumb relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs sm:h-14 sm:w-14">
+                                                <LinkThumbnail
+                                                    url={link.original_url}
+                                                    ogImage={link.og_image_url}
+                                                    title={link.title}
+                                                />
                                             </div>
 
-                                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                                <span
-                                                    className="max-w-[240px] truncate sm:max-w-md"
-                                                    title={link.original_url}
-                                                >
-                                                    {truncateUrl(
-                                                        link.original_url,
-                                                        45,
+                                            <div className="min-w-0 flex-1 space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h3
+                                                        className="truncate text-xs font-bold text-foreground sm:text-sm"
+                                                        title={
+                                                            link.title ||
+                                                            link.short_code
+                                                        }
+                                                    >
+                                                        {link.title ||
+                                                            link.short_code}
+                                                    </h3>
+                                                    {link.is_active ? (
+                                                        <span
+                                                            className="inline-flex h-2 w-2 rounded-full bg-emerald-500"
+                                                            title="Active"
+                                                        />
+                                                    ) : (
+                                                        <span
+                                                            className="inline-flex h-2 w-2 rounded-full bg-amber-500"
+                                                            title="Paused"
+                                                        />
                                                     )}
-                                                </span>
-                                                <a
-                                                    href={link.original_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="hover:text-foreground"
-                                                >
-                                                    <ExternalLink className="h-3 w-3" />
-                                                </a>
-                                            </div>
+                                                </div>
 
-                                            {/* Tags */}
-                                            {link.tags &&
-                                                link.tags.length > 0 && (
-                                                    <div className="flex flex-wrap gap-1 pt-0.5">
-                                                        {link.tags.map((t) => (
-                                                            <span
-                                                                key={t.id}
-                                                                className="py-0.2 inline-flex items-center rounded bg-indigo-500/10 px-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400"
-                                                            >
-                                                                #{t.name}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                )}
+                                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                    <span
+                                                        className="max-w-[200px] truncate sm:max-w-md"
+                                                        title={
+                                                            link.original_url
+                                                        }
+                                                    >
+                                                        {truncateUrl(
+                                                            link.original_url,
+                                                            45,
+                                                        )}
+                                                    </span>
+                                                    <a
+                                                        href={link.original_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="hover:text-foreground"
+                                                    >
+                                                        <ExternalLink className="h-3 w-3" />
+                                                    </a>
+                                                </div>
+
+                                                {/* Tags */}
+                                                {link.tags &&
+                                                    link.tags.length > 0 && (
+                                                        <div className="flex flex-wrap gap-1 pt-0.5">
+                                                            {link.tags.map(
+                                                                (t) => (
+                                                                    <span
+                                                                        key={
+                                                                            t.id
+                                                                        }
+                                                                        className="py-0.2 inline-flex items-center rounded bg-indigo-500/10 px-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400"
+                                                                    >
+                                                                        #
+                                                                        {t.name}
+                                                                    </span>
+                                                                ),
+                                                            )}
+                                                        </div>
+                                                    )}
+                                            </div>
                                         </div>
 
                                         {/* Right: Short URL pill, clicks, and action shortcuts */}
-                                        <div className="flex items-center justify-between gap-3 pt-2 sm:justify-end sm:pt-0">
+                                        <div className="flex items-center justify-between gap-2.5 pt-2 sm:justify-end sm:pt-0">
                                             <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                                                 <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />
                                                 <span>
@@ -870,6 +959,18 @@ export default function DashboardPage({
                                                     )}
                                                 </button>
                                             </div>
+
+                                            {/* Share button */}
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleShare(link)
+                                                }
+                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                title="Share link"
+                                            >
+                                                <Share2 className="h-4 w-4" />
+                                            </button>
 
                                             {/* QR button */}
                                             <button
