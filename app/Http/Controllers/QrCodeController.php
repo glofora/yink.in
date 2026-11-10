@@ -24,7 +24,7 @@ class QrCodeController extends Controller
             $perPage = 12;
         }
 
-        $query = $user->links()->with('tags');
+        $query = $user->links()->where('has_qr', true)->with('tags');
 
         // Search across title, slug, code, original url, and tags
         if ($search !== '') {
@@ -82,16 +82,22 @@ class QrCodeController extends Controller
 
         $links = $query->paginate($perPage)->withQueryString();
 
-        $totalLinks = $user->links()->count();
-        $totalClicks = (int) $user->links()->sum('total_clicks');
-        $activeLinks = $user->links()->where('is_active', true)->where(function ($q) {
+        $qrBaseQuery = $user->links()->where('has_qr', true);
+        $totalLinks = $qrBaseQuery->count();
+        $totalClicks = (int) $qrBaseQuery->sum('total_clicks');
+        $activeLinks = (clone $qrBaseQuery)->where('is_active', true)->where(function ($q) {
             $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
         })->count();
-        $pausedLinks = $user->links()->where('is_active', false)->count();
-        $expiredLinks = $user->links()->whereNotNull('expires_at')->where('expires_at', '<=', now())->count();
+        $pausedLinks = (clone $qrBaseQuery)->where('is_active', false)->count();
+        $expiredLinks = (clone $qrBaseQuery)->whereNotNull('expires_at')->where('expires_at', '<=', now())->count();
 
         $userTags = $user->tags()
-            ->withCount('links')
+            ->whereHas('links', function ($lq) {
+                $lq->where('has_qr', true);
+            })
+            ->withCount(['links' => function ($lq) {
+                $lq->where('has_qr', true);
+            }])
             ->orderByDesc('links_count')
             ->orderBy('name')
             ->get(['id', 'name']);

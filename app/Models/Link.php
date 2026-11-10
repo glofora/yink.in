@@ -20,12 +20,14 @@ class Link extends Model
         'custom_slug',
         'title',
         'og_image_url',
+        'has_qr',
         'is_active',
         'expires_at',
         'total_clicks',
     ];
 
     protected $casts = [
+        'has_qr' => 'boolean',
         'is_active' => 'boolean',
         'expires_at' => 'datetime',
         'total_clicks' => 'integer',

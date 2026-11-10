@@ -22,6 +22,7 @@ import {
     Eye,
     AlertCircle,
     Tag,
+    QrCode,
 } from 'lucide-react';
 import type { UserLimits, TagItem } from '@/types';
 import { TagSelector } from '@/components/tag-selector';
@@ -31,6 +32,7 @@ interface ShortenModalProps {
     onClose: () => void;
     userLimits?: UserLimits;
     availableTags?: (TagItem | string)[];
+    defaultGenerateQr?: boolean;
 }
 
 export function ShortenModal({
@@ -38,6 +40,7 @@ export function ShortenModal({
     onClose,
     userLimits,
     availableTags = [],
+    defaultGenerateQr = false,
 }: ShortenModalProps) {
     const slugInputId = useId();
     const urlInputId = useId();
@@ -51,13 +54,21 @@ export function ShortenModal({
             custom_slug: string;
             expires_at: string;
             tags: string[];
+            generate_qr: boolean;
         }>({
             original_url: '',
             title: '',
             custom_slug: '',
             expires_at: '',
             tags: [],
+            generate_qr: defaultGenerateQr,
         });
+
+    useEffect(() => {
+        if (isOpen) {
+            setData('generate_qr', defaultGenerateQr);
+        }
+    }, [isOpen, defaultGenerateQr]);
 
     // Real-time URL validation state
     const [urlStatus, setUrlStatus] = useState<{
@@ -180,7 +191,11 @@ export function ShortenModal({
         post('/links', {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Short link generated successfully!');
+                toast.success(
+                    data.generate_qr
+                        ? 'Short link & QR code generated successfully!'
+                        : 'Short link generated successfully!',
+                );
                 reset();
                 onClose();
             },
@@ -452,10 +467,30 @@ export function ShortenModal({
                         )}
                     </div>
 
+                    {/* Generate a QR Code Checkbox */}
+                    <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/30 p-2.5">
+                        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground select-none hover:text-indigo-600 dark:hover:text-indigo-400">
+                            <input
+                                type="checkbox"
+                                checked={data.generate_qr}
+                                onChange={(e) =>
+                                    setData('generate_qr', e.target.checked)
+                                }
+                                className="h-4 w-4 rounded border-border text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <QrCode className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                            <span>Generate a QR Code for this link</span>
+                        </label>
+                    </div>
+
                     {/* Interactive Preview Card */}
                     <div className="flex max-w-full min-w-0 items-center gap-3.5 overflow-hidden rounded-xl border border-border/80 bg-muted/50 p-3.5">
                         <div className="shrink-0 rounded-lg border bg-white p-2 shadow-xs">
-                            <LinkIcon className="h-9 w-9 text-indigo-600" />
+                            {data.generate_qr ? (
+                                <QrCode className="h-9 w-9 text-indigo-600" />
+                            ) : (
+                                <LinkIcon className="h-9 w-9 text-indigo-600" />
+                            )}
                         </div>
                         <div className="min-w-0 flex-1 overflow-hidden">
                             <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -502,7 +537,14 @@ export function ShortenModal({
                             {processing ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
-                                    Shortening...
+                                    {data.generate_qr
+                                        ? 'Generating QR...'
+                                        : 'Shortening...'}
+                                </>
+                            ) : data.generate_qr ? (
+                                <>
+                                    <QrCode className="mr-1.5 h-4 w-4" />
+                                    <span>Shorten & Generate QR</span>
                                 </>
                             ) : (
                                 <>

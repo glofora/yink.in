@@ -918,6 +918,7 @@ export default function QrCodesPage({
                 onClose={() => setIsCreateOpen(false)}
                 availableTags={user_tags}
                 userLimits={user_limits}
+                defaultGenerateQr={true}
             />
 
             {/* QR Code Detail / Zoom Studio Modal */}

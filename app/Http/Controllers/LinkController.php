@@ -174,6 +174,7 @@ class LinkController extends Controller
             'expires_at' => ['nullable', 'date', 'after:now'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
+            'generate_qr' => ['nullable', 'boolean'],
         ]);
 
         if (! UrlValidator::isSafeUrl($validated['original_url'])) {
@@ -198,6 +199,8 @@ class LinkController extends Controller
             ? $validated['title']
             : ((! empty($meta['title'])) ? $meta['title'] : self::guessTitle($validated['original_url']));
 
+        $hasQr = $request->boolean('generate_qr', false);
+
         $link = $request->user()->links()->create([
             'original_url' => $validated['original_url'],
             'title' => $title,
@@ -206,6 +209,7 @@ class LinkController extends Controller
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
             'is_active' => true,
+            'has_qr' => $hasQr,
             'total_clicks' => 0,
         ]);
 
@@ -236,6 +240,7 @@ class LinkController extends Controller
             ],
             'expires_at' => ['nullable', 'date'],
             'is_active' => ['required', 'boolean'],
+            'has_qr' => ['nullable', 'boolean'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
         ]);
@@ -270,6 +275,7 @@ class LinkController extends Controller
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
             'is_active' => (bool) $validated['is_active'],
+            'has_qr' => array_key_exists('has_qr', $validated) ? (bool) $validated['has_qr'] : $link->has_qr,
         ]);
 
         self::syncTagsForLink($link, $request->user(), $request->input('tags'));

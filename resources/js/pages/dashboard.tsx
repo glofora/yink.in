@@ -179,7 +179,10 @@ export default function DashboardPage({
 
         router.post(
             '/links',
-            { original_url: url },
+            {
+                original_url: url,
+                generate_qr: willGenerateQr,
+            },
             {
                 preserveScroll: true,
                 onSuccess: (pageObj) => {

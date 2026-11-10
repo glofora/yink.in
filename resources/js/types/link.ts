@@ -14,6 +14,7 @@ export interface LinkItem {
     short_url: string;
     title: string | null;
     og_image_url?: string | null;
+    has_qr?: boolean;
     is_active: boolean;
     expires_at: string | null;
     total_clicks: number;

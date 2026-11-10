@@ -20,6 +20,7 @@ import {
     CheckCircle2,
     XCircle,
     Tag,
+    QrCode,
 } from 'lucide-react';
 import type { LinkItem, TagItem } from '@/types';
 import { TagSelector } from '@/components/tag-selector';
@@ -48,6 +49,7 @@ export function EditLinkModal({
         custom_slug: string;
         expires_at: string;
         is_active: boolean;
+        has_qr: boolean;
         tags: string[];
     }>({
         original_url: '',
@@ -55,6 +57,7 @@ export function EditLinkModal({
         custom_slug: '',
         expires_at: '',
         is_active: true,
+        has_qr: false,
         tags: [],
     });
 
@@ -76,6 +79,7 @@ export function EditLinkModal({
                 custom_slug: link.custom_slug || '',
                 expires_at: link.expires_at ? link.expires_at.slice(0, 16) : '',
                 is_active: link.is_active,
+                has_qr: Boolean(link.has_qr),
                 tags: link.tags ? link.tags.map((t) => t.name) : [],
             });
             setSlugStatus({ checking: false, available: null, message: '' });
@@ -300,22 +304,46 @@ export function EditLinkModal({
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2">
-                        <input
-                            type="checkbox"
-                            id="is_active_toggle"
-                            checked={data.is_active}
-                            onChange={(e) =>
-                                setData('is_active', e.target.checked)
-                            }
-                            className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <Label
-                            htmlFor="is_active_toggle"
-                            className="cursor-pointer text-sm font-medium"
-                        >
-                            Link is active and accepting redirects
-                        </Label>
+                    <div className="space-y-2 pt-2">
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                id="is_active_toggle"
+                                checked={data.is_active}
+                                onChange={(e) =>
+                                    setData('is_active', e.target.checked)
+                                }
+                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <Label
+                                htmlFor="is_active_toggle"
+                                className="cursor-pointer text-sm font-medium"
+                            >
+                                Link is active and accepting redirects
+                            </Label>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                id="has_qr_toggle"
+                                checked={data.has_qr}
+                                onChange={(e) =>
+                                    setData('has_qr', e.target.checked)
+                                }
+                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <Label
+                                htmlFor="has_qr_toggle"
+                                className="flex cursor-pointer items-center gap-1.5 text-sm font-medium text-foreground"
+                            >
+                                <QrCode className="h-3.5 w-3.5 text-indigo-500" />
+                                <span>
+                                    Generate a QR Code for this link (include in
+                                    QR Studio)
+                                </span>
+                            </Label>
+                        </div>
                     </div>
 
                     <DialogFooter className="pt-2">
