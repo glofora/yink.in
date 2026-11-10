@@ -82,6 +82,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get tracked websites owned by this user.
+     *
+     * @return HasMany<TrackedWebsite, $this>
+     */
+    public function trackedWebsites(): HasMany
+    {
+        return $this->hasMany(TrackedWebsite::class);
+    }
+
+    /**
      * Check if the user has administrative privileges.
      */
     public function isAdmin(): bool

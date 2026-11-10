@@ -8,6 +8,7 @@ use App\Http\Controllers\LinkController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\Settings\ApiKeyController;
+use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
 
 // SEO Engine: Robots & Sitemap
@@ -48,6 +49,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 3) QR Codes: Dedicated QR Codes Gallery with Filtering, SVG & PNG Downloads
     Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr-codes.index');
 
+    // 4) Website Telemetry: Embeddable Tracker, Domain Management & Analytics
+    Route::get('/websites', [WebsiteController::class, 'index'])->name('websites.index');
+    Route::post('/websites', [WebsiteController::class, 'store'])->name('websites.store');
+    Route::patch('/websites/{website}/toggle', [WebsiteController::class, 'toggle'])->name('websites.toggle');
+    Route::delete('/websites/{website}', [WebsiteController::class, 'destroy'])->name('websites.destroy');
+    Route::get('/websites/{website}/analytics', [WebsiteController::class, 'show'])->name('websites.analytics');
+    Route::get('/websites/{website}/export', [WebsiteController::class, 'exportCsv'])->name('websites.export');
+
     // Detailed Link & Tag Analytics View & CSV Export
     Route::get('/analytics/tags/{tag}', [AnalyticsController::class, 'showTagAnalytics'])->name('analytics.tag');
     Route::get('/analytics/tags/{tag}/export', [AnalyticsController::class, 'exportTagCsv'])->name('analytics.tag.export');
@@ -78,6 +87,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Public Embeddable Telemetry Tracker JS (Fast cached delivery)
+Route::get('/tracker.js', function () {
+    $path = public_path('js/tracker.js');
+    if (! file_exists($path)) {
+        abort(404);
+    }
+
+    return response(file_get_contents($path), 200, [
+        'Content-Type' => 'application/javascript; charset=utf-8',
+        'Cache-Control' => 'public, max-age=86400, stale-while-revalidate=604800',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+});
 
 // Public Redirect Engine (at bottom to avoid collisions with application routes)
 Route::get('/{code}', [RedirectController::class, 'handle'])

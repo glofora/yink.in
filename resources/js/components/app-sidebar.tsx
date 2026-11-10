@@ -6,6 +6,7 @@ import {
     FileCheck,
     Link2,
     QrCode,
+    Globe,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -37,6 +38,11 @@ const mainNavItems: NavItem[] = [
         title: 'QR Codes',
         href: '/qr-codes',
         icon: QrCode,
+    },
+    {
+        title: 'Websites',
+        href: '/websites',
+        icon: Globe,
     },
     {
         title: 'Developer Access',
