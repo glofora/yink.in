@@ -197,19 +197,18 @@ export default function Welcome() {
                                 Intelligence
                             </Badge>
 
-                            <h1 className="text-4xl leading-[1.15] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl">
-                                Shorten links, track websites, and{' '}
+                            <h1 className="text-4xl leading-[1.12] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl">
+                                Understand what clicks{' '}
                                 <br className="hidden sm:inline" />
                                 <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                                    capture every click &amp; visit live.
+                                    with your audience.
                                 </span>
                             </h1>
 
                             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                                Turn long URLs into branded short links and
-                                dynamic QR codes, and monitor your websites with
-                                lightweight cookie-free web analytics, tag
-                                campaigns, and interactive geo heatmaps.
+                                Shorten links, generate dynamic QR codes, and
+                                track websites with privacy-first, cookie-free
+                                web and tag analytics.
                             </p>
 
                             {/* Hero Interactive Shorten Box */}
