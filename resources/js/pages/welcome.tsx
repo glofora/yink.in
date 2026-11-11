@@ -198,17 +198,17 @@ export default function Welcome() {
                             </Badge>
 
                             <h1 className="text-4xl leading-[1.12] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl">
-                                Understand what clicks{' '}
+                                Short links. Web analytics.{' '}
                                 <br className="hidden sm:inline" />
                                 <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                                    with your audience.
+                                    All in real time.
                                 </span>
                             </h1>
 
                             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                                Shorten links, generate dynamic QR codes, and
-                                track websites with privacy-first, cookie-free
-                                web and tag analytics.
+                                Create branded URLs and dynamic QR codes, and
+                                monitor your websites with cookie-free web, tag,
+                                and geo analytics.
                             </p>
 
                             {/* Hero Interactive Shorten Box */}
