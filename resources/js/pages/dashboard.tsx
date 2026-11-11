@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ShortenModal } from '@/components/shorten-modal';
 import { QrModal } from '@/components/qr-modal';
+import { LinkThumbnail } from '@/components/link-thumbnail';
 import { toast } from 'sonner';
 import {
     Link2,
@@ -26,71 +27,9 @@ import {
     Layers,
     AlertCircle,
     Share2,
-    Globe,
 } from 'lucide-react';
 import type { DashboardStats, LinkItem, UserLimits, TagItem } from '@/types';
 import { truncateUrl, formatNumber } from '@/lib/format';
-
-interface LinkThumbnailProps {
-    url: string;
-    ogImage?: string | null;
-    title?: string | null;
-}
-
-function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
-    const [imgError, setImgError] = useState(false);
-    const [faviconError, setFaviconError] = useState(false);
-
-    const domain = React.useMemo(() => {
-        try {
-            const trimmed = url.trim();
-            const withProto =
-                trimmed.startsWith('http://') || trimmed.startsWith('https://')
-                    ? trimmed
-                    : `https://${trimmed}`;
-            const parsed = new URL(withProto);
-            return parsed.hostname.replace(/^www\./, '');
-        } catch {
-            return '';
-        }
-    }, [url]);
-
-    const faviconUrl = domain
-        ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
-        : null;
-
-    if (ogImage && !imgError) {
-        return (
-            <img
-                src={ogImage}
-                alt={title || domain || 'Preview'}
-                loading="lazy"
-                onError={() => setImgError(true)}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
-            />
-        );
-    }
-
-    if (faviconUrl && !faviconError) {
-        return (
-            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-1.5">
-                <img
-                    src={faviconUrl}
-                    alt={domain}
-                    loading="lazy"
-                    onError={() => setFaviconError(true)}
-                    className="h-4 w-4 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5"
-                />
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
-            <Globe className="h-4 w-4 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5" />
-        </div>
-    );
-}
 
 interface DashboardPageProps {
     stats: DashboardStats;
@@ -831,9 +770,9 @@ export default function DashboardPage({
                                         className="flex flex-col gap-3 p-3 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                     >
                                         {/* Left: OG Image/Favicon Thumbnail + Title, Destination, Tags */}
-                                        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                                        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-3.5">
                                             {/* Thumbnail */}
-                                            <div className="group/thumb relative h-8 w-8 shrink-0 overflow-hidden rounded-md border border-border/70 bg-muted/30 shadow-2xs sm:h-9 sm:w-9">
+                                            <div className="group/thumb relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs sm:h-16 sm:w-16 sm:rounded-xl">
                                                 <LinkThumbnail
                                                     url={link.original_url}
                                                     ogImage={link.og_image_url}

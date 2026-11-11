@@ -13,19 +13,11 @@ import {
     Copy,
     Check,
     Sparkles,
-    ExternalLink,
     Globe,
-    MousePointerClick,
-    Lock,
-    Radio,
-    Compass,
-    Target,
     Download,
-    HelpCircle,
     ChevronDown,
     Activity,
     Layers,
-    Share2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -66,48 +58,79 @@ export default function Welcome() {
     const faqs = [
         {
             question: 'What makes yink.in faster than other URL shorteners?',
-            answer: 'yink.in utilizes high-throughput Redis caching layers with Octane and FrankenPHP persistent memory execution. Hot link metadata is retrieved in sub-milliseconds, bypassing database bottlenecks entirely to deliver instant 302 away redirects to your visitors worldwide.',
+            answer: 'yink.in utilizes high-throughput Redis caching layers with Octane and FrankenPHP persistent memory execution. Hot link metadata is retrieved in sub-milliseconds, bypassing database bottlenecks entirely to deliver instant 302 redirects to your visitors worldwide.',
+        },
+        {
+            question: 'How does cookie-free Website Analytics work on yink.in?',
+            answer: 'Register any website or domain to receive an ultra-lightweight (~1.5 KB) JavaScript snippet (`tracker.js`). Paste it once into your site header or shared layout to capture real-time pageviews, Single-Page App (SPA) navigation, Top 10 pages (sessions, engagement rate, and session duration), acquisition channels (Direct, Organic Search, Social, Referral), referrers, and live active visitors without annoying cookie banners.',
         },
         {
             question:
-                'How does real-time click and UTM attribution tracking work?',
-            answer: 'Every link click automatically parses incoming acquisition channels (Social, Search, Direct, Email), geographic locations (country, region, city), hardware platform, browser versions, and marketing campaign parameters (utm_source, utm_medium, utm_campaign). You can view the live click stream and export full CSV reports at any time.',
+                'What is included across Link Analytics, Tag Analytics, QR Analytics, and Website Analytics?',
+            answer: 'yink.in unifies your entire attribution suite in one dashboard: Link Analytics dissects clicks per short URL, Tag Analytics rolls up campaign telemetry across grouped `#tag` links, QR Analytics tracks SVG/PNG scan performance, and Website Analytics monitors your own domains end-to-end with Google Analytics-style choropleth world maps, visual country flags, and live telemetry feeds.',
         },
         {
-            question: 'Can I create custom branded short links?',
-            answer: 'Yes! You can choose your own custom back-half slugs (e.g. yink.in/summer-sale) with instantaneous debounced availability checks right in the creation modal, ensuring your links remain clean, memorable, and on-brand.',
+            question:
+                'How does real-time click, channel, and UTM attribution tracking work?',
+            answer: 'Every link click and website visit automatically categorizes incoming traffic channels (Direct, Organic Search, Social, Referral, Unassigned, Others), geographic locations with full country names and flags, hardware devices, browsers, operating systems, languages, and marketing parameters (utm_source, utm_medium, utm_campaign). You can inspect live streams or export full CSV reports anytime.',
         },
         {
-            question: 'Are dynamic QR codes included for all links?',
-            answer: 'Every short link generated on yink.in instantly receives corresponding vector SVG and high-resolution PNG QR codes with single-click downloads, perfect for packaging, print campaigns, billboards, and digital marketing.',
+            question:
+                'Can I create custom branded short links and dynamic QR codes?',
+            answer: 'Yes! You can choose custom back-half slugs (e.g., yink.in/summer-sale) with instant availability checks, attach reusable campaign tags, and get high-resolution vector SVG and PNG QR codes with single-click downloads for digital and print.',
         },
         {
-            question: 'Is visitor privacy preserved with GDPR compliance?',
-            answer: 'Absolutely. We do not store raw IP addresses in plain text. Every incoming client IP is converted to a salted, one-way SHA-256 cryptographic hash to calculate unique visitor metrics while strictly respecting user privacy standards and GDPR mandates.',
+            question:
+                'Is visitor privacy preserved under GDPR and PECR without tracking cookies?',
+            answer: 'Absolutely. Neither our short link redirects nor our website tracker store cross-site cookies or raw IP addresses. Incoming client metadata is converted into a daily salted SHA-256 cryptographic hash for unique visitor counting while respecting browser Do-Not-Track (DNT) signals and strict GDPR/PECR privacy standards.',
         },
         {
             question:
                 'Are there hidden limits, billing gates, or subscriptions?',
-            answer: 'No. yink.in does not include billing engines, credit card forms, or tier gates. Every registered user has complete, unrestricted access to unlimited link shortening, custom slugs, dynamic QR codes, and advanced analytics dashboards.',
+            answer: 'No. yink.in does not include billing engines, credit card forms, or tier gates. Registered users get unrestricted access to unlimited short links, custom slugs, dynamic QR codes, tag analytics, and cookie-free website analytics dashboards.',
         },
     ];
+
+    const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+            },
+        })),
+    };
 
     return (
         <>
             <Head>
                 <title>
-                    yink.in — High-Performance URL Shortener & Marketing
+                    yink.in — URL Shortener, Website Analytics &amp; Marketing
                     Intelligence
                 </title>
                 <meta
                     name="description"
-                    content="Shorten, brand, and track every click with sub-millisecond Redis redirects, instant SVG/PNG QR codes, and real-time marketing attribution analytics."
+                    content="All-in-one URL shortener, dynamic QR codes, and privacy-first cookie-free website analytics platform. Track every link click, tag campaign, QR scan, Top Pages engagement, and real-time geo traffic."
                 />
                 <meta
                     name="keywords"
-                    content="url shortener, link management platform, custom branded links, dynamic qr codes, link click analytics, utm campaign tracking, fast url redirect, marketing attribution"
+                    content="url shortener, website analytics, cookie-free web analytics, privacy-first analytics, link management platform, tag analytics, dynamic qr codes, link click analytics, utm campaign tracking, google analytics alternative, marketing attribution"
+                />
+                <meta
+                    property="og:title"
+                    content="yink.in — URL Shortener, Cookie-Free Website Analytics & Marketing Intelligence"
+                />
+                <meta
+                    property="og:description"
+                    content="Shorten URLs, generate dynamic QR codes, and monitor websites with lightweight cookie-free web, link, QR, and tag analytics."
                 />
                 <link rel="canonical" href="https://yink.in" />
+                <script type="application/ld+json">
+                    {JSON.stringify(faqSchema)}
+                </script>
             </Head>
 
             <div className="flex min-h-screen flex-col bg-background text-foreground selection:bg-indigo-500 selection:text-white">
@@ -169,24 +192,24 @@ export default function Welcome() {
                                 variant="outline"
                                 className="gap-1.5 border-indigo-500/30 px-3.5 py-1 text-xs text-indigo-600 shadow-2xs dark:text-indigo-400"
                             >
-                                <Sparkles className="h-3.5 w-3.5" />{' '}
-                                High-Performance Link Management & Marketing
+                                <Sparkles className="h-3.5 w-3.5" /> URL
+                                Shortening, Website Analytics &amp; Marketing
                                 Intelligence
                             </Badge>
 
                             <h1 className="text-4xl leading-[1.15] font-black tracking-tight text-foreground sm:text-5xl md:text-6xl">
-                                Shorten, customize, and{' '}
+                                Shorten links, track websites, and{' '}
                                 <br className="hidden sm:inline" />
                                 <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                                    track every click in real time.
+                                    capture every click &amp; visit live.
                                 </span>
                             </h1>
 
                             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                                Transform long, unwieldy links into clean,
-                                branded short URLs with instant QR codes,
-                                sub-millisecond Redis redirects, and deep
-                                visitor attribution analytics.
+                                Turn long URLs into branded short links and
+                                dynamic QR codes, and monitor your websites with
+                                lightweight cookie-free web analytics, tag
+                                campaigns, and interactive geo heatmaps.
                             </p>
 
                             {/* Hero Interactive Shorten Box */}
@@ -272,15 +295,15 @@ export default function Welcome() {
                                     </span>
                                     <span className="flex items-center gap-1.5">
                                         <Check className="h-3.5 w-3.5 text-emerald-500" />{' '}
-                                        Free SVG/PNG QR Codes
+                                        Cookie-Free Website Analytics
                                     </span>
                                     <span className="flex items-center gap-1.5">
                                         <Check className="h-3.5 w-3.5 text-emerald-500" />{' '}
-                                        Real-time Click Analytics
+                                        Link, Tag &amp; QR Attribution
                                     </span>
                                     <span className="flex items-center gap-1.5">
                                         <Check className="h-3.5 w-3.5 text-emerald-500" />{' '}
-                                        No Credit Card Required
+                                        Free — No Credit Card Required
                                     </span>
                                 </div>
                             </div>
@@ -301,10 +324,10 @@ export default function Welcome() {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-extrabold tracking-tight text-indigo-600 sm:text-3xl dark:text-indigo-400">
-                                        100%
+                                        ~1.5 KB
                                     </div>
                                     <div className="mt-0.5 text-xs text-muted-foreground">
-                                        Real-time Attribution
+                                        Cookie-Free Web Tracker Script
                                     </div>
                                 </div>
                                 <div>
@@ -317,10 +340,10 @@ export default function Welcome() {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-extrabold tracking-tight text-emerald-600 sm:text-3xl dark:text-emerald-400">
-                                        Unlimited
+                                        360°
                                     </div>
                                     <div className="mt-0.5 text-xs text-muted-foreground">
-                                        Free Link Management
+                                        Link, Tag, QR &amp; Web Analytics
                                     </div>
                                 </div>
                             </div>
@@ -335,16 +358,17 @@ export default function Welcome() {
                                     variant="outline"
                                     className="border-indigo-500/30 px-3 py-1 text-xs text-indigo-600 dark:text-indigo-400"
                                 >
-                                    Full-Spectrum Capability
+                                    Full-Spectrum Analytics &amp; Links
                                 </Badge>
                                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-                                    Engineered for Speed, Scale &amp; Marketing
-                                    Intelligence
+                                    Engineered for Speed, Website Telemetry
+                                    &amp; Marketing Intelligence
                                 </h2>
-                                <p className="mx-auto max-w-xl text-sm text-muted-foreground">
-                                    Everything you need to power your marketing
-                                    campaigns, brand your URLs, and dissect
-                                    visitor traffic.
+                                <p className="mx-auto max-w-2xl text-sm text-muted-foreground">
+                                    Everything you need to shorten branded URLs,
+                                    generate QR codes, track website traffic
+                                    without cookies, and measure tag campaigns
+                                    in real time.
                                 </p>
                             </div>
 
@@ -359,8 +383,24 @@ export default function Welcome() {
                                     <p className="text-xs leading-relaxed text-muted-foreground">
                                         Redis-cached hot keys bypass database
                                         bottlenecks entirely, routing your
-                                        audience instantly with 302 away
-                                        redirects worldwide.
+                                        audience instantly with 302 redirects
+                                        worldwide.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3 rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-indigo-500/40">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600">
+                                        <Activity className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-lg font-bold">
+                                        Cookie-Free Website Analytics
+                                    </h3>
+                                    <p className="text-xs leading-relaxed text-muted-foreground">
+                                        Embed our ~1.5 KB tracker script in any
+                                        site or SPA to track live visitors, Top
+                                        10 pages, sessions, engagement rate,
+                                        session duration, and acquisition
+                                        channels.
                                     </p>
                                 </div>
 
@@ -369,13 +409,43 @@ export default function Welcome() {
                                         <BarChart3 className="h-5 w-5" />
                                     </div>
                                     <h3 className="text-lg font-bold">
-                                        Deep Marketing Analytics
+                                        Link &amp; UTM Attribution Analytics
                                     </h3>
                                     <p className="text-xs leading-relaxed text-muted-foreground">
-                                        Attribution across Social, Search,
-                                        Direct, and Email. Track UTM campaigns,
-                                        top referring domains, audience
-                                        languages, and city-level geolocations.
+                                        Deep attribution across Direct, Organic
+                                        Search, Social, and Referral traffic
+                                        with UTM campaign/source tracking,
+                                        devices, OS, browsers, and languages.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3 rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-indigo-500/40">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600">
+                                        <Layers className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-lg font-bold">
+                                        Tag-Level Campaign Analytics
+                                    </h3>
+                                    <p className="text-xs leading-relaxed text-muted-foreground">
+                                        Group related short links under shared
+                                        #tags to inspect consolidated campaign
+                                        performance, top links, and audience
+                                        breakdowns from one view.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3 rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-indigo-500/40">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+                                        <Globe className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-lg font-bold">
+                                        Interactive Geo &amp; Country Heatmaps
+                                    </h3>
+                                    <p className="text-xs leading-relaxed text-muted-foreground">
+                                        Google Analytics-style choropleth world
+                                        maps with cursor hover tooltips, top
+                                        country breakdowns, visual flags, and
+                                        metro-level city insights.
                                     </p>
                                 </div>
 
@@ -387,10 +457,10 @@ export default function Welcome() {
                                         Instant Dynamic QR Codes
                                     </h3>
                                     <p className="text-xs leading-relaxed text-muted-foreground">
-                                        Generate crisp vector SVG and
-                                        pixel-perfect high-res PNG QR codes for
-                                        every shortened URL with single-click
-                                        downloads for digital and print.
+                                        Generate crisp vector SVG and high-res
+                                        PNG QR codes for every shortened URL
+                                        with selectable resolutions and
+                                        dedicated scan analytics.
                                     </p>
                                 </div>
 
@@ -399,13 +469,13 @@ export default function Welcome() {
                                         <Sparkles className="h-5 w-5" />
                                     </div>
                                     <h3 className="text-lg font-bold">
-                                        Custom Branded Slugs
+                                        Custom Branded Slugs &amp; Filters
                                     </h3>
                                     <p className="text-xs leading-relaxed text-muted-foreground">
-                                        Personalize your URLs with memorizable
-                                        slugs and real-time debounced
-                                        availability checks right in the
-                                        creation modal.
+                                        Personalize short URLs with memorable
+                                        custom slugs, live availability checks,
+                                        tag organization, and flexible date
+                                        filtering.
                                     </p>
                                 </div>
 
@@ -414,13 +484,13 @@ export default function Welcome() {
                                         <ShieldCheck className="h-5 w-5" />
                                     </div>
                                     <h3 className="text-lg font-bold">
-                                        SSRF &amp; Security Guardrails
+                                        GDPR Privacy &amp; SSRF Guardrails
                                     </h3>
                                     <p className="text-xs leading-relaxed text-muted-foreground">
-                                        Strict validation blocks private
-                                        networks, loopbacks, cloud metadata
-                                        endpoints (169.254.169.254), and
-                                        reserved routing keywords.
+                                        Zero tracking cookies or raw IPs stored,
+                                        paired with strict SSRF checks blocking
+                                        private networks, loopbacks, and cloud
+                                        metadata endpoints.
                                     </p>
                                 </div>
 
@@ -429,13 +499,13 @@ export default function Welcome() {
                                         <Download className="h-5 w-5" />
                                     </div>
                                     <h3 className="text-lg font-bold">
-                                        Full CSV Stream Export
+                                        Full CSV Telemetry Export
                                     </h3>
                                     <p className="text-xs leading-relaxed text-muted-foreground">
-                                        Export raw click streams anytime as CSV
-                                        spreadsheets with timestamp, location,
-                                        channel, hardware, browser, and UTM
-                                        tags.
+                                        Export raw link clicks and website
+                                        pageview streams anytime as CSV
+                                        spreadsheets with timestamps, geo,
+                                        channels, hardware, and UTM tags.
                                     </p>
                                 </div>
                             </div>
@@ -457,8 +527,8 @@ export default function Welcome() {
                                 </h2>
                                 <p className="text-xs text-muted-foreground sm:text-sm">
                                     Answers to common questions about link
-                                    shortening, real-time analytics, and
-                                    security.
+                                    shortening, cookie-free website analytics,
+                                    tag attribution, QR codes, and privacy.
                                 </p>
                             </div>
 
@@ -504,12 +574,13 @@ export default function Welcome() {
                     <section className="border-t border-border/60 py-20">
                         <div className="mx-auto max-w-4xl space-y-5 px-4 text-center sm:px-6">
                             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-                                Ready to elevate your link marketing?
+                                Ready to unify your links, QR codes, and website
+                                analytics?
                             </h2>
-                            <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                                Create an account in seconds and start
-                                shortening, branding, and tracking your
-                                campaigns immediately.
+                            <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+                                Create an account in seconds to shorten URLs,
+                                analyze tag campaigns, and track your websites
+                                with zero-cookie telemetry.
                             </p>
                             <div className="pt-2">
                                 <Link href="/register">
@@ -537,8 +608,8 @@ export default function Welcome() {
                                 yink.in
                             </span>
                             <span>
-                                — High-Performance URL Shortener &amp; Marketing
-                                Intelligence
+                                — URL Shortener, Website Analytics &amp;
+                                Marketing Intelligence
                             </span>
                         </div>
                         <p>

@@ -30,8 +30,8 @@
             }
         </style>
 
-        <meta name="description" content="yink.in is an enterprise-grade URL shortener, dynamic QR code engine, and marketing intelligence platform. Shorten, brand, and track every click with real-time attribution analytics.">
-        <meta name="keywords" content="url shortener, link management platform, custom branded links, dynamic qr codes, link click analytics, utm campaign tracking, fast url redirect, marketing attribution">
+        <meta name="description" content="yink.in is an all-in-one URL shortener, dynamic QR code engine, privacy-first website analytics, and marketing intelligence platform. Track every link click, tag campaign, QR scan, and website pageview in real time without cookies.">
+        <meta name="keywords" content="url shortener, website analytics, cookie-free analytics, privacy-first web analytics, link management platform, tag analytics, custom branded links, dynamic qr codes, link click analytics, utm campaign tracking, google analytics alternative, marketing attribution">
         <meta name="author" content="yink.in">
         <meta name="robots" content="index, follow">
         <link rel="canonical" href="{{ url('/') }}">
@@ -57,15 +57,15 @@
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ config('app.name', 'yinkin') }}">
         <meta property="og:url" content="{{ url('/') }}">
-        <meta property="og:title" content="{{ config('app.name', 'yinkin') }} — High-Performance URL Shortener & Marketing Intelligence">
-        <meta property="og:description" content="Shorten, brand, and track every click in real time with dynamic QR codes and deep marketing analytics.">
+        <meta property="og:title" content="{{ config('app.name', 'yinkin') }} — URL Shortener, Website Analytics & Marketing Intelligence">
+        <meta property="og:description" content="Shorten URLs, generate dynamic QR codes, and monitor websites with lightweight, cookie-free web, link, and tag analytics.">
         <meta property="og:image" content="{{ asset('og-image.png') }}">
 
         <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:url" content="{{ url('/') }}">
-        <meta name="twitter:title" content="{{ config('app.name', 'yinkin') }} — High-Performance URL Shortener & Marketing Intelligence">
-        <meta name="twitter:description" content="Shorten, brand, and track every click in real time with dynamic QR codes and deep marketing analytics.">
+        <meta name="twitter:title" content="{{ config('app.name', 'yinkin') }} — URL Shortener, Website Analytics & Marketing Intelligence">
+        <meta name="twitter:description" content="Shorten URLs, generate dynamic QR codes, and monitor websites with lightweight, cookie-free web, link, and tag analytics.">
         <meta name="twitter:image" content="{{ asset('og-image.png') }}">
 
         <!-- Structured Data (JSON-LD) for Search Engines -->
@@ -76,7 +76,16 @@
             'name' => config('app.name', 'yinkin'),
             'operatingSystem' => 'All',
             'applicationCategory' => 'BusinessApplication',
-            'description' => 'High-performance link management platform with instant QR code generation, real-time click tracking, and marketing attribution analytics.',
+            'description' => 'High-performance link management and cookie-free website analytics platform with instant QR codes, tag campaign intelligence, UTM attribution, geo heatmaps, and real-time telemetry.',
+            'featureList' => [
+                'Sub-millisecond Redis URL Shortening',
+                'Privacy-First Cookie-Free Website Analytics',
+                'Link & UTM Marketing Attribution Analytics',
+                'Tag-Level Multi-Link Campaign Analytics',
+                'Dynamic SVG & PNG QR Codes',
+                'Google Analytics-Style Choropleth Geo Maps',
+                'Full CSV Telemetry Exports',
+            ],
             'offers' => [
                 '@type' => 'Offer',
                 'price' => '0',

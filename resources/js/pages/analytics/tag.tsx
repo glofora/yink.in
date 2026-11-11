@@ -68,12 +68,8 @@ import type {
     RecentClickItem,
     TagItem,
 } from '@/types';
-import {
-    truncateUrl,
-    formatNumber,
-    formatDate,
-    getCountryFlag,
-} from '@/lib/format';
+import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { CountryFlag } from '@/components/country-flag';
 
 interface TagAnalyticsProps {
     tag: TagItem;
@@ -344,12 +340,12 @@ export default function TagAnalyticsPage({
                         </div>
                         <div className="mt-2 truncate text-xl font-extrabold text-foreground sm:text-2xl">
                             {metrics.top_country ? (
-                                <span className="inline-flex items-center gap-1.5">
-                                    <span>
-                                        {getCountryFlag(
-                                            metrics.top_country.code,
-                                        )}
-                                    </span>
+                                <span className="inline-flex items-center gap-2">
+                                    <CountryFlag
+                                        code={metrics.top_country.code}
+                                        name={metrics.top_country.name}
+                                        className="h-4.5 w-6.5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                    />
                                     <span>{metrics.top_country.name}</span>
                                 </span>
                             ) : (
@@ -755,9 +751,11 @@ export default function TagAnalyticsPage({
                                 className="flex items-center justify-between rounded-lg border border-border/50 bg-card p-2.5 text-xs"
                             >
                                 <div className="flex min-w-0 items-center gap-2">
-                                    <span className="text-base">
-                                        {getCountryFlag(c.code)}
-                                    </span>
+                                    <CountryFlag
+                                        code={c.code}
+                                        name={c.name}
+                                        className="h-4 w-6 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                    />
                                     <span className="truncate font-semibold text-foreground">
                                         {c.name}
                                     </span>
@@ -960,9 +958,11 @@ export default function TagAnalyticsPage({
                                     className="flex flex-col gap-2 p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                 >
                                     <div className="flex items-center gap-2">
-                                        <span className="text-base">
-                                            {getCountryFlag(rc.country_code)}
-                                        </span>
+                                        <CountryFlag
+                                            code={rc.country_code}
+                                            name={rc.country_name}
+                                            className="h-4 w-5.5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                        />
                                         <span className="font-medium text-foreground">
                                             {rc.city !== 'Unknown'
                                                 ? `${rc.city}, `

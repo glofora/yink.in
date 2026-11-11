@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Click;
 use App\Models\Link;
 use App\Services\QrCodeService;
+use App\Support\CountryHelper;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
@@ -219,8 +220,8 @@ class AnalyticsController extends Controller
             ->first();
 
         $topCountry = $topCountryRow ? [
-            'code' => $topCountryRow->country_code,
-            'name' => $topCountryRow->country_name ?: $topCountryRow->country_code,
+            'code' => $topCountryRow->country_code ?: 'XX',
+            'name' => $topCountryRow->country_name ?: CountryHelper::name($topCountryRow->country_code),
             'count' => (int) $topCountryRow->count,
         ] : null;
 
@@ -299,9 +300,11 @@ class AnalyticsController extends Controller
                 $count = (int) $item->count;
                 $pct = $totalClicks > 0 ? round(($count / $totalClicks) * 100, 1) : 0;
 
+                $code = $item->country_code ?: 'XX';
+
                 return [
-                    'code' => $item->country_code ?: 'XX',
-                    'name' => $item->country_name ?: ($item->country_code === 'XX' ? 'Unknown' : $item->country_code),
+                    'code' => $code,
+                    'name' => $item->country_name ?: CountryHelper::name($code),
                     'count' => $count,
                     'percentage' => $pct,
                 ];
@@ -452,10 +455,12 @@ class AnalyticsController extends Controller
             ->limit(10)
             ->get()
             ->map(function ($click) {
+                $code = $click->country_code ?: 'XX';
+
                 return [
                     'id' => $click->id,
-                    'country_code' => $click->country_code,
-                    'country_name' => $click->country_name ?: 'Unknown',
+                    'country_code' => $code,
+                    'country_name' => $click->country_name ?: CountryHelper::name($code),
                     'city' => $click->city ?: 'Unknown',
                     'channel' => $click->channel ?: 'Direct',
                     'device_type' => $click->device_type,

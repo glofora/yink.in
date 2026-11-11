@@ -68,12 +68,8 @@ import type {
     OsItem,
     RecentClickItem,
 } from '@/types';
-import {
-    truncateUrl,
-    formatNumber,
-    formatDate,
-    getCountryFlag,
-} from '@/lib/format';
+import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { CountryFlag } from '@/components/country-flag';
 import { dashboard } from '@/routes';
 
 interface AnalyticsProps {
@@ -455,11 +451,11 @@ export default function AnalyticsShow({
                             <div className="flex items-center gap-1.5 truncate text-lg font-bold">
                                 {metrics.top_country ? (
                                     <>
-                                        <span>
-                                            {getCountryFlag(
-                                                metrics.top_country.code,
-                                            )}
-                                        </span>
+                                        <CountryFlag
+                                            code={metrics.top_country.code}
+                                            name={metrics.top_country.name}
+                                            className="h-4 w-6 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                        />
                                         <span className="truncate">
                                             {metrics.top_country.name}
                                         </span>
@@ -932,11 +928,11 @@ export default function AnalyticsShow({
                                                 className="flex items-center justify-between rounded-lg p-2 text-xs transition-colors hover:bg-muted/50"
                                             >
                                                 <div className="flex items-center gap-2.5 truncate">
-                                                    <span className="text-base">
-                                                        {getCountryFlag(
-                                                            item.code,
-                                                        )}
-                                                    </span>
+                                                    <CountryFlag
+                                                        code={item.code}
+                                                        name={item.name}
+                                                        className="h-4 w-6 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                    />
                                                     <span className="truncate font-medium text-foreground">
                                                         {item.name}
                                                     </span>
@@ -970,13 +966,15 @@ export default function AnalyticsShow({
                                                     <Badge
                                                         key={`${city.city}-${city.country_code}`}
                                                         variant="secondary"
-                                                        className="gap-1 px-2.5 py-1 text-xs font-medium"
+                                                        className="gap-1.5 px-2.5 py-1 text-xs font-medium"
                                                     >
-                                                        <span>
-                                                            {getCountryFlag(
-                                                                city.country_code,
-                                                            )}
-                                                        </span>
+                                                        <CountryFlag
+                                                            code={
+                                                                city.country_code
+                                                            }
+                                                            name={city.city}
+                                                            className="h-3 w-4.5 shrink-0 rounded-[2px] object-cover"
+                                                        />
                                                         <span>{city.city}</span>
                                                         <span className="font-mono text-[10px] text-muted-foreground">
                                                             ({city.count})
@@ -1301,11 +1299,15 @@ export default function AnalyticsShow({
                                                 {/* Top Row: Location & Channel Badge */}
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="flex min-w-0 items-center gap-2">
-                                                        <span className="shrink-0 text-lg leading-none">
-                                                            {getCountryFlag(
-                                                                click.country_code,
-                                                            )}
-                                                        </span>
+                                                        <CountryFlag
+                                                            code={
+                                                                click.country_code
+                                                            }
+                                                            name={
+                                                                click.country_name
+                                                            }
+                                                            className="h-4 w-5.5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                        />
                                                         <div className="min-w-0">
                                                             <div className="truncate text-xs font-semibold text-foreground">
                                                                 {click.city !==
@@ -1426,12 +1428,16 @@ export default function AnalyticsShow({
                                                             {click.clicked_at}
                                                         </td>
                                                         <td className="py-2.5">
-                                                            <div className="flex items-center gap-1.5 font-medium">
-                                                                <span className="text-base leading-none">
-                                                                    {getCountryFlag(
-                                                                        click.country_code,
-                                                                    )}
-                                                                </span>
+                                                            <div className="flex items-center gap-2 font-medium">
+                                                                <CountryFlag
+                                                                    code={
+                                                                        click.country_code
+                                                                    }
+                                                                    name={
+                                                                        click.country_name
+                                                                    }
+                                                                    className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                                />
                                                                 <span className="max-w-[130px] truncate">
                                                                     {click.city !==
                                                                     'Unknown'

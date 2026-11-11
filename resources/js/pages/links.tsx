@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,10 +47,10 @@ import {
     ArrowUpDown,
     Share2,
     Tag,
-    Globe,
     Users,
     MousePointerClick,
 } from 'lucide-react';
+import { LinkThumbnail } from '@/components/link-thumbnail';
 import type {
     PaginatedLinks,
     DashboardStats,
@@ -119,67 +119,6 @@ function getSortLabel(sort: string): string {
         default:
             return 'Newest';
     }
-}
-
-interface LinkThumbnailProps {
-    url: string;
-    ogImage?: string | null;
-    title?: string | null;
-}
-
-function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
-    const [imgError, setImgError] = useState(false);
-    const [faviconError, setFaviconError] = useState(false);
-
-    const domain = useMemo(() => {
-        try {
-            const trimmed = url.trim();
-            const withProto =
-                trimmed.startsWith('http://') || trimmed.startsWith('https://')
-                    ? trimmed
-                    : `https://${trimmed}`;
-            const parsed = new URL(withProto);
-            return parsed.hostname.replace(/^www\./, '');
-        } catch {
-            return '';
-        }
-    }, [url]);
-
-    const faviconUrl = domain
-        ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
-        : null;
-
-    if (ogImage && !imgError) {
-        return (
-            <img
-                src={ogImage}
-                alt={title || domain || 'Preview'}
-                loading="lazy"
-                onError={() => setImgError(true)}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
-            />
-        );
-    }
-
-    if (faviconUrl && !faviconError) {
-        return (
-            <div className="flex h-full w-full items-center justify-center bg-muted/40 p-1.5">
-                <img
-                    src={faviconUrl}
-                    alt={domain}
-                    loading="lazy"
-                    onError={() => setFaviconError(true)}
-                    className="h-4 w-4 rounded-xs object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5"
-                />
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
-            <Globe className="h-4 w-4 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-4.5 sm:w-4.5" />
-        </div>
-    );
 }
 
 export default function LinksPage({
@@ -920,7 +859,7 @@ export default function LinksPage({
                                                     href={link.original_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="group/thumb relative mt-0.5 h-8 w-8 shrink-0 overflow-hidden rounded-md border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-9 sm:w-9"
+                                                    className="group/thumb relative mt-0.5 h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-16 sm:w-16 sm:rounded-xl"
                                                     title="Open destination in new tab"
                                                 >
                                                     <LinkThumbnail
