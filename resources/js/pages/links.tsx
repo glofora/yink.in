@@ -161,6 +161,8 @@ export default function LinksPage({
         String(filters?.per_page || 10),
     );
 
+    const filterableTags = user_tags.filter((t) => (t.links_count ?? 0) > 0);
+
     // Keep searchTerm in sync with props
     useEffect(() => {
         setSearchTerm(filters?.search || '');
@@ -1526,7 +1528,7 @@ export default function LinksPage({
                         </div>
 
                         {/* Tag Option */}
-                        {user_tags.length > 0 && (
+                        {filterableTags.length > 0 && (
                             <div className="border-t border-border/60 pt-3">
                                 <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                     Filter by Tag
@@ -1544,20 +1546,16 @@ export default function LinksPage({
                                             <SelectItem value="all">
                                                 All Tags ({tabCounts.all})
                                             </SelectItem>
-                                            {user_tags.map((t) => (
+                                            {filterableTags.map((t) => (
                                                 <SelectItem
                                                     key={t.id}
                                                     value={t.name}
                                                 >
                                                     <div className="flex w-full items-center justify-between gap-3">
                                                         <span>#{t.name}</span>
-                                                        {typeof t.links_count ===
-                                                            'number' && (
-                                                            <span className="text-[10px] text-muted-foreground">
-                                                                ({t.links_count}
-                                                                )
-                                                            </span>
-                                                        )}
+                                                        <span className="text-[10px] text-muted-foreground">
+                                                            ({t.links_count})
+                                                        </span>
                                                     </div>
                                                 </SelectItem>
                                             ))}
