@@ -24,6 +24,8 @@ Route::get('/sitemap.xml', function () {
     $xml .= '<url><loc>'.url('/').'</loc><changefreq>daily</changefreq><priority>1.0</priority></url>';
     $xml .= '<url><loc>'.url('/login').'</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>';
     $xml .= '<url><loc>'.url('/register').'</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>';
+    $xml .= '<url><loc>'.url('/privacy-policy').'</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>';
+    $xml .= '<url><loc>'.url('/terms-and-conditions').'</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>';
     $xml .= '</urlset>';
 
     return response($xml, 200, ['Content-Type' => 'application/xml']);
@@ -32,6 +34,14 @@ Route::get('/sitemap.xml', function () {
 Route::get('/', function () {
     return Inertia\Inertia::render('welcome');
 })->name('home');
+
+Route::get('/privacy-policy', function () {
+    return Inertia\Inertia::render('legal/privacy-policy');
+})->name('privacy');
+
+Route::get('/terms-and-conditions', function () {
+    return Inertia\Inertia::render('legal/terms-and-conditions');
+})->name('terms');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // 1) Home / Dashboard: Quick Link & QR Generator, Stats, Shortcuts, Recent Activity

@@ -3,8 +3,8 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { PublicFooter, PublicHeader } from '@/components/public-shell';
 import {
-    Link2,
     BarChart3,
     QrCode,
     ShieldCheck,
@@ -134,53 +134,7 @@ export default function Welcome() {
             </Head>
 
             <div className="flex min-h-screen flex-col bg-background text-foreground selection:bg-indigo-500 selection:text-white">
-                {/* Navbar */}
-                <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
-                    <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                        <Link
-                            href="/"
-                            className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
-                        >
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-500/20">
-                                <Link2 className="h-5 w-5" />
-                            </div>
-                            <span className="font-extrabold text-foreground">
-                                yink<span className="text-indigo-600">.in</span>
-                            </span>
-                        </Link>
-
-                        <nav className="flex items-center gap-3">
-                            {auth?.user ? (
-                                <Link href="/dashboard">
-                                    <Button className="gap-2 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700">
-                                        Open Dashboard{' '}
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Button>
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link href="/login">
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="text-sm font-medium"
-                                        >
-                                            Log in
-                                        </Button>
-                                    </Link>
-                                    <Link href="/register">
-                                        <Button
-                                            size="sm"
-                                            className="bg-indigo-600 text-white shadow-sm hover:bg-indigo-700"
-                                        >
-                                            Get Started Free
-                                        </Button>
-                                    </Link>
-                                </>
-                            )}
-                        </nav>
-                    </div>
-                </header>
+                <PublicHeader />
 
                 {/* Hero Section */}
                 <main className="flex-1">
@@ -596,27 +550,7 @@ export default function Welcome() {
                     </section>
                 </main>
 
-                {/* Footer */}
-                <footer className="border-t border-border/60 bg-card py-8 text-xs text-muted-foreground">
-                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-                        <div className="flex items-center gap-2">
-                            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-white">
-                                <Link2 className="h-3.5 w-3.5" />
-                            </div>
-                            <span className="font-bold text-foreground">
-                                yink.in
-                            </span>
-                            <span>
-                                — URL Shortener, Website Analytics &amp;
-                                Marketing Intelligence
-                            </span>
-                        </div>
-                        <p>
-                            © {new Date().getFullYear()} yink.in. All rights
-                            reserved.
-                        </p>
-                    </div>
-                </footer>
+                <PublicFooter />
             </div>
         </>
     );

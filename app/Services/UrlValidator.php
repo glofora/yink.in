@@ -22,6 +22,13 @@ class UrlValidator
         'health',
         'status',
         'up',
+        'privacy',
+        'privacy-policy',
+        'terms',
+        'terms-and-conditions',
+        'qr-codes',
+        'websites',
+        'tracker',
     ];
 
     /**
