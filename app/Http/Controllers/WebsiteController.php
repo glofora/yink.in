@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\TrackedWebsite;
 use App\Models\WebsitePageview;
+use App\Support\CountryHelper;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -158,34 +160,124 @@ class WebsiteController extends Controller
             ->distinct('session_id')
             ->count('session_id');
 
-        // Bounce rate (sessions with only 1 pageview)
-        $singleHitSessions = (clone $baseQuery)
-            ->select('session_id')
+        // Session engagement & duration metrics (computed once across filtered range)
+        $sessionStats = (clone $baseQuery)
+            ->select(
+                'session_id',
+                DB::raw('count(*) as hit_count'),
+                DB::raw('MIN(created_at) as first_at'),
+                DB::raw('MAX(created_at) as last_at')
+            )
             ->groupBy('session_id')
-            ->havingRaw('count(*) = 1')
             ->get()
-            ->count();
+            ->mapWithKeys(function ($row) {
+                $durationSec = 0;
+                if ($row->first_at && $row->last_at) {
+                    $durationSec = max(0, Carbon::parse($row->first_at)->diffInSeconds(Carbon::parse($row->last_at)));
+                }
+                $hitCount = (int) $row->hit_count;
+
+                return [
+                    $row->session_id => [
+                        'hits' => $hitCount,
+                        'duration' => $durationSec,
+                        'engaged' => $hitCount >= 2 || $durationSec >= 10,
+                    ],
+                ];
+            });
+
+        $singleHitSessions = $sessionStats->where('hits', 1)->count();
         $bounceRate = $uniqueVisitors > 0 ? round(($singleHitSessions / $uniqueVisitors) * 100, 1) : 0;
         $avgPagesPerSession = $uniqueVisitors > 0 ? round($totalPageviews / $uniqueVisitors, 2) : 1;
 
-        // Top Pages
-        $topPages = (clone $baseQuery)
+        // Top 10 Pages with Pageviews, Sessions, Engagement Rate & Avg Session Duration
+        $topPageRows = (clone $baseQuery)
             ->select('pathname', DB::raw('count(*) as count'), DB::raw('count(distinct session_id) as visitors'))
             ->groupBy('pathname')
             ->orderByDesc('count')
-            ->limit(15)
-            ->get()
-            ->map(function ($item) use ($totalPageviews) {
-                $count = (int) $item->count;
-                $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+            ->limit(10)
+            ->get();
 
+        $topPathnames = $topPageRows->pluck('pathname')->all();
+        $sessionsByPath = empty($topPathnames)
+            ? collect()
+            : (clone $baseQuery)
+                ->whereIn('pathname', $topPathnames)
+                ->select('pathname', 'session_id')
+                ->distinct()
+                ->get()
+                ->groupBy('pathname');
+
+        $topPages = $topPageRows->map(function ($item) use ($totalPageviews, $sessionsByPath, $sessionStats) {
+            $count = (int) $item->count;
+            $sessionsCount = (int) $item->visitors;
+            $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+
+            $pathSessionIds = $sessionsByPath->get($item->pathname, collect())->pluck('session_id');
+            $engagedCount = 0;
+            $totalDuration = 0;
+
+            foreach ($pathSessionIds as $sid) {
+                $stat = $sessionStats->get($sid);
+                if ($stat) {
+                    if ($stat['engaged']) {
+                        $engagedCount++;
+                    }
+                    $totalDuration += $stat['duration'];
+                }
+            }
+
+            $engagementRate = $sessionsCount > 0 ? round(($engagedCount / $sessionsCount) * 100, 1) : 0;
+            $avgDurationSec = $sessionsCount > 0 ? (int) round($totalDuration / $sessionsCount) : 0;
+
+            return [
+                'pathname' => $item->pathname ?: '/',
+                'count' => $count,
+                'pageviews' => $count,
+                'visitors' => $sessionsCount,
+                'sessions' => $sessionsCount,
+                'engagement_rate' => $engagementRate,
+                'session_duration' => $this->formatDuration($avgDurationSec),
+                'session_duration_seconds' => $avgDurationSec,
+                'percentage' => $pct,
+            ];
+        });
+
+        // Visitors by Channels (Direct, Organic Search, Social, Referral, Unassigned, Others)
+        $channelTotals = [
+            'Direct' => 0,
+            'Organic Search' => 0,
+            'Social' => 0,
+            'Referral' => 0,
+            'Unassigned' => 0,
+            'Others' => 0,
+        ];
+
+        $channelRows = (clone $baseQuery)
+            ->select('referrer_host', 'utm_source', 'utm_medium', DB::raw('count(*) as count'))
+            ->groupBy('referrer_host', 'utm_source', 'utm_medium')
+            ->get();
+
+        foreach ($channelRows as $row) {
+            $channel = $this->classifyChannel(
+                $row->referrer_host,
+                $row->utm_source,
+                $row->utm_medium,
+                $website->domain
+            );
+            $channelTotals[$channel] = ($channelTotals[$channel] ?? 0) + (int) $row->count;
+        }
+
+        $channels = collect($channelTotals)
+            ->map(function (int $count, string $name) use ($totalPageviews) {
                 return [
-                    'pathname' => $item->pathname ?: '/',
+                    'name' => $name,
                     'count' => $count,
-                    'visitors' => (int) $item->visitors,
-                    'percentage' => $pct,
+                    'percentage' => $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0,
                 ];
-            });
+            })
+            ->sortByDesc('count')
+            ->values();
 
         // Top Referrers
         $referrers = (clone $baseQuery)
@@ -205,20 +297,21 @@ class WebsiteController extends Controller
                 ];
             });
 
-        // Geographic Distribution (Countries)
+        // Geographic Distribution (Countries) - full names & map coverage
         $countries = (clone $baseQuery)
             ->select('country_code', DB::raw('count(*) as count'))
             ->groupBy('country_code')
             ->orderByDesc('count')
-            ->limit(15)
+            ->limit(50)
             ->get()
             ->map(function ($item) use ($totalPageviews) {
                 $count = (int) $item->count;
                 $pct = $totalPageviews > 0 ? round(($count / $totalPageviews) * 100, 1) : 0;
+                $code = $item->country_code ?: 'XX';
 
                 return [
-                    'code' => $item->country_code ?: 'XX',
-                    'name' => $item->country_code === 'XX' ? 'Unknown' : $item->country_code,
+                    'code' => $code,
+                    'name' => CountryHelper::name($code),
                     'count' => $count,
                     'percentage' => $pct,
                 ];
@@ -360,18 +453,21 @@ class WebsiteController extends Controller
         // Trend Chart Data
         $trendData = $this->buildTrendData($website, $timeframe, $startDate, $now);
 
-        // Recent Pageviews Stream
+        // Recent Pageviews Stream (limited to 15 rows)
         $recentPageviews = (clone $baseQuery)
             ->orderByDesc('created_at')
-            ->limit(20)
+            ->limit(15)
             ->get()
             ->map(function (WebsitePageview $pv) {
+                $code = $pv->country_code ?: 'XX';
+
                 return [
                     'id' => $pv->id,
                     'pathname' => $pv->pathname,
                     'page_url' => $pv->page_url,
                     'referrer_host' => $pv->referrer_host ?: 'Direct',
-                    'country_code' => $pv->country_code,
+                    'country_code' => $code,
+                    'country_name' => CountryHelper::name($code),
                     'city' => $pv->city ?: 'Unknown',
                     'device_type' => $pv->device_type,
                     'browser' => $pv->browser ?: 'Unknown',
@@ -405,6 +501,7 @@ class WebsiteController extends Controller
             'trend_data' => $trendData,
             'top_pages' => $topPages,
             'referrers' => $referrers,
+            'channels' => $channels,
             'countries' => $countries,
             'cities' => $cities,
             'devices' => $devices,
@@ -559,6 +656,106 @@ class WebsiteController extends Controller
         }
 
         return array_values($buckets);
+    }
+
+    /**
+     * Format session duration in seconds into a readable label (e.g., 1m 24s or 42s).
+     */
+    protected function formatDuration(int $seconds): string
+    {
+        if ($seconds <= 0) {
+            return '0s';
+        }
+
+        $hours = intdiv($seconds, 3600);
+        $minutes = intdiv($seconds % 3600, 60);
+        $remainingSeconds = $seconds % 60;
+
+        if ($hours > 0) {
+            return sprintf('%dh %dm %ds', $hours, $minutes, $remainingSeconds);
+        }
+
+        if ($minutes > 0) {
+            return sprintf('%dm %ds', $minutes, $remainingSeconds);
+        }
+
+        return sprintf('%ds', $remainingSeconds);
+    }
+
+    /**
+     * Classify a traffic source bucket into standard acquisition channels.
+     */
+    protected function classifyChannel(?string $referrerHost, ?string $utmSource, ?string $utmMedium, string $siteDomain): string
+    {
+        $host = strtolower(trim((string) $referrerHost));
+        $source = strtolower(trim((string) $utmSource));
+        $medium = strtolower(trim((string) $utmMedium));
+        $normalizedSite = strtolower(preg_replace('/^www\./', '', trim($siteDomain)));
+
+        $isInternal = $host !== '' && ($host === $normalizedSite || str_ends_with($host, '.'.$normalizedSite));
+        $hasHost = $host !== '' && ! $isInternal;
+
+        $searchEngines = [
+            'google.', 'bing.', 'yahoo.', 'duckduckgo.', 'baidu.',
+            'yandex.', 'ecosia.', 'search.brave.', 'ask.', 'aol.',
+            'qwant.', 'startpage.', 'naver.',
+        ];
+        $socialDomains = [
+            'facebook.', 'fb.', 'l.facebook.', 'm.facebook.', 'instagram.',
+            'l.instagram.', 'twitter.', 'x.com', 't.co', 'linkedin.',
+            'lnkd.in', 'youtube.', 'youtu.be', 'tiktok.', 'pinterest.',
+            'reddit.', 'whatsapp.', 'wa.me', 't.me', 'telegram.',
+            'snapchat.', 'threads.net', 'discord.',
+        ];
+
+        // Explicit UTM medium classification first
+        if ($medium !== '') {
+            if (in_array($medium, ['organic', 'organic_search', 'seo'], true)) {
+                return 'Organic Search';
+            }
+            if (in_array($medium, ['social', 'social-media', 'social_media', 'sm', 'organic_social'], true)) {
+                return 'Social';
+            }
+            if ($medium === 'referral') {
+                return 'Referral';
+            }
+            if (in_array($medium, ['cpc', 'ppc', 'paid', 'paid_search', 'paid_social', 'display', 'email', 'affiliate'], true)) {
+                return 'Others';
+            }
+        }
+
+        if (! $hasHost) {
+            if ($source === '' && $medium === '') {
+                return 'Direct';
+            }
+
+            foreach ($searchEngines as $engine) {
+                if (str_contains($source, rtrim($engine, '.'))) {
+                    return 'Organic Search';
+                }
+            }
+            foreach ($socialDomains as $social) {
+                if (str_contains($source, rtrim($social, '.'))) {
+                    return 'Social';
+                }
+            }
+
+            return 'Unassigned';
+        }
+
+        foreach ($searchEngines as $engine) {
+            if (str_contains($host, $engine)) {
+                return 'Organic Search';
+            }
+        }
+
+        foreach ($socialDomains as $social) {
+            if (str_contains($host, $social)) {
+                return 'Social';
+            }
+        }
+
+        return 'Referral';
     }
 
     /**

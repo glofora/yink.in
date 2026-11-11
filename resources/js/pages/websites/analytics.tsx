@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { CountryFlag } from '@/components/country-flag';
 import { WorldMap } from '@/components/world-map';
 import {
     TrackerScriptModal,
@@ -52,19 +53,30 @@ import {
     Target,
     Copy,
     Check,
+    PieChart,
 } from 'lucide-react';
-import { formatNumber, getCountryFlag } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { toast } from 'sonner';
 
 interface PageBreakdownItem {
     pathname: string;
     count: number;
+    pageviews?: number;
     visitors: number;
+    sessions?: number;
+    engagement_rate?: number;
+    session_duration?: string;
     percentage: number;
 }
 
 interface ReferrerBreakdownItem {
     domain: string;
+    count: number;
+    percentage: number;
+}
+
+interface ChannelBreakdownItem {
+    name: string;
     count: number;
     percentage: number;
 }
@@ -102,6 +114,7 @@ interface RecentPageviewItem {
     page_url: string;
     referrer_host: string;
     country_code: string;
+    country_name?: string;
     city: string;
     device_type: string;
     browser: string;
@@ -133,6 +146,7 @@ interface WebsiteAnalyticsProps {
     trend_data: TrendPoint[];
     top_pages: PageBreakdownItem[];
     referrers: ReferrerBreakdownItem[];
+    channels?: ChannelBreakdownItem[];
     countries: CountryBreakdownItem[];
     cities: CityBreakdownItem[];
     devices: DeviceBreakdownItem[];
@@ -148,7 +162,9 @@ interface WebsiteAnalyticsProps {
 function getDeviceIcon(deviceType: string) {
     switch (deviceType?.toLowerCase()) {
         case 'mobile':
-            return <Smartphone className="h-3.5 w-3.5 shrink-0 text-cyan-500" />;
+            return (
+                <Smartphone className="h-3.5 w-3.5 shrink-0 text-cyan-500" />
+            );
         case 'tablet':
             return <Tablet className="h-3.5 w-3.5 shrink-0 text-amber-500" />;
         case 'bot':
@@ -165,6 +181,7 @@ export default function WebsiteAnalyticsPage({
     trend_data,
     top_pages = [],
     referrers = [],
+    channels = [],
     countries = [],
     cities = [],
     devices = [],
@@ -194,6 +211,7 @@ export default function WebsiteAnalyticsPage({
                     'recent_pageviews',
                     'top_pages',
                     'referrers',
+                    'channels',
                 ],
             });
         }, 15000);
@@ -308,7 +326,9 @@ export default function WebsiteAnalyticsPage({
                             <RefreshCw
                                 className={`h-3.5 w-3.5 ${isLiveActive ? 'animate-spin' : ''}`}
                             />
-                            <span>Live {isLiveActive ? 'On' : 'Auto-Poll'}</span>
+                            <span>
+                                Live {isLiveActive ? 'On' : 'Auto-Poll'}
+                            </span>
                         </Button>
 
                         <Button
@@ -359,7 +379,9 @@ export default function WebsiteAnalyticsPage({
                                     <button
                                         key={tf}
                                         type="button"
-                                        onClick={() => handleTimeframeChange(tf)}
+                                        onClick={() =>
+                                            handleTimeframeChange(tf)
+                                        }
                                         className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
                                             timeframe === tf
                                                 ? 'bg-background text-foreground shadow-xs'
@@ -427,7 +449,7 @@ export default function WebsiteAnalyticsPage({
                                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                                 </span>
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 sm:text-3xl">
+                            <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 sm:text-3xl dark:text-emerald-400">
                                 {formatNumber(metrics.live_visitors)}
                             </div>
                             <span className="text-[11px] text-muted-foreground">
@@ -646,114 +668,158 @@ export default function WebsiteAnalyticsPage({
                     </CardContent>
                 </Card>
 
-                {/* World Map Geographic Heatmap */}
-                {hasAnyTraffic && countries.length > 0 && (
-                    <WorldMap
-                        countries={countries}
-                        totalClicks={metrics.total_pageviews}
-                    />
-                )}
-
-                {/* Top Pages & Top Referrers 2-Col Grid */}
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    {/* Top Pages Breakdown with Search Filter */}
-                    <Card className="border-border/70 shadow-2xs">
-                        <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                    <FileText className="h-4 w-4 text-indigo-500" />
-                                    <span>Top Pages</span>
-                                </CardTitle>
-                                <CardDescription className="text-xs">
-                                    Most frequently visited pathnames
-                                </CardDescription>
+                {/* Top 10 Pages (Full Width Table) */}
+                <Card className="border-border/70 shadow-2xs">
+                    <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <CardTitle className="flex items-center gap-2 text-base font-bold">
+                                <FileText className="h-4 w-4 text-indigo-500" />
+                                <span>Top Pages (Top 10)</span>
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Most frequently visited paths with sessions,
+                                engagement rate, and duration
+                            </CardDescription>
+                        </div>
+                        {top_pages.length > 5 && (
+                            <div className="relative w-full sm:w-56">
+                                <Search className="absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                                <Input
+                                    type="search"
+                                    value={pageSearch}
+                                    onChange={(e) =>
+                                        setPageSearch(e.target.value)
+                                    }
+                                    placeholder="Filter page path..."
+                                    className="h-7.5 pl-8 text-xs"
+                                />
                             </div>
-                            {top_pages.length > 5 && (
-                                <div className="relative w-full sm:w-48">
-                                    <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
-                                    <Input
-                                        type="search"
-                                        value={pageSearch}
-                                        onChange={(e) =>
-                                            setPageSearch(e.target.value)
-                                        }
-                                        placeholder="Filter path..."
-                                        className="h-7.5 pl-8 text-xs"
-                                    />
-                                </div>
-                            )}
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            {filteredPages.length === 0 ? (
-                                <div className="p-6 text-center text-xs text-muted-foreground">
-                                    No pageview data recorded for this period.
-                                </div>
-                            ) : (
-                                <div className="divide-y divide-border/60">
-                                    {filteredPages.map((p, idx) => (
-                                        <div
-                                            key={idx}
-                                            className="group flex items-center justify-between gap-3 p-3 text-xs transition-colors hover:bg-muted/30"
-                                        >
-                                            <div className="min-w-0 flex-1 space-y-1">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-1.5 min-w-0">
-                                                        <span
-                                                            className="truncate font-mono font-medium text-foreground hover:underline"
-                                                            title={p.pathname}
-                                                        >
-                                                            {p.pathname}
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                handleCopyPath(
-                                                                    p.pathname,
-                                                                )
-                                                            }
-                                                            className="opacity-0 transition-opacity group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                                                            title="Copy pathname"
-                                                        >
-                                                            {copiedPath ===
-                                                            p.pathname ? (
-                                                                <Check className="h-3 w-3 text-emerald-500" />
-                                                            ) : (
-                                                                <Copy className="h-3 w-3" />
-                                                            )}
-                                                        </button>
-                                                        <a
-                                                            href={`https://${website.domain}${p.pathname}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="opacity-0 transition-opacity group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                                                            title="Open page in new tab"
-                                                        >
-                                                            <ExternalLink className="h-3 w-3" />
-                                                        </a>
-                                                    </div>
-                                                    <span className="shrink-0 font-semibold text-foreground">
-                                                        {formatNumber(p.count)}{' '}
+                        )}
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        {filteredPages.length === 0 ? (
+                            <div className="p-6 text-center text-xs text-muted-foreground">
+                                No pageview data recorded for this period.
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-xs">
+                                    <thead className="bg-muted/40 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                        <tr>
+                                            <th className="w-12 px-4 py-2.5 text-center">
+                                                #
+                                            </th>
+                                            <th className="px-4 py-2.5">
+                                                Page Path
+                                            </th>
+                                            <th className="px-4 py-2.5 text-right">
+                                                Pageviews
+                                            </th>
+                                            <th className="px-4 py-2.5 text-right">
+                                                Sessions
+                                            </th>
+                                            <th className="px-4 py-2.5 text-right">
+                                                Engagement Rate
+                                            </th>
+                                            <th className="px-4 py-2.5 text-right">
+                                                Session Duration
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border/60">
+                                        {filteredPages
+                                            .slice(0, 10)
+                                            .map((p, idx) => (
+                                                <tr
+                                                    key={`${p.pathname}-${idx}`}
+                                                    className="group transition-colors hover:bg-muted/30"
+                                                >
+                                                    <td className="px-4 py-3 text-center font-mono font-semibold text-muted-foreground">
+                                                        {idx + 1}
+                                                    </td>
+                                                    <td className="max-w-md px-4 py-3">
+                                                        <div className="flex items-center gap-2">
+                                                            <span
+                                                                className="truncate font-mono font-medium text-foreground"
+                                                                title={
+                                                                    p.pathname
+                                                                }
+                                                            >
+                                                                {p.pathname}
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleCopyPath(
+                                                                        p.pathname,
+                                                                    )
+                                                                }
+                                                                className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                                                                title="Copy pathname"
+                                                            >
+                                                                {copiedPath ===
+                                                                p.pathname ? (
+                                                                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                                                ) : (
+                                                                    <Copy className="h-3.5 w-3.5" />
+                                                                )}
+                                                            </button>
+                                                            <a
+                                                                href={`https://${website.domain}${p.pathname}`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                                                                title="Open page in new tab"
+                                                            >
+                                                                <ExternalLink className="h-3.5 w-3.5" />
+                                                            </a>
+                                                        </div>
+                                                        <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-muted">
+                                                            <div
+                                                                className="h-full rounded-full bg-indigo-600 transition-all dark:bg-indigo-500"
+                                                                style={{
+                                                                    width: `${Math.max(2, p.percentage)}%`,
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">
+                                                        {formatNumber(
+                                                            p.pageviews ??
+                                                                p.count,
+                                                        )}{' '}
                                                         <span className="font-normal text-muted-foreground">
                                                             ({p.percentage}%)
                                                         </span>
-                                                    </span>
-                                                </div>
-                                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                                                    <div
-                                                        className="h-full rounded-full bg-indigo-600 transition-all dark:bg-indigo-500"
-                                                        style={{
-                                                            width: `${p.percentage}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right font-mono font-medium text-foreground">
+                                                        {formatNumber(
+                                                            p.sessions ??
+                                                                p.visitors,
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="inline-flex items-center rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                                            {p.engagement_rate ??
+                                                                0}
+                                                            %
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right font-mono font-medium text-muted-foreground">
+                                                        {p.session_duration ??
+                                                            '0s'}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
 
+                {/* Top Referrers & Visitors by Channels (Below Pageviews / Top Pages) */}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     {/* Top Referrers Breakdown */}
                     <Card className="border-border/70 shadow-2xs">
                         <CardHeader className="pb-3">
@@ -809,7 +875,91 @@ export default function WebsiteAnalyticsPage({
                             )}
                         </CardContent>
                     </Card>
+
+                    {/* Visitors by Channels */}
+                    <Card className="border-border/70 shadow-2xs">
+                        <CardHeader className="pb-3">
+                            <CardTitle className="flex items-center gap-2 text-base font-bold">
+                                <PieChart className="h-4 w-4 text-emerald-500" />
+                                <span>Visitors by Channels</span>
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Traffic acquisition grouped by channel category
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            {channels.length === 0 ? (
+                                <div className="p-6 text-center text-xs text-muted-foreground">
+                                    No channel distribution recorded yet.
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-border/60">
+                                    {channels.map((ch) => {
+                                        const barColor =
+                                            ch.name === 'Direct'
+                                                ? 'bg-indigo-500'
+                                                : ch.name === 'Organic Search'
+                                                  ? 'bg-emerald-500'
+                                                  : ch.name === 'Social'
+                                                    ? 'bg-pink-500'
+                                                    : ch.name === 'Referral'
+                                                      ? 'bg-cyan-500'
+                                                      : ch.name === 'Unassigned'
+                                                        ? 'bg-amber-500'
+                                                        : 'bg-slate-400';
+
+                                        return (
+                                            <div
+                                                key={ch.name}
+                                                className="flex items-center justify-between gap-3 p-3.5 text-xs transition-colors hover:bg-muted/30"
+                                            >
+                                                <div className="min-w-0 flex-1 space-y-1.5">
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <div className="flex items-center gap-2">
+                                                            <span
+                                                                className={`h-2.5 w-2.5 shrink-0 rounded-full ${barColor}`}
+                                                            />
+                                                            <span className="font-semibold text-foreground">
+                                                                {ch.name}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 font-mono">
+                                                            <span className="text-muted-foreground">
+                                                                {formatNumber(
+                                                                    ch.count,
+                                                                )}
+                                                            </span>
+                                                            <span className="min-w-[3.2rem] text-right font-bold text-foreground">
+                                                                {ch.percentage}%
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                                        <div
+                                                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                                                            style={{
+                                                                width: `${ch.percentage > 0 ? Math.max(2, ch.percentage) : 0}%`,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
                 </div>
+
+                {/* World Map Geographic Heatmap (Google Analytics Style) */}
+                {hasAnyTraffic && countries.length > 0 && (
+                    <WorldMap
+                        countries={countries}
+                        totalClicks={metrics.total_pageviews}
+                        unitLabel="views"
+                    />
+                )}
 
                 {/* UTM Marketing Campaigns & Sources (if present) */}
                 {(utm_campaigns.length > 0 || utm_sources.length > 0) && (
@@ -911,20 +1061,22 @@ export default function WebsiteAnalyticsPage({
                                 </div>
                             ) : (
                                 <div className="divide-y divide-border/60">
-                                    {countries.slice(0, 6).map((c, idx) => (
+                                    {countries.slice(0, 8).map((c, idx) => (
                                         <div
-                                            key={idx}
-                                            className="flex items-center justify-between p-3 text-xs"
+                                            key={c.code + idx}
+                                            className="flex items-center justify-between gap-2 p-3 text-xs"
                                         >
-                                            <div className="flex items-center gap-2 truncate">
-                                                <span>
-                                                    {getCountryFlag(c.code)}
-                                                </span>
+                                            <div className="flex min-w-0 items-center gap-2">
+                                                <CountryFlag
+                                                    code={c.code}
+                                                    name={c.name}
+                                                    className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                />
                                                 <span className="truncate font-medium text-foreground">
                                                     {c.name}
                                                 </span>
                                             </div>
-                                            <span className="font-semibold text-foreground">
+                                            <span className="shrink-0 font-semibold text-foreground">
                                                 {formatNumber(c.count)}{' '}
                                                 <span className="font-normal text-muted-foreground">
                                                     ({c.percentage}%)
@@ -1054,7 +1206,7 @@ export default function WebsiteAnalyticsPage({
                     <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-base font-bold">
                             <Activity className="h-4 w-4 text-emerald-500" />
-                            <span>Recent Pageview Stream</span>
+                            <span>Recent Pageview Stream (Latest 15)</span>
                         </CardTitle>
                         <CardDescription className="text-xs">
                             Live telemetry feed of the most recent page visits
@@ -1069,69 +1221,83 @@ export default function WebsiteAnalyticsPage({
                         ) : (
                             <div className="divide-y divide-border/60 overflow-x-auto">
                                 <table className="w-full text-left text-xs">
-                                    <thead className="bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                    <thead className="bg-muted/40 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                                         <tr>
-                                            <th className="py-2.5 px-3.5">
+                                            <th className="w-10 px-3.5 py-2.5 text-center">
+                                                #
+                                            </th>
+                                            <th className="px-3.5 py-2.5">
                                                 Page Path
                                             </th>
-                                            <th className="py-2.5 px-3.5">
+                                            <th className="px-3.5 py-2.5">
                                                 Country / City
                                             </th>
-                                            <th className="py-2.5 px-3.5">
+                                            <th className="px-3.5 py-2.5">
                                                 Device & Browser
                                             </th>
-                                            <th className="py-2.5 px-3.5">
+                                            <th className="px-3.5 py-2.5">
                                                 Referrer
                                             </th>
-                                            <th className="py-2.5 px-3.5 text-right">
+                                            <th className="px-3.5 py-2.5 text-right">
                                                 Time
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/60">
-                                        {recent_pageviews.map((hit) => (
-                                            <tr
-                                                key={hit.id}
-                                                className="transition-colors hover:bg-muted/20"
-                                            >
-                                                <td className="py-2.5 px-3.5 font-mono font-medium text-foreground">
-                                                    {hit.pathname}
-                                                </td>
-                                                <td className="py-2.5 px-3.5">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span>
-                                                            {getCountryFlag(
-                                                                hit.country_code,
+                                        {recent_pageviews
+                                            .slice(0, 15)
+                                            .map((hit, idx) => (
+                                                <tr
+                                                    key={hit.id}
+                                                    className="transition-colors hover:bg-muted/20"
+                                                >
+                                                    <td className="px-3.5 py-2.5 text-center font-mono font-semibold text-muted-foreground">
+                                                        {idx + 1}
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5 font-mono font-medium text-foreground">
+                                                        {hit.pathname}
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5">
+                                                        <div className="flex items-center gap-2">
+                                                            <CountryFlag
+                                                                code={
+                                                                    hit.country_code
+                                                                }
+                                                                name={
+                                                                    hit.country_name ||
+                                                                    hit.country_code
+                                                                }
+                                                                className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                            />
+                                                            <span className="text-muted-foreground">
+                                                                {hit.city !==
+                                                                'Unknown'
+                                                                    ? `${hit.city}, `
+                                                                    : ''}
+                                                                {hit.country_name ||
+                                                                    hit.country_code}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5">
+                                                        <div className="flex items-center gap-1.5">
+                                                            {getDeviceIcon(
+                                                                hit.device_type,
                                                             )}
-                                                        </span>
-                                                        <span className="text-muted-foreground">
-                                                            {hit.city !==
-                                                            'Unknown'
-                                                                ? `${hit.city}, `
-                                                                : ''}
-                                                            {hit.country_code}
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                                <td className="py-2.5 px-3.5">
-                                                    <div className="flex items-center gap-1.5">
-                                                        {getDeviceIcon(
-                                                            hit.device_type,
-                                                        )}
-                                                        <span className="text-muted-foreground">
-                                                            {hit.browser} •{' '}
-                                                            {hit.os}
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                                <td className="py-2.5 px-3.5 font-mono text-muted-foreground">
-                                                    {hit.referrer_host}
-                                                </td>
-                                                <td className="py-2.5 px-3.5 text-right font-medium text-muted-foreground">
-                                                    {hit.created_at}
-                                                </td>
-                                            </tr>
-                                        ))}
+                                                            <span className="text-muted-foreground">
+                                                                {hit.browser} •{' '}
+                                                                {hit.os}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5 font-mono text-muted-foreground">
+                                                        {hit.referrer_host}
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5 text-right font-medium text-muted-foreground">
+                                                        {hit.created_at}
+                                                    </td>
+                                                </tr>
+                                            ))}
                                     </tbody>
                                 </table>
                             </div>

@@ -227,7 +227,7 @@ export default function WebsitesIndexPage({
                             <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                                 {formatNumber(todayPageviews)}
                             </div>
-                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                                 Recorded since midnight
                             </span>
                         </CardContent>
@@ -254,13 +254,13 @@ export default function WebsitesIndexPage({
                 {/* Filter and Search Bar */}
                 <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter by name or domain (e.g. al-suhail.ae)..."
-                            className="pl-9 h-9 text-xs sm:text-sm"
+                            className="h-9 pl-9 text-xs sm:text-sm"
                         />
                     </div>
                 </div>
@@ -321,8 +321,8 @@ export default function WebsitesIndexPage({
                                                     }
                                                     className={
                                                         website.is_active
-                                                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px]'
-                                                            : 'bg-amber-500/10 text-amber-600 text-[11px]'
+                                                            ? 'bg-emerald-500/10 text-[11px] text-emerald-600 dark:text-emerald-400'
+                                                            : 'bg-amber-500/10 text-[11px] text-amber-600'
                                                     }
                                                 >
                                                     {website.is_active
@@ -355,8 +355,8 @@ export default function WebsitesIndexPage({
                                                 </span>
                                                 {website.last_pathname && (
                                                     <span className="hidden font-mono text-[11px] text-muted-foreground/80 md:inline">
-                                                        (
-                                                        {website.last_pathname})
+                                                        ({website.last_pathname}
+                                                        )
                                                     </span>
                                                 )}
                                             </div>
@@ -628,5 +628,3 @@ WebsitesIndexPage.layout = {
         },
     ],
 };
-
-

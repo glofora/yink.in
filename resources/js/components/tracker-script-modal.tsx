@@ -101,7 +101,7 @@ export function TrackerScriptModal({
                 <div className="space-y-4 py-2">
                     {/* Domain & Token Pill */}
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-muted/40 p-3">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex min-w-0 items-center gap-2">
                             <Globe className="h-4 w-4 shrink-0 text-indigo-500" />
                             <span className="truncate text-xs font-semibold text-foreground sm:text-sm">
                                 {website.name}
@@ -112,7 +112,9 @@ export function TrackerScriptModal({
                         </div>
                         <div className="flex items-center gap-1.5">
                             <Badge
-                                variant={website.is_active ? 'default' : 'secondary'}
+                                variant={
+                                    website.is_active ? 'default' : 'secondary'
+                                }
                                 className={
                                     website.is_active
                                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -147,7 +149,7 @@ export function TrackerScriptModal({
                             </button>
                         </div>
                         <div className="relative rounded-lg border border-border bg-neutral-950 p-3.5 font-mono text-xs text-neutral-100 shadow-inner dark:bg-black/80">
-                            <pre className="overflow-x-auto whitespace-pre-wrap break-all selection:bg-indigo-500 selection:text-white">
+                            <pre className="overflow-x-auto break-all whitespace-pre-wrap selection:bg-indigo-500 selection:text-white">
                                 {snippetHtml}
                             </pre>
                         </div>
@@ -169,7 +171,7 @@ export function TrackerScriptModal({
                                 variant="outline"
                                 size="sm"
                                 onClick={handleCopyToken}
-                                className="h-7 shrink-0 text-xs gap-1"
+                                className="h-7 shrink-0 gap-1 text-xs"
                             >
                                 {copiedToken ? (
                                     <Check className="h-3 w-3 text-emerald-500" />
@@ -236,4 +238,3 @@ export function TrackerScriptModal({
         </Dialog>
     );
 }
-

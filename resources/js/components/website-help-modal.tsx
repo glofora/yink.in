@@ -90,7 +90,7 @@ export function WebsiteHelpModal({
                     ))}
                 </div>
 
-                <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 py-1 text-xs">
+                <div className="max-h-[60vh] space-y-4 overflow-y-auto py-1 pr-1 text-xs">
                     {/* HTML / PHP Tab */}
                     {activeTab === 'html' && (
                         <div className="space-y-3">
@@ -103,7 +103,7 @@ export function WebsiteHelpModal({
                                 tag on your website pages:
                             </p>
                             <div className="relative rounded-lg border border-border bg-neutral-950 p-3 font-mono text-neutral-100 shadow-inner dark:bg-black/80">
-                                <pre className="overflow-x-auto whitespace-pre-wrap break-all text-[11px]">
+                                <pre className="overflow-x-auto text-[11px] break-all whitespace-pre-wrap">
                                     {`<script defer src="${scriptSrc}" data-token="YOUR_TRACKING_TOKEN"></script>`}
                                 </pre>
                                 <Button
@@ -116,7 +116,7 @@ export function WebsiteHelpModal({
                                             'html',
                                         )
                                     }
-                                    className="absolute right-2 top-2 h-6 gap-1 px-2 text-[10px]"
+                                    className="absolute top-2 right-2 h-6 gap-1 px-2 text-[10px]"
                                 >
                                     {copiedKey === 'html' ? (
                                         <Check className="h-3 w-3 text-emerald-500" />
@@ -154,11 +154,15 @@ export function WebsiteHelpModal({
                                     <p className="mt-1 text-muted-foreground">
                                         1. Install the free plugin{' '}
                                         <strong>WPCode</strong> or{' '}
-                                        <strong>Insert Headers and Footers</strong>.
+                                        <strong>
+                                            Insert Headers and Footers
+                                        </strong>
+                                        .
                                     </p>
                                     <p className="text-muted-foreground">
                                         2. Navigate to{' '}
-                                        <em>Code Snippets → Header & Footer</em>.
+                                        <em>Code Snippets → Header & Footer</em>
+                                        .
                                     </p>
                                     <p className="text-muted-foreground">
                                         3. Paste the snippet into the{' '}
@@ -170,7 +174,7 @@ export function WebsiteHelpModal({
                                     <h4 className="font-semibold text-foreground">
                                         Option B: Via theme functions.php
                                     </h4>
-                                    <div className="mt-1.5 relative rounded-lg border border-border bg-neutral-950 p-2.5 font-mono text-[11px] text-neutral-100">
+                                    <div className="relative mt-1.5 rounded-lg border border-border bg-neutral-950 p-2.5 font-mono text-[11px] text-neutral-100">
                                         <pre className="overflow-x-auto whitespace-pre-wrap">
                                             {`add_action('wp_head', function () {
     echo '<script defer src="${scriptSrc}" data-token="YOUR_TRACKING_TOKEN"></script>';
@@ -186,7 +190,7 @@ export function WebsiteHelpModal({
                                                     'wp',
                                                 )
                                             }
-                                            className="absolute right-2 top-2 h-6 gap-1 px-2 text-[10px]"
+                                            className="absolute top-2 right-2 h-6 gap-1 px-2 text-[10px]"
                                         >
                                             {copiedKey === 'wp' ? (
                                                 <Check className="h-3 w-3 text-emerald-500" />
@@ -213,7 +217,7 @@ export function WebsiteHelpModal({
                                 :
                             </p>
                             <div className="relative rounded-lg border border-border bg-neutral-950 p-3 font-mono text-neutral-100 shadow-inner dark:bg-black/80">
-                                <pre className="overflow-x-auto whitespace-pre-wrap break-all text-[11px]">
+                                <pre className="overflow-x-auto text-[11px] break-all whitespace-pre-wrap">
                                     {`import Script from 'next/script';
 
 export default function RootLayout({ children }) {
@@ -241,7 +245,7 @@ export default function RootLayout({ children }) {
                                             'next',
                                         )
                                     }
-                                    className="absolute right-2 top-2 h-6 gap-1 px-2 text-[10px]"
+                                    className="absolute top-2 right-2 h-6 gap-1 px-2 text-[10px]"
                                 >
                                     {copiedKey === 'next' ? (
                                         <Check className="h-3 w-3 text-emerald-500" />
@@ -275,7 +279,7 @@ export default function RootLayout({ children }) {
                                 <code className="font-mono">&lt;head&gt;</code>:
                             </p>
                             <div className="relative rounded-lg border border-border bg-neutral-950 p-3 font-mono text-neutral-100 shadow-inner dark:bg-black/80">
-                                <pre className="overflow-x-auto whitespace-pre-wrap break-all text-[11px]">
+                                <pre className="overflow-x-auto text-[11px] break-all whitespace-pre-wrap">
                                     {`<!-- In index.html -->
 <head>
   <script defer src="${scriptSrc}" data-token="YOUR_TRACKING_TOKEN"></script>
@@ -321,7 +325,8 @@ export default function RootLayout({ children }) {
                                     Webflow
                                 </h4>
                                 <p className="mt-1 text-muted-foreground">
-                                    1. Open <em>Project Settings → Custom Code</em>.
+                                    1. Open{' '}
+                                    <em>Project Settings → Custom Code</em>.
                                 </p>
                                 <p className="text-muted-foreground">
                                     2. Paste the snippet into the{' '}
@@ -395,4 +400,3 @@ export default function RootLayout({ children }) {
         </Dialog>
     );
 }
-
