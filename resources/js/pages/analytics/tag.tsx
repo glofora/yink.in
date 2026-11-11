@@ -503,53 +503,58 @@ export default function TagAnalyticsPage({
                         </div>
                     ) : (
                         <div className="divide-y divide-border/60">
-                            {tagged_links.map((link) => {
+                            {tagged_links.map((link, idx) => {
                                 const isCopied = copiedId === link.id;
                                 return (
                                     <div
                                         key={link.id}
                                         className="flex flex-col gap-2.5 p-3.5 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                     >
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                <h4
-                                                    className="truncate text-xs font-bold text-foreground sm:text-sm"
-                                                    title={
-                                                        link.title ||
-                                                        link.short_code
-                                                    }
-                                                >
-                                                    {link.title ||
-                                                        link.short_code}
-                                                </h4>
-                                                {link.is_active ? (
-                                                    <span
-                                                        className="inline-flex h-2 w-2 rounded-full bg-emerald-500"
-                                                        title="Active"
-                                                    />
-                                                ) : (
-                                                    <span
-                                                        className="inline-flex h-2 w-2 rounded-full bg-amber-500"
-                                                        title="Paused"
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                                <span className="max-w-[280px] truncate sm:max-w-md">
-                                                    {truncateUrl(
-                                                        link.original_url,
-                                                        48,
+                                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted/80 font-mono text-[11px] font-semibold text-muted-foreground">
+                                                {idx + 1}
+                                            </span>
+                                            <div className="min-w-0 flex-1 space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h4
+                                                        className="truncate text-xs font-bold text-foreground sm:text-sm"
+                                                        title={
+                                                            link.title ||
+                                                            link.short_code
+                                                        }
+                                                    >
+                                                        {link.title ||
+                                                            link.short_code}
+                                                    </h4>
+                                                    {link.is_active ? (
+                                                        <span
+                                                            className="inline-flex h-2 w-2 rounded-full bg-emerald-500"
+                                                            title="Active"
+                                                        />
+                                                    ) : (
+                                                        <span
+                                                            className="inline-flex h-2 w-2 rounded-full bg-amber-500"
+                                                            title="Paused"
+                                                        />
                                                     )}
-                                                </span>
-                                                <a
-                                                    href={link.original_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="hover:text-foreground"
-                                                >
-                                                    <ExternalLink className="h-3 w-3" />
-                                                </a>
+                                                </div>
+
+                                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                    <span className="max-w-[280px] truncate sm:max-w-md">
+                                                        {truncateUrl(
+                                                            link.original_url,
+                                                            48,
+                                                        )}
+                                                    </span>
+                                                    <a
+                                                        href={link.original_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="hover:text-foreground"
+                                                    >
+                                                        <ExternalLink className="h-3 w-3" />
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -952,12 +957,15 @@ export default function TagAnalyticsPage({
                         </div>
                     ) : (
                         <div className="divide-y divide-border/60">
-                            {recent_clicks.map((rc) => (
+                            {recent_clicks.map((rc, idx) => (
                                 <div
                                     key={rc.id}
                                     className="flex flex-col gap-2 p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4"
                                 >
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted/80 font-mono text-[11px] font-semibold text-muted-foreground">
+                                            {idx + 1}
+                                        </span>
                                         <CountryFlag
                                             code={rc.country_code}
                                             name={rc.country_name}
