@@ -61,6 +61,7 @@ import type {
     TagItem,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { shareShortLink } from '@/lib/share';
 
 interface LinksProps {
     links: PaginatedLinks;
@@ -397,30 +398,8 @@ export default function LinksPage({
         setTimeout(() => setCopiedId(null), 2000);
     };
 
-    const handleShare = async (link: LinkItem) => {
-        const shareData = {
-            title: link.title || link.display_code,
-            text: `Short link for ${link.title || link.display_code}: ${link.short_url}`,
-            url: link.short_url,
-        };
-
-        if (
-            typeof navigator !== 'undefined' &&
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare(shareData)
-        ) {
-            try {
-                await navigator.share(shareData);
-                return;
-            } catch (err: unknown) {
-                if (err instanceof Error && err.name === 'AbortError') {
-                    return;
-                }
-            }
-        }
-
-        handleCopy(link);
+    const handleShare = (link: LinkItem) => {
+        void shareShortLink(link, () => handleCopy(link));
     };
 
     const handleToggleActive = (link: LinkItem) => {

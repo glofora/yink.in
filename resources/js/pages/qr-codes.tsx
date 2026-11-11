@@ -52,6 +52,7 @@ import type {
     TagItem,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { shareShortLink } from '@/lib/share';
 
 interface QrCodesPageProps {
     links: PaginatedLinks;
@@ -257,30 +258,8 @@ export default function QrCodesPage({
         );
     };
 
-    const handleShare = async (link: LinkItem) => {
-        const shortUrl = `${window.location.origin}/${link.custom_slug || link.short_code}`;
-        const shareData = {
-            title: link.title || link.display_code,
-            text: `Short link for ${link.title || link.display_code}: ${shortUrl}`,
-            url: shortUrl,
-        };
-
-        if (
-            typeof navigator !== 'undefined' &&
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare(shareData)
-        ) {
-            try {
-                await navigator.share(shareData);
-            } catch (err: any) {
-                if (err.name !== 'AbortError') {
-                    copyShortUrl(link);
-                }
-            }
-        } else {
-            copyShortUrl(link);
-        }
+    const handleShare = (link: LinkItem) => {
+        void shareShortLink(link, () => copyShortUrl(link));
     };
 
     const tabCounts = useMemo(() => {

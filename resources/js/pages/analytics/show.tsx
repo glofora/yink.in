@@ -69,6 +69,7 @@ import type {
     RecentClickItem,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { shareShortLink } from '@/lib/share';
 import { CountryFlag } from '@/components/country-flag';
 import { dashboard } from '@/routes';
 
@@ -185,29 +186,8 @@ export default function AnalyticsShow({
         setTimeout(() => setCopied(false), 2000);
     };
 
-    const handleShare = async () => {
-        const shareData = {
-            title: link.title || link.display_code,
-            text: `Short link for ${link.title || link.display_code}: ${link.short_url}`,
-            url: link.short_url,
-        };
-
-        if (
-            typeof navigator !== 'undefined' &&
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare(shareData)
-        ) {
-            try {
-                await navigator.share(shareData);
-            } catch (err: any) {
-                if (err.name !== 'AbortError') {
-                    handleCopy();
-                }
-            }
-        } else {
-            handleCopy();
-        }
+    const handleShare = () => {
+        void shareShortLink(link, handleCopy);
     };
 
     const handleTimeframeChange = (newTf: string) => {

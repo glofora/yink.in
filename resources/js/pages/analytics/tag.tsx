@@ -69,6 +69,7 @@ import type {
     TagItem,
 } from '@/types';
 import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { shareShortLink } from '@/lib/share';
 import { CountryFlag } from '@/components/country-flag';
 
 interface TagAnalyticsProps {
@@ -155,29 +156,8 @@ export default function TagAnalyticsPage({
         setTimeout(() => setCopiedId(null), 2000);
     };
 
-    const handleShare = async (link: LinkItem) => {
-        const shareData = {
-            title: link.title || link.custom_slug || link.short_code,
-            text: `Short link for ${link.title || link.custom_slug || link.short_code}: ${link.short_url}`,
-            url: link.short_url,
-        };
-
-        if (
-            typeof navigator !== 'undefined' &&
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare(shareData)
-        ) {
-            try {
-                await navigator.share(shareData);
-            } catch (err: any) {
-                if (err.name !== 'AbortError') {
-                    handleCopy(link);
-                }
-            }
-        } else {
-            handleCopy(link);
-        }
+    const handleShare = (link: LinkItem) => {
+        void shareShortLink(link, () => handleCopy(link));
     };
 
     const handleTimeframeChange = (tf: string) => {

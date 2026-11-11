@@ -204,7 +204,7 @@ class LinkController extends Controller
 
         $validated = $request->validate([
             'original_url' => ['required', 'string', 'url', 'max:2048'],
-            'title' => ['nullable', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:1000'],
             'custom_slug' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/', 'unique:links,custom_slug', 'unique:links,short_code'],
             'expires_at' => ['nullable', 'date', 'after:now'],
             'tags' => ['nullable', 'array'],
@@ -228,11 +228,12 @@ class LinkController extends Controller
 
         $shortCode = self::generateUniqueShortCode();
 
-        // Extract Open Graph metadata (image & title) from the destination URL
+        // Extract Open Graph metadata (image & full meta title) from the destination URL
         $meta = OpenGraphService::extractMetadata($validated['original_url']);
-        $title = (! empty($validated['title']))
-            ? $validated['title']
-            : ((! empty($meta['title'])) ? $meta['title'] : self::guessTitle($validated['original_url']));
+        $givenTitle = trim((string) ($validated['title'] ?? ''));
+        $title = $givenTitle !== ''
+            ? $givenTitle
+            : (! empty($meta['title']) ? $meta['title'] : self::guessTitle($validated['original_url']));
 
         $hasQr = $request->boolean('generate_qr', false);
 
@@ -264,7 +265,7 @@ class LinkController extends Controller
 
         $validated = $request->validate([
             'original_url' => ['required', 'string', 'url', 'max:2048'],
-            'title' => ['nullable', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:1000'],
             'custom_slug' => [
                 'nullable',
                 'string',
@@ -298,14 +299,20 @@ class LinkController extends Controller
         $this->clearLinkCache($link);
 
         $ogImageUrl = $link->og_image_url;
-        if ($validated['original_url'] !== $link->original_url) {
+        $fetchedMetaTitle = null;
+        $givenTitle = trim((string) ($validated['title'] ?? ''));
+
+        if ($validated['original_url'] !== $link->original_url || $givenTitle === '') {
             $meta = OpenGraphService::extractMetadata($validated['original_url']);
-            $ogImageUrl = $meta['image'] ?? null;
+            if ($validated['original_url'] !== $link->original_url) {
+                $ogImageUrl = $meta['image'] ?? null;
+            }
+            $fetchedMetaTitle = $meta['title'] ?? null;
         }
 
         $link->update([
             'original_url' => $validated['original_url'],
-            'title' => (! empty($validated['title'])) ? $validated['title'] : $link->title,
+            'title' => $givenTitle !== '' ? $givenTitle : ($fetchedMetaTitle ?: $link->title),
             'og_image_url' => $ogImageUrl,
             'custom_slug' => ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null,
             'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,

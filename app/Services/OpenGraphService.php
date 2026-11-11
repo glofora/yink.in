@@ -43,8 +43,8 @@ class OpenGraphService
                 return $result;
             }
 
-            // Only examine the first 120KB of HTML to keep parsing ultra-fast
-            $html = substr($response->body(), 0, 122880);
+            // Examine up to 256KB of HTML so meta tags after inline <head> assets are included
+            $html = substr($response->body(), 0, 262144);
 
             // 1. Extract og:image or twitter:image
             $image = self::extractMetaImage($html, $url);
@@ -94,24 +94,32 @@ class OpenGraphService
     }
 
     /**
-     * Extract og:title or <title> from HTML string.
+     * Extract og:title, twitter:title, or <title> from HTML string using UTF-8 safe trimming.
      */
     protected static function extractMetaTitle(string $html): ?string
     {
-        // Try og:title first
-        if (preg_match('/<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']/i', $html, $matches)
-            || preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']/i', $html, $matches)) {
-            $title = trim(html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($title !== '') {
-                return substr($title, 0, 255);
-            }
-        }
+        $patterns = [
+            '/<meta[^>]+property=["\']og:title["\'][^>]+content=(["\'])(.*?)\1/is',
+            '/<meta[^>]+content=(["\'])(.*?)\1[^>]+property=["\']og:title["\']/is',
+            '/<meta[^>]+name=["\']twitter:title["\'][^>]+content=(["\'])(.*?)\1/is',
+            '/<meta[^>]+content=(["\'])(.*?)\1[^>]+name=["\']twitter:title["\']/is',
+            '/<title[^>]*>(.*?)<\/title>/is',
+        ];
 
-        // Fallback to <title> tag
-        if (preg_match('/<title[^>]*>([^<]+)<\/title>/i', $html, $matches)) {
-            $title = trim(html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($title !== '') {
-                return substr($title, 0, 255);
+        foreach ($patterns as $index => $pattern) {
+            if (preg_match($pattern, $html, $matches)) {
+                $raw = $index < 4 ? ($matches[2] ?? '') : ($matches[1] ?? '');
+                $decoded = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $cleaned = preg_replace('/\s+/u', ' ', trim(strip_tags($decoded)));
+                $normalized = is_string($cleaned) ? $cleaned : trim($decoded);
+
+                if ($normalized !== '') {
+                    if (function_exists('mb_scrub')) {
+                        $normalized = mb_scrub($normalized, 'UTF-8');
+                    }
+
+                    return mb_substr($normalized, 0, 1000, 'UTF-8');
+                }
             }
         }
 

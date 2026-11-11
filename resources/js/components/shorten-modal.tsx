@@ -346,7 +346,7 @@ export function ShortenModal({
                             placeholder="e.g. Q4 Marketing Campaign"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
-                            maxLength={255}
+                            maxLength={1000}
                         />
                         {errors.title && (
                             <p className="text-xs text-destructive">

@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import type { DashboardStats, LinkItem, UserLimits, TagItem } from '@/types';
 import { truncateUrl, formatNumber } from '@/lib/format';
+import { shareShortLink } from '@/lib/share';
 
 interface DashboardPageProps {
     stats: DashboardStats;
@@ -173,38 +174,18 @@ export default function DashboardPage({
         }
     };
 
-    const handleShare = async (link: LinkItem) => {
+    const handleShare = (link: LinkItem) => {
         const shortUrl = `${window.location.origin}/${link.custom_slug || link.short_code}`;
-        const shareData = {
-            title: link.title || link.custom_slug || link.short_code,
-            text: `Short link for ${link.title || link.custom_slug || link.short_code}: ${shortUrl}`,
-            url: shortUrl,
-        };
-
-        if (
-            typeof navigator !== 'undefined' &&
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare(shareData)
-        ) {
+        void shareShortLink(link, async () => {
             try {
-                await navigator.share(shareData);
-                return;
-            } catch (err: unknown) {
-                if (err instanceof Error && err.name === 'AbortError') {
-                    return;
-                }
+                await navigator.clipboard.writeText(shortUrl);
+                toast.success('Link copied to clipboard for sharing!', {
+                    description: shortUrl,
+                });
+            } catch {
+                toast.error('Failed to copy link to clipboard');
             }
-        }
-
-        try {
-            await navigator.clipboard.writeText(shortUrl);
-            toast.success('Link copied to clipboard for sharing!', {
-                description: shortUrl,
-            });
-        } catch {
-            toast.error('Failed to copy link to clipboard');
-        }
+        });
     };
 
     return (

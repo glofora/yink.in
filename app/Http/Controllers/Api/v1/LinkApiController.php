@@ -57,7 +57,7 @@ class LinkApiController extends Controller
         $validated = $request->validate([
             'original_url' => ['required', 'string', 'url', 'max:2048'],
             'custom_slug' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/', 'unique:links,custom_slug', 'unique:links,short_code'],
-            'title' => ['nullable', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:1000'],
             'expires_at' => ['nullable', 'date', 'after:now'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
@@ -88,7 +88,10 @@ class LinkApiController extends Controller
         $shortCode = LinkController::generateUniqueShortCode();
         $customSlug = ! empty($validated['custom_slug']) ? trim($validated['custom_slug']) : null;
         $meta = OpenGraphService::extractMetadata($validated['original_url']);
-        $title = $validated['title'] ?? ($meta['title'] ?? LinkController::guessTitle($validated['original_url']));
+        $givenTitle = trim((string) ($validated['title'] ?? ''));
+        $title = $givenTitle !== ''
+            ? $givenTitle
+            : (! empty($meta['title']) ? $meta['title'] : LinkController::guessTitle($validated['original_url']));
         $expiresAt = ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null;
 
         // 6. Create link record associated with user and API key
