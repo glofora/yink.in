@@ -54,7 +54,7 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
                         <div className="mt-1.5 w-full min-w-0 space-y-1.5 text-left">
                             {hasDistinctTitle && (
                                 <p
-                                    className="w-full min-w-0 truncate text-xs font-medium text-foreground sm:text-sm"
+                                    className="w-full min-w-0 text-xs font-medium break-words text-foreground sm:text-sm"
                                     title={link.title ?? undefined}
                                 >
                                     {link.title}

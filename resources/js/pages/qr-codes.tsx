@@ -644,7 +644,7 @@ export default function QrCodesPage({
                                                     {/* Title & Status Badge */}
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <h3
-                                                            className="truncate text-sm font-bold text-foreground sm:text-base"
+                                                            className="text-sm font-bold break-words text-foreground sm:text-base"
                                                             title={
                                                                 link.title ||
                                                                 link.display_code

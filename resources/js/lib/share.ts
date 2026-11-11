@@ -46,4 +46,3 @@ export async function shareShortLink(
 
     await fallback();
 }
-

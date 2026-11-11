@@ -495,9 +495,9 @@ export default function TagAnalyticsPage({
                                                 {idx + 1}
                                             </span>
                                             <div className="min-w-0 flex-1 space-y-1">
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <h4
-                                                        className="truncate text-xs font-bold text-foreground sm:text-sm"
+                                                        className="text-xs font-bold break-words text-foreground sm:text-sm"
                                                         title={
                                                             link.title ||
                                                             link.short_code

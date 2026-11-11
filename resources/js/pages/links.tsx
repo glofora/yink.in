@@ -858,7 +858,7 @@ export default function LinksPage({
                                                 {/* Link Details */}
                                                 <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
                                                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                                        <span className="truncate text-sm font-semibold text-foreground sm:text-base">
+                                                        <span className="text-sm font-semibold break-words text-foreground sm:text-base">
                                                             {link.title ||
                                                                 link.display_code}
                                                         </span>

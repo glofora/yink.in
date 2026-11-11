@@ -24,9 +24,9 @@ class OpenGraphService
         }
 
         try {
-            // Quick 3-second timeout, follow up to 3 redirects, limit response size
-            $response = Http::timeout(3)
-                ->connectTimeout(2)
+            // 6-second timeout so slower news/WordPress sites still return full metadata
+            $response = Http::timeout(6)
+                ->connectTimeout(3)
                 ->withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
                     'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
@@ -94,36 +94,205 @@ class OpenGraphService
     }
 
     /**
-     * Extract og:title, twitter:title, or <title> from HTML string using UTF-8 safe trimming.
+     * Extract the fullest available title from og:title, twitter:title, JSON-LD headline, <h1>, or <title>.
      */
     protected static function extractMetaTitle(string $html): ?string
     {
-        $patterns = [
+        $ogTitle = self::matchTitlePatterns($html, [
             '/<meta[^>]+property=["\']og:title["\'][^>]+content=(["\'])(.*?)\1/is',
             '/<meta[^>]+content=(["\'])(.*?)\1[^>]+property=["\']og:title["\']/is',
+        ], 2);
+
+        $twitterTitle = self::matchTitlePatterns($html, [
             '/<meta[^>]+name=["\']twitter:title["\'][^>]+content=(["\'])(.*?)\1/is',
             '/<meta[^>]+content=(["\'])(.*?)\1[^>]+name=["\']twitter:title["\']/is',
+        ], 2);
+
+        $metaTitle = self::matchTitlePatterns($html, [
+            '/<meta[^>]+name=["\']title["\'][^>]+content=(["\'])(.*?)\1/is',
+            '/<meta[^>]+content=(["\'])(.*?)\1[^>]+name=["\']title["\']/is',
+        ], 2);
+
+        $htmlTitle = self::matchTitlePatterns($html, [
             '/<title[^>]*>(.*?)<\/title>/is',
-        ];
+        ], 1);
 
-        foreach ($patterns as $index => $pattern) {
+        $h1Title = self::matchTitlePatterns($html, [
+            '/<h1[^>]*>(.*?)<\/h1>/is',
+        ], 1);
+
+        $jsonLdHeadline = self::extractJsonLdHeadline($html);
+
+        $fullerAlternatives = array_values(array_filter([
+            $twitterTitle,
+            $metaTitle,
+            $jsonLdHeadline,
+            $h1Title,
+            $htmlTitle,
+        ]));
+
+        // Prefer og:title when intact, but fall back to complete candidates if og:title was truncated upstream
+        $primaryCandidates = array_values(array_filter([
+            $ogTitle,
+            $twitterTitle,
+            $metaTitle,
+            $jsonLdHeadline,
+        ]));
+
+        foreach ($primaryCandidates as $candidate) {
+            if (! self::isLikelyTruncatedTitle($candidate, $fullerAlternatives)) {
+                return self::finalizeTitle($candidate);
+            }
+        }
+
+        // If every primary meta tag was truncated, prefer a fuller <h1> (clean headline) or <title>
+        $basePrefixSource = $primaryCandidates[0] ?? null;
+        if ($basePrefixSource !== null) {
+            foreach ([$h1Title, $htmlTitle] as $fallback) {
+                if ($fallback !== null && self::extendsTruncatedPrefix($basePrefixSource, $fallback)) {
+                    return self::finalizeTitle($fallback);
+                }
+            }
+        }
+
+        $finalFallback = $htmlTitle ?? $h1Title ?? $primaryCandidates[0] ?? null;
+
+        return $finalFallback !== null ? self::finalizeTitle($finalFallback) : null;
+    }
+
+    /**
+     * Match and normalize the first non-empty title from regex patterns.
+     *
+     * @param  array<int, string>  $patterns
+     */
+    protected static function matchTitlePatterns(string $html, array $patterns, int $captureGroup): ?string
+    {
+        foreach ($patterns as $pattern) {
             if (preg_match($pattern, $html, $matches)) {
-                $raw = $index < 4 ? ($matches[2] ?? '') : ($matches[1] ?? '');
-                $decoded = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $cleaned = preg_replace('/\s+/u', ' ', trim(strip_tags($decoded)));
-                $normalized = is_string($cleaned) ? $cleaned : trim($decoded);
-
+                $normalized = self::normalizeRawTitle($matches[$captureGroup] ?? '');
                 if ($normalized !== '') {
-                    if (function_exists('mb_scrub')) {
-                        $normalized = mb_scrub($normalized, 'UTF-8');
-                    }
-
-                    return mb_substr($normalized, 0, 1000, 'UTF-8');
+                    return $normalized;
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * Extract a headline from embedded JSON-LD structured data when present.
+     */
+    protected static function extractJsonLdHeadline(string $html): ?string
+    {
+        if (! preg_match_all('/<script[^>]+type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/is', $html, $scripts)) {
+            return null;
+        }
+
+        foreach ($scripts[1] as $rawJson) {
+            $decoded = json_decode(trim($rawJson), true);
+            if (! is_array($decoded)) {
+                continue;
+            }
+
+            $headline = self::findHeadlineInJsonLd($decoded);
+            if ($headline !== null) {
+                $normalized = self::normalizeRawTitle($headline);
+                if ($normalized !== '') {
+                    return $normalized;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Recursively look up a headline string inside decoded JSON-LD data.
+     *
+     * @param  array<mixed>  $node
+     */
+    protected static function findHeadlineInJsonLd(array $node): ?string
+    {
+        if (isset($node['headline']) && is_string($node['headline'])) {
+            return $node['headline'];
+        }
+
+        foreach ($node as $value) {
+            if (is_array($value)) {
+                $found = self::findHeadlineInJsonLd($value);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected static function normalizeRawTitle(string $raw): string
+    {
+        if (function_exists('mb_scrub')) {
+            $raw = mb_scrub($raw, 'UTF-8');
+        }
+
+        $decoded = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $cleaned = preg_replace('/\s+/u', ' ', trim(strip_tags($decoded)));
+
+        return is_string($cleaned) ? $cleaned : trim($decoded);
+    }
+
+    /**
+     * Detect upstream byte-cut replacement characters, trailing ellipses, or truncated prefixes.
+     *
+     * @param  array<int, string>  $otherCandidates
+     */
+    protected static function isLikelyTruncatedTitle(string $candidate, array $otherCandidates): bool
+    {
+        if (str_contains($candidate, "\u{FFFD}") || preg_match('/(?:\.{2,}|…)$/u', $candidate) === 1) {
+            return true;
+        }
+
+        foreach ($otherCandidates as $other) {
+            if ($other !== $candidate && self::extendsTruncatedPrefix($candidate, $other)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected static function extendsTruncatedPrefix(string $short, string $longer): bool
+    {
+        $cleanShort = rtrim(str_replace("\u{FFFD}", '', $short), ".… \t\n\r\0\x0B");
+        $shortLen = mb_strlen($cleanShort, 'UTF-8');
+        $longerLen = mb_strlen($longer, 'UTF-8');
+
+        if ($shortLen < 12 || $longerLen <= $shortLen + 2) {
+            return false;
+        }
+
+        // Exact headline followed only by a site-name separator (" - Site", " | Site") is NOT truncated
+        if (str_starts_with($longer, $cleanShort)) {
+            $suffix = mb_substr($longer, $shortLen, null, 'UTF-8');
+            if (preg_match('/^\s*(?:-|–|—|\||·|::)\s+\S/u', $suffix) === 1) {
+                return false;
+            }
+        }
+
+        // Ignore trailing broken grapheme/cluster at cut boundary (e.g. partial Malayalam vowel sign)
+        $prefixLen = max(10, (int) floor($shortLen * 0.75));
+        $prefix = mb_substr($cleanShort, 0, $prefixLen, 'UTF-8');
+
+        return str_starts_with($longer, $prefix);
+    }
+
+    protected static function finalizeTitle(string $title): string
+    {
+        if (function_exists('mb_scrub')) {
+            $title = mb_scrub($title, 'UTF-8');
+        }
+
+        return mb_substr(trim($title), 0, 1000, 'UTF-8');
     }
 
     /**

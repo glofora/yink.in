@@ -391,7 +391,7 @@ export default function DashboardPage({
                                     <div className="space-y-3 sm:col-span-2">
                                         <div>
                                             <h4
-                                                className="truncate text-sm font-bold text-foreground"
+                                                className="text-sm font-bold break-words text-foreground"
                                                 title={
                                                     latestCreated.title ||
                                                     latestCreated.short_code
@@ -484,7 +484,7 @@ export default function DashboardPage({
                                 <div className="mt-4 space-y-3">
                                     <div>
                                         <h4
-                                            className="truncate text-sm font-bold text-foreground"
+                                            className="text-sm font-bold break-words text-foreground"
                                             title={
                                                 latestCreated.title ||
                                                 latestCreated.short_code
@@ -762,9 +762,9 @@ export default function DashboardPage({
                                             </div>
 
                                             <div className="min-w-0 flex-1 space-y-1">
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <h3
-                                                        className="truncate text-xs font-bold text-foreground sm:text-sm"
+                                                        className="text-xs font-bold break-words text-foreground sm:text-sm"
                                                         title={
                                                             link.title ||
                                                             link.short_code

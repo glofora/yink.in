@@ -209,8 +209,10 @@ export function EditLinkModal({
                         <Input
                             id={titleId}
                             type="text"
+                            placeholder="Leave blank to auto-fetch full page title"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
+                            maxLength={1000}
                         />
                         {errors.title && (
                             <p className="text-xs text-destructive">
