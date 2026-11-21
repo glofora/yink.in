@@ -1,5 +1,50 @@
+# Disable directory browsing
+Options -Indexes
+
+# Block access to all hidden files and directories (dotfiles), except .well-known
+<FilesMatch "^\.(?!well-known)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block access to sensitive project configuration and build files
+<FilesMatch "^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|tsconfig\.json|vite\.config\.ts|components\.json|pnpm-workspace\.yaml|pint\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block access to sensitive file extensions (logs, database dumps, scripts)
+<FilesMatch "\.(log|sql|sh|bak|ini|neon)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Block access to hidden files/folders (starting with a dot), except .well-known
+    RewriteCond %{REQUEST_URI} !^/\.well-known [NC]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Block direct access to sensitive project files
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|tsconfig\.json|vite\.config\.ts|components\.json|pnpm-workspace\.yaml|pint\.json)$ - [F,L,NC]
+
+    # Send all other requests to public directory
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 

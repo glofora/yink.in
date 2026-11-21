@@ -44,6 +44,7 @@ class GSendMailTest extends TestCase
             return $request->url() === 'https://gsend.glofora.com/api/v1/send-mail'
                 && $request->hasHeader('Authorization', 'Bearer gsend_test_secret_key')
                 && $request['to'] === 'recipient@example.com'
+                && $request['from_name'] === config('app.name')
                 && $request['subject'] === 'Direct Custom Mail Notice'
                 && $request['custom_content'] === $customHtml
                 && ! isset($request['from'])
@@ -83,6 +84,7 @@ class GSendMailTest extends TestCase
 
         Http::assertSent(function ($request) {
             return $request['to'] === 'user@example.com'
+                && $request['from_name'] === config('app.name')
                 && $request['subject'] === 'Test Notification'
                 && ! empty($request['custom_content'])
                 && ! isset($request['from'])

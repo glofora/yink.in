@@ -23,13 +23,15 @@ class GSendMailService
      * @param  string  $subject  Email subject line
      * @param  string  $customContent  Raw HTML or text body content
      * @param  array  $attachments  Array of attachments (defaults to empty)
+     * @param  string|null  $fromName  Custom sender name (defaults to APP_NAME env/config)
      * @return array Result status and API response data
      */
     public static function send(
         string|array $to,
         string $subject,
         string $customContent,
-        array $attachments = []
+        array $attachments = [],
+        ?string $fromName = null
     ): array {
         $apiKey = config('services.gsend.api_key');
         $endpoint = config('services.gsend.endpoint', 'https://gsend.glofora.com/api/v1/send-mail');
@@ -43,12 +45,18 @@ class GSendMailService
             ];
         }
 
+        $resolvedFromName = $fromName ?: (config('app.name') ?: env('APP_NAME'));
+
         $payload = [
             'to' => $to,
             'subject' => $subject,
             'custom_content' => $customContent,
             'attachments' => $attachments,
         ];
+
+        if (! empty($resolvedFromName)) {
+            $payload['from_name'] = $resolvedFromName;
+        }
 
         try {
             $response = Http::withToken($apiKey)

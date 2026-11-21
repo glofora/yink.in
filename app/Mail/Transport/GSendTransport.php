@@ -41,6 +41,11 @@ class GSendTransport extends AbstractTransport
         $recipients = array_map(fn ($addr) => $addr->getAddress(), $email->getTo());
         $to = count($recipients) === 1 ? $recipients[0] : $recipients;
 
+        $fromAddress = $email->getFrom()[0] ?? null;
+        $fromName = ($fromAddress && ! empty($fromAddress->getName()))
+            ? $fromAddress->getName()
+            : (config('app.name') ?: env('APP_NAME'));
+
         $subject = $email->getSubject() ?: 'Notification';
         $html = $email->getHtmlBody();
         $text = $email->getTextBody();
@@ -62,6 +67,10 @@ class GSendTransport extends AbstractTransport
             'custom_content' => $bodyContent,
             'attachments' => $attachments,
         ];
+
+        if (! empty($fromName)) {
+            $payload['from_name'] = $fromName;
+        }
 
         try {
             $response = Http::withToken($this->apiKey)
