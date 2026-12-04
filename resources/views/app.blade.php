@@ -7,26 +7,24 @@
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                const stored = localStorage.getItem('appearance');
+                const appearance = stored || '{{ $appearance ?? "system" }}';
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark);
 
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
             })();
         </script>
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #fafafa;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #141415;
             }
         </style>
 
@@ -38,8 +36,8 @@
 
         <!-- PWA Web App Manifest & Mobile Capability -->
         <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
-        <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -94,6 +92,8 @@
         ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
         </script>
 
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=jetbrains-mono:400,500" rel="stylesheet" />
         @fonts
 
         @viteReactRefresh

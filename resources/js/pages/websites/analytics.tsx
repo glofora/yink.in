@@ -40,7 +40,7 @@ import {
     Smartphone,
     Monitor,
     Tablet,
-    Bot,
+    Cpu,
     Radio,
     FileText,
     Calendar,
@@ -163,14 +163,14 @@ function getDeviceIcon(deviceType: string) {
     switch (deviceType?.toLowerCase()) {
         case 'mobile':
             return (
-                <Smartphone className="h-3.5 w-3.5 shrink-0 text-cyan-500" />
+                <Smartphone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             );
         case 'tablet':
-            return <Tablet className="h-3.5 w-3.5 shrink-0 text-amber-500" />;
+            return <Tablet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
         case 'bot':
-            return <Bot className="h-3.5 w-3.5 shrink-0 text-gray-500" />;
+            return <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
         default:
-            return <Monitor className="h-3.5 w-3.5 shrink-0 text-indigo-500" />;
+            return <Monitor className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
     }
 }
 
@@ -230,7 +230,7 @@ export default function WebsiteAnalyticsPage({
     const handleCopyPath = (path: string) => {
         void navigator.clipboard.writeText(path);
         setCopiedPath(path);
-        toast.success(`Copied ${path} to clipboard!`);
+        toast.success(`Copied ${path} to clipboard`);
         setTimeout(() => setCopiedPath(null), 2000);
     };
 
@@ -245,7 +245,7 @@ export default function WebsiteAnalyticsPage({
         <>
             <Head title={`${website.name} Telemetry & Analytics - Yink.in`} />
 
-            <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
                 {/* Top Nav & Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -258,28 +258,17 @@ export default function WebsiteAnalyticsPage({
                         </Link>
 
                         <div className="mt-2 flex flex-wrap items-center gap-2.5">
-                            <div className="flex items-center gap-2">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-                                    <Globe className="h-5 w-5" />
-                                </div>
-                                <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                                    {website.name}
-                                </h1>
-                            </div>
-                            <Badge
-                                variant="secondary"
-                                className="bg-indigo-500/10 font-semibold text-indigo-600 dark:text-indigo-400"
-                            >
-                                Web Analytics
-                            </Badge>
+                            <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                                {website.name}
+                            </h1>
                             <Badge
                                 variant={
                                     website.is_active ? 'default' : 'secondary'
                                 }
                                 className={
                                     website.is_active
-                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                        : 'bg-amber-500/10 text-amber-600'
+                                        ? 'bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-amber-500/10 text-xs text-amber-600'
                                 }
                             >
                                 {website.is_active ? 'Active' : 'Paused'}
@@ -291,19 +280,18 @@ export default function WebsiteAnalyticsPage({
                                 href={`https://${website.domain}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 font-mono font-medium text-foreground hover:text-indigo-600 dark:hover:text-indigo-400"
+                                className="inline-flex items-center gap-1 font-mono font-medium text-foreground transition-colors hover:text-[var(--brand-ink)]"
                             >
                                 <span>{website.domain}</span>
-                                <ExternalLink className="h-3 w-3" />
+                                <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                             </a>
-                            <span>•</span>
+                            <span>·</span>
                             <span>Created {website.created_at}</span>
                         </div>
                     </div>
 
                     {/* Action buttons, Live Polling & Timeframe Picker */}
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                        {/* Live auto-refresh toggle */}
                         <Button
                             type="button"
                             variant={isLiveActive ? 'default' : 'outline'}
@@ -312,7 +300,7 @@ export default function WebsiteAnalyticsPage({
                                 setIsLiveActive(!isLiveActive);
                                 if (!isLiveActive) {
                                     toast.success(
-                                        'Live telemetry polling active (refreshes every 15s)',
+                                        'Live telemetry polling active (15s interval)',
                                     );
                                 }
                             }}
@@ -321,13 +309,14 @@ export default function WebsiteAnalyticsPage({
                                     ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                                     : ''
                             }`}
-                            title="Automatically refresh telemetry every 15 seconds"
+                            title="Refresh telemetry every 15 seconds"
                         >
                             <RefreshCw
-                                className={`h-3.5 w-3.5 ${isLiveActive ? 'animate-spin' : ''}`}
+                                className={`h-3.5 w-3.5 ${isLiveActive ? 'animate-spin' : 'text-muted-foreground'}`}
+                                strokeWidth={1.5}
                             />
                             <span>
-                                Live {isLiveActive ? 'On' : 'Auto-Poll'}
+                                {isLiveActive ? 'Live polling' : 'Auto-poll'}
                             </span>
                         </Button>
 
@@ -337,9 +326,9 @@ export default function WebsiteAnalyticsPage({
                             size="sm"
                             onClick={() => setIsHelpModalOpen(true)}
                             className="gap-1.5 text-xs"
-                            title="View Setup & Integration Guide"
+                            title="Setup guide"
                         >
-                            <BookOpen className="h-3.5 w-3.5 text-indigo-500" />
+                            <BookOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                             <span>Guide</span>
                         </Button>
 
@@ -350,8 +339,8 @@ export default function WebsiteAnalyticsPage({
                             onClick={() => setIsScriptModalOpen(true)}
                             className="gap-1.5 text-xs"
                         >
-                            <Code className="h-3.5 w-3.5 text-indigo-500" />
-                            <span>Tracker Script</span>
+                            <Code className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                            <span>Tracker script</span>
                         </Button>
 
                         <a
@@ -364,14 +353,14 @@ export default function WebsiteAnalyticsPage({
                                 size="sm"
                                 className="gap-1.5 text-xs"
                             >
-                                <Download className="h-3.5 w-3.5 text-muted-foreground" />
+                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                                 <span>Export CSV</span>
                             </Button>
                         </a>
 
                         {/* Timeframe Buttons */}
                         <div
-                            className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 shadow-2xs"
+                            className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5"
                             role="group"
                         >
                             {(['24h', '7d', '30d', 'all'] as const).map(
@@ -382,18 +371,18 @@ export default function WebsiteAnalyticsPage({
                                         onClick={() =>
                                             handleTimeframeChange(tf)
                                         }
-                                        className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                                             timeframe === tf
                                                 ? 'bg-background text-foreground shadow-xs'
                                                 : 'text-muted-foreground hover:text-foreground'
                                         }`}
                                     >
                                         {tf === '24h'
-                                            ? '24H'
+                                            ? '24h'
                                             : tf === '7d'
-                                              ? '7D'
+                                              ? '7d'
                                               : tf === '30d'
-                                                ? '30D'
+                                                ? '30d'
                                                 : 'All'}
                                     </button>
                                 ),
@@ -404,89 +393,91 @@ export default function WebsiteAnalyticsPage({
 
                 {/* 5 Summary Metric Cards */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Total Pageviews
+                                    Total pageviews
                                 </span>
-                                <Eye className="h-4 w-4 text-indigo-500" />
+                                <Eye className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(metrics.total_pageviews)}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
-                                Hits in selected timeframe
+                            <span className="text-xs text-muted-foreground">
+                                Selected timeframe
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Unique Visitors
+                                    Unique visitors
                                 </span>
-                                <Users className="h-4 w-4 text-cyan-500" />
+                                <Users className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(metrics.unique_visitors)}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 Daily hashed sessions
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Live Active (30m)
+                                    Live active (30m)
                                 </span>
                                 <span className="relative flex h-2 w-2">
-                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                                    {isLiveActive && (
+                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                    )}
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--positive)]"></span>
                                 </span>
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 sm:text-3xl dark:text-emerald-400">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-[var(--positive)] tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(metrics.live_visitors)}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 Active in last 30 mins
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Bounce Rate
+                                    Bounce rate
                                 </span>
-                                <Activity className="h-4 w-4 text-amber-500" />
+                                <Activity className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {metrics.bounce_rate}%
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
-                                Single page sessions
+                            <span className="text-xs text-muted-foreground">
+                                Single-page sessions
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="col-span-2 border-border/70 shadow-2xs sm:col-span-1">
+                    <Card className="col-span-2 border-border shadow-none sm:col-span-1">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Views / Session
+                                    Views / session
                                 </span>
-                                <Layers className="h-4 w-4 text-purple-500" />
+                                <Layers className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {metrics.avg_pages_per_session}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 Engagement depth
                             </span>
                         </CardContent>
@@ -494,28 +485,27 @@ export default function WebsiteAnalyticsPage({
                 </div>
 
                 {/* Pageviews & Visitors Time-Series Area Chart */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardHeader className="flex flex-col gap-1 pb-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <CardTitle className="text-base font-bold sm:text-lg">
-                                Pageviews & Visitors Over Time
+                            <CardTitle className="text-base font-medium sm:text-lg">
+                                Pageviews &amp; visitors
                             </CardTitle>
                             <CardDescription className="text-xs">
-                                Visual telemetry volume trend for{' '}
-                                {timeframe.toUpperCase()}
+                                Volume trend ({timeframe})
                             </CardDescription>
                         </div>
                         <div className="flex items-center gap-4 text-xs">
                             <div className="flex items-center gap-1.5">
-                                <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-1)]" />
                                 <span className="text-muted-foreground">
                                     Pageviews
                                 </span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <span className="h-2.5 w-2.5 rounded-full bg-cyan-500" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-2)]" />
                                 <span className="text-muted-foreground">
-                                    Unique Visitors
+                                    Unique visitors
                                 </span>
                             </div>
                         </div>
@@ -523,13 +513,13 @@ export default function WebsiteAnalyticsPage({
                     <CardContent className="pt-2">
                         {!hasAnyTraffic ? (
                             <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-border p-6 text-center">
-                                <Globe className="h-8 w-8 text-muted-foreground/60" />
-                                <p className="mt-2 text-xs font-semibold text-foreground">
+                                <Globe className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                                <p className="mt-2 text-sm font-medium text-foreground">
                                     No telemetry data recorded yet
                                 </p>
-                                <p className="max-w-xs text-[11px] text-muted-foreground">
-                                    Install the snippet on your website to start
-                                    streaming real-time visits.
+                                <p className="max-w-xs text-xs text-muted-foreground">
+                                    Install the snippet on your website to
+                                    record traffic.
                                 </p>
                                 <div className="mt-3 flex gap-2">
                                     <Button
@@ -538,7 +528,7 @@ export default function WebsiteAnalyticsPage({
                                         onClick={() =>
                                             setIsScriptModalOpen(true)
                                         }
-                                        className="gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
+                                        className="gap-1.5 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                     >
                                         <Code className="h-3.5 w-3.5" />
                                         <span>Get Tracker Snippet</span>
@@ -704,13 +694,13 @@ export default function WebsiteAnalyticsPage({
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs">
-                                    <thead className="bg-muted/40 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                    <thead className="bg-muted/40 text-xs font-medium text-muted-foreground">
                                         <tr>
                                             <th className="w-12 px-4 py-2.5 text-center">
                                                 #
                                             </th>
                                             <th className="px-4 py-2.5">
-                                                Page Path
+                                                Page path
                                             </th>
                                             <th className="px-4 py-2.5 text-right">
                                                 Pageviews
@@ -719,10 +709,10 @@ export default function WebsiteAnalyticsPage({
                                                 Sessions
                                             </th>
                                             <th className="px-4 py-2.5 text-right">
-                                                Engagement Rate
+                                                Engagement rate
                                             </th>
                                             <th className="px-4 py-2.5 text-right">
-                                                Session Duration
+                                                Session duration
                                             </th>
                                         </tr>
                                     </thead>
@@ -734,7 +724,7 @@ export default function WebsiteAnalyticsPage({
                                                     key={`${p.pathname}-${idx}`}
                                                     className="group transition-colors hover:bg-muted/30"
                                                 >
-                                                    <td className="px-4 py-3 text-center font-mono font-semibold text-muted-foreground">
+                                                    <td className="px-4 py-3 text-center font-mono font-medium text-muted-foreground tabular-nums">
                                                         {idx + 1}
                                                     </td>
                                                     <td className="max-w-md px-4 py-3">
@@ -759,7 +749,7 @@ export default function WebsiteAnalyticsPage({
                                                             >
                                                                 {copiedPath ===
                                                                 p.pathname ? (
-                                                                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                                                    <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
                                                                 ) : (
                                                                     <Copy className="h-3.5 w-3.5" />
                                                                 )}
@@ -776,14 +766,14 @@ export default function WebsiteAnalyticsPage({
                                                         </div>
                                                         <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-muted">
                                                             <div
-                                                                className="h-full rounded-full bg-indigo-600 transition-all dark:bg-indigo-500"
+                                                                className="h-full rounded-full bg-[var(--brand)] transition-[transform,opacity] duration-150"
                                                                 style={{
                                                                     width: `${Math.max(2, p.percentage)}%`,
                                                                 }}
                                                             />
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">
+                                                    <td className="px-4 py-3 text-right font-mono font-medium text-foreground tabular-nums">
                                                         {formatNumber(
                                                             p.pageviews ??
                                                                 p.count,
@@ -792,20 +782,20 @@ export default function WebsiteAnalyticsPage({
                                                             ({p.percentage}%)
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-right font-mono font-medium text-foreground">
+                                                    <td className="px-4 py-3 text-right font-mono font-medium text-foreground tabular-nums">
                                                         {formatNumber(
                                                             p.sessions ??
                                                                 p.visitors,
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3 text-right">
-                                                        <span className="inline-flex items-center rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                                        <span className="inline-flex items-center rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono font-medium text-[var(--positive)] tabular-nums">
                                                             {p.engagement_rate ??
                                                                 0}
                                                             %
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3 text-right font-mono font-medium text-muted-foreground">
+                                                    <td className="px-4 py-3 text-right font-mono font-medium text-muted-foreground tabular-nums">
                                                         {p.session_duration ??
                                                             '0s'}
                                                     </td>
@@ -818,14 +808,13 @@ export default function WebsiteAnalyticsPage({
                     </CardContent>
                 </Card>
 
-                {/* Top Referrers & Visitors by Channels (Below Pageviews / Top Pages) */}
+                {/* Top Referrers & Visitors by Channels */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    {/* Top Referrers Breakdown */}
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
-                            <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                <Compass className="h-4 w-4 text-indigo-500" />
-                                <span>Top Referrers</span>
+                            <CardTitle className="flex items-center gap-2 text-base font-medium">
+                                <Compass className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <span>Top referrers</span>
                             </CardTitle>
                             <CardDescription className="text-xs">
                                 Traffic sources directing users to your site
@@ -841,9 +830,9 @@ export default function WebsiteAnalyticsPage({
                                     {referrers.map((ref, idx) => (
                                         <div
                                             key={idx}
-                                            className="flex items-center justify-between gap-3 p-3 text-xs transition-colors hover:bg-muted/30"
+                                            className="flex items-center justify-between gap-3 p-3.5 text-xs transition-colors hover:bg-muted/30"
                                         >
-                                            <div className="min-w-0 flex-1 space-y-1">
+                                            <div className="min-w-0 flex-1 space-y-1.5">
                                                 <div className="flex items-center justify-between">
                                                     <span
                                                         className="truncate font-mono font-medium text-foreground"
@@ -851,7 +840,7 @@ export default function WebsiteAnalyticsPage({
                                                     >
                                                         {ref.domain}
                                                     </span>
-                                                    <span className="shrink-0 font-semibold text-foreground">
+                                                    <span className="shrink-0 font-mono font-medium text-foreground tabular-nums">
                                                         {formatNumber(
                                                             ref.count,
                                                         )}{' '}
@@ -862,7 +851,11 @@ export default function WebsiteAnalyticsPage({
                                                 </div>
                                                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                     <div
-                                                        className="h-full rounded-full bg-cyan-500 transition-all"
+                                                        className={
+                                                            idx === 0
+                                                                ? 'h-full rounded-full bg-[var(--brand)]'
+                                                                : 'h-full rounded-full bg-muted-foreground/45'
+                                                        }
                                                         style={{
                                                             width: `${ref.percentage}%`,
                                                         }}
@@ -876,12 +869,11 @@ export default function WebsiteAnalyticsPage({
                         </CardContent>
                     </Card>
 
-                    {/* Visitors by Channels */}
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
-                            <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                <PieChart className="h-4 w-4 text-emerald-500" />
-                                <span>Visitors by Channels</span>
+                            <CardTitle className="flex items-center gap-2 text-base font-medium">
+                                <PieChart className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <span>Visitors by channel</span>
                             </CardTitle>
                             <CardDescription className="text-xs">
                                 Traffic acquisition grouped by channel category
@@ -894,19 +886,11 @@ export default function WebsiteAnalyticsPage({
                                 </div>
                             ) : (
                                 <div className="divide-y divide-border/60">
-                                    {channels.map((ch) => {
+                                    {channels.map((ch, idx) => {
                                         const barColor =
-                                            ch.name === 'Direct'
-                                                ? 'bg-indigo-500'
-                                                : ch.name === 'Organic Search'
-                                                  ? 'bg-emerald-500'
-                                                  : ch.name === 'Social'
-                                                    ? 'bg-pink-500'
-                                                    : ch.name === 'Referral'
-                                                      ? 'bg-cyan-500'
-                                                      : ch.name === 'Unassigned'
-                                                        ? 'bg-amber-500'
-                                                        : 'bg-slate-400';
+                                            idx === 0
+                                                ? 'bg-[var(--brand)]'
+                                                : 'bg-muted-foreground/45';
 
                                         return (
                                             <div
@@ -917,26 +901,26 @@ export default function WebsiteAnalyticsPage({
                                                     <div className="flex items-center justify-between gap-2">
                                                         <div className="flex items-center gap-2">
                                                             <span
-                                                                className={`h-2.5 w-2.5 shrink-0 rounded-full ${barColor}`}
+                                                                className={`h-2 w-2 shrink-0 rounded-full ${barColor}`}
                                                             />
-                                                            <span className="font-semibold text-foreground">
+                                                            <span className="font-medium text-foreground">
                                                                 {ch.name}
                                                             </span>
                                                         </div>
-                                                        <div className="flex items-center gap-2 font-mono">
+                                                        <div className="flex items-center gap-2 font-mono tabular-nums">
                                                             <span className="text-muted-foreground">
                                                                 {formatNumber(
                                                                     ch.count,
                                                                 )}
                                                             </span>
-                                                            <span className="min-w-[3.2rem] text-right font-bold text-foreground">
+                                                            <span className="min-w-12 text-right font-medium text-foreground">
                                                                 {ch.percentage}%
                                                             </span>
                                                         </div>
                                                     </div>
                                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                         <div
-                                                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                                                            className={`h-full rounded-full ${barColor}`}
                                                             style={{
                                                                 width: `${ch.percentage > 0 ? Math.max(2, ch.percentage) : 0}%`,
                                                             }}
@@ -952,7 +936,7 @@ export default function WebsiteAnalyticsPage({
                     </Card>
                 </div>
 
-                {/* World Map Geographic Heatmap (Google Analytics Style) */}
+                {/* World Map Geographic Heatmap */}
                 {hasAnyTraffic && countries.length > 0 && (
                     <WorldMap
                         countries={countries}
@@ -961,15 +945,14 @@ export default function WebsiteAnalyticsPage({
                     />
                 )}
 
-                {/* UTM Marketing Campaigns & Sources (if present) */}
+                {/* UTM Marketing Campaigns & Sources */}
                 {(utm_campaigns.length > 0 || utm_sources.length > 0) && (
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        {/* UTM Campaigns */}
-                        <Card className="border-border/70 shadow-2xs">
+                        <Card className="border-border shadow-none">
                             <CardHeader className="pb-3">
-                                <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                    <Target className="h-4 w-4 text-pink-500" />
-                                    <span>Marketing Campaigns (UTM)</span>
+                                <CardTitle className="flex items-center gap-2 text-base font-medium">
+                                    <Target className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                    <span>Marketing campaigns (UTM)</span>
                                 </CardTitle>
                                 <CardDescription className="text-xs">
                                     Traffic tracked via utm_campaign query tags
@@ -1129,10 +1112,10 @@ export default function WebsiteAnalyticsPage({
                     </Card>
 
                     {/* Browsers */}
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
-                            <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                <Radio className="h-4 w-4 text-purple-500" />
+                            <CardTitle className="flex items-center gap-2 text-base font-medium">
+                                <Radio className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                                 <span>Browsers</span>
                             </CardTitle>
                         </CardHeader>
@@ -1151,7 +1134,7 @@ export default function WebsiteAnalyticsPage({
                                             <span className="truncate font-medium text-foreground">
                                                 {b.name}
                                             </span>
-                                            <span className="font-semibold text-foreground">
+                                            <span className="font-mono font-medium text-foreground tabular-nums">
                                                 {formatNumber(b.count)}{' '}
                                                 <span className="font-normal text-muted-foreground">
                                                     ({b.percentage}%)
@@ -1165,10 +1148,10 @@ export default function WebsiteAnalyticsPage({
                     </Card>
 
                     {/* Languages */}
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
-                            <CardTitle className="flex items-center gap-2 text-base font-bold">
-                                <Languages className="h-4 w-4 text-amber-500" />
+                            <CardTitle className="flex items-center gap-2 text-base font-medium">
+                                <Languages className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                                 <span>Languages</span>
                             </CardTitle>
                         </CardHeader>
@@ -1187,7 +1170,7 @@ export default function WebsiteAnalyticsPage({
                                             <span className="truncate font-medium text-foreground">
                                                 {l.name}
                                             </span>
-                                            <span className="font-semibold text-foreground">
+                                            <span className="font-mono font-medium text-foreground tabular-nums">
                                                 {formatNumber(l.count)}{' '}
                                                 <span className="font-normal text-muted-foreground">
                                                     ({l.percentage}%)
@@ -1202,38 +1185,38 @@ export default function WebsiteAnalyticsPage({
                 </div>
 
                 {/* Live Recent Pageviews Feed */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center gap-2 text-base font-bold">
-                            <Activity className="h-4 w-4 text-emerald-500" />
-                            <span>Recent Pageview Stream (Latest 15)</span>
+                        <CardTitle className="flex items-center gap-2 text-base font-medium">
+                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <span>Recent pageviews</span>
                         </CardTitle>
                         <CardDescription className="text-xs">
-                            Live telemetry feed of the most recent page visits
+                            Latest 15 page visits recorded by tracker.js
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="p-0">
                         {recent_pageviews.length === 0 ? (
                             <div className="p-8 text-center text-xs text-muted-foreground">
                                 No pageviews recorded yet. Once the script is
-                                embedded, hits will stream here in real time.
+                                embedded, visits appear here.
                             </div>
                         ) : (
                             <div className="divide-y divide-border/60 overflow-x-auto">
                                 <table className="w-full text-left text-xs">
-                                    <thead className="bg-muted/40 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                    <thead className="bg-muted/40 text-xs font-medium text-muted-foreground">
                                         <tr>
                                             <th className="w-10 px-3.5 py-2.5 text-center">
                                                 #
                                             </th>
                                             <th className="px-3.5 py-2.5">
-                                                Page Path
+                                                Page path
                                             </th>
                                             <th className="px-3.5 py-2.5">
-                                                Country / City
+                                                Location
                                             </th>
                                             <th className="px-3.5 py-2.5">
-                                                Device & Browser
+                                                Device &amp; browser
                                             </th>
                                             <th className="px-3.5 py-2.5">
                                                 Referrer
@@ -1251,7 +1234,7 @@ export default function WebsiteAnalyticsPage({
                                                     key={hit.id}
                                                     className="transition-colors hover:bg-muted/20"
                                                 >
-                                                    <td className="px-3.5 py-2.5 text-center font-mono font-semibold text-muted-foreground">
+                                                    <td className="px-3.5 py-2.5 text-center font-mono font-medium text-muted-foreground tabular-nums">
                                                         {idx + 1}
                                                     </td>
                                                     <td className="px-3.5 py-2.5 font-mono font-medium text-foreground">
@@ -1267,7 +1250,7 @@ export default function WebsiteAnalyticsPage({
                                                                     hit.country_name ||
                                                                     hit.country_code
                                                                 }
-                                                                className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                                                className="h-3.5 w-5 shrink-0 rounded-xs object-cover"
                                                             />
                                                             <span className="text-muted-foreground">
                                                                 {hit.city !==
@@ -1285,7 +1268,7 @@ export default function WebsiteAnalyticsPage({
                                                                 hit.device_type,
                                                             )}
                                                             <span className="text-muted-foreground">
-                                                                {hit.browser} •{' '}
+                                                                {hit.browser} ·{' '}
                                                                 {hit.os}
                                                             </span>
                                                         </div>
@@ -1293,7 +1276,7 @@ export default function WebsiteAnalyticsPage({
                                                     <td className="px-3.5 py-2.5 font-mono text-muted-foreground">
                                                         {hit.referrer_host}
                                                     </td>
-                                                    <td className="px-3.5 py-2.5 text-right font-medium text-muted-foreground">
+                                                    <td className="px-3.5 py-2.5 text-right font-mono text-muted-foreground tabular-nums">
                                                         {hit.created_at}
                                                     </td>
                                                 </tr>

@@ -33,7 +33,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     autoComplete="off"
                                     autoFocus
                                     placeholder="name@company.com"
-                                    className="h-11 rounded-xl"
+                                    className="h-10 rounded-lg"
                                 />
 
                                 <InputError message={errors.email} />
@@ -41,14 +41,14 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                             <div className="my-4 flex items-center justify-start">
                                 <Button
-                                    className="h-11 w-full rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
+                                    className="h-10 w-full rounded-lg bg-[var(--brand)] font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && (
                                         <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                     )}
-                                    Email password reset link
+                                    Send reset link
                                 </Button>
                             </div>
                         </>
@@ -56,10 +56,10 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Form>
 
                 <div className="space-x-1 text-center text-xs text-muted-foreground">
-                    <span>Or, return to</span>
+                    <span>Return to</span>
                     <TextLink
                         href={login()}
-                        className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="font-medium text-[var(--brand-ink)] hover:underline"
                     >
                         log in
                     </TextLink>

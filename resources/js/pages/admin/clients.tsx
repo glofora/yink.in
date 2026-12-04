@@ -220,36 +220,35 @@ export default function AdminClients({
 
             <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 border-b pb-2 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="flex items-center gap-2.5">
-                            <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
-                                <Users className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                                Clients & API Management
+                            <h1 className="text-2xl font-medium tracking-tight">
+                                Clients &amp; API management
                             </h1>
                             <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                <Shield className="mr-1 inline h-3 w-3" />
-                                Administration
+                                <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                Admin
                             </Badge>
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Oversee all registered clients, review their API
-                            keys, and adjust link generation quotas.
+                            Review registered clients, API keys, and link
+                            generation quotas.
                         </p>
                     </div>
                 </div>
 
                 {/* Metric Summary Cards */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Total Clients
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Total clients
                             </CardTitle>
-                            <Building2 className="h-4 w-4 text-indigo-500" />
+                            <Building2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {stats.total_clients.toLocaleString()}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -258,53 +257,53 @@ export default function AdminClients({
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                API Enabled Clients
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                API-enabled clients
                             </CardTitle>
-                            <KeyRound className="h-4 w-4 text-emerald-500" />
+                            <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {stats.clients_with_api.toLocaleString()}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
-                                Have generated ≥1 API key
+                                With at least 1 API key
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Total API Keys
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Total API keys
                             </CardTitle>
-                            <Layers className="h-4 w-4 text-blue-500" />
+                            <Layers className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {stats.total_api_keys.toLocaleString()}
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Active: {stats.active_api_keys}
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Navigation Shortcut
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Limit requests
                             </CardTitle>
-                            <Activity className="h-4 w-4 text-amber-500" />
+                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
                             <Link
                                 href="/admin/limit-requests"
-                                className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                                className="mt-1 flex items-center gap-1.5 text-sm font-medium text-[var(--brand-ink)] hover:underline"
                             >
-                                Review Limit Requests &rarr;
+                                Review requests
                             </Link>
                             <p className="mt-1 text-xs text-muted-foreground">
                                 Handle quota upgrade requests

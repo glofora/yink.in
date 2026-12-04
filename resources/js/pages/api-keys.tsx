@@ -32,7 +32,6 @@ import {
     Shield,
     Code2,
     Terminal,
-    Sparkles,
     CheckCircle2,
     Activity,
     Layers,
@@ -133,7 +132,7 @@ export default function ApiKeys({
             onSuccess: () => {
                 setIsCreateOpen(false);
                 resetCreate();
-                toast.success('API key created successfully!');
+                toast.success('API key created');
             },
             onError: (errs) => {
                 const first = Object.values(errs)[0];
@@ -160,7 +159,7 @@ export default function ApiKeys({
                 setExtensionKey(null);
                 resetRequest();
                 toast.success(
-                    'Limit extension request submitted for admin review!',
+                    'Limit extension request submitted for admin review',
                 );
             },
             onError: (errs) => {
@@ -187,7 +186,7 @@ export default function ApiKeys({
             onSuccess: () => {
                 setAdminEditKey(null);
                 resetDirectLimits();
-                toast.success('API key limits updated directly!');
+                toast.success('API key limits updated');
             },
             onError: (errs) => {
                 const first = Object.values(errs)[0];
@@ -322,28 +321,27 @@ $shortUrl = $response->json('data.short_url');`,
 
             <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
                 {/* Header with Title and Action Button */}
-                <div className="flex flex-col justify-between gap-4 border-b pb-2 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="flex items-center gap-2.5">
-                            <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
-                                <KeyRound className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                                Developer Access & API Keys
+                            <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">
+                                Developer access &amp; API keys
                             </h1>
                             {is_admin && (
                                 <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                    <Shield className="mr-1 inline h-3 w-3" />
-                                    Administrator
+                                    <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                    Admin
                                 </Badge>
                             )}
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
                             Generate and manage programmatic API keys. Standard
                             accounts start with{' '}
-                            <strong>
+                            <strong className="font-medium text-foreground">
                                 {max_defaults.normal_max_daily} links/day
                             </strong>{' '}
                             and{' '}
-                            <strong>
+                            <strong className="font-medium text-foreground">
                                 {max_defaults.normal_max_monthly.toLocaleString()}{' '}
                                 links/month
                             </strong>
@@ -353,10 +351,10 @@ $shortUrl = $response->json('data.short_url');`,
 
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="shrink-0 gap-2 self-start bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 sm:self-auto"
+                        className="h-9 shrink-0 gap-2 self-start rounded-lg bg-[var(--brand)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)] sm:self-auto"
                     >
-                        <Plus className="h-4 w-4" />
-                        Create API Key
+                        <Plus className="h-4 w-4" strokeWidth={1.5} />
+                        Create API key
                     </Button>
                 </div>
 
@@ -407,15 +405,15 @@ $shortUrl = $response->json('data.short_url');`,
 
                 {/* Metric Overview Cards */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Active Keys
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Active keys
                             </CardTitle>
-                            <KeyRound className="h-4 w-4 text-indigo-500" />
+                            <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {activeKeysCount}{' '}
                                 <span className="text-xs font-normal text-muted-foreground">
                                     / {api_keys.length} total
@@ -427,15 +425,15 @@ $shortUrl = $response->json('data.short_url');`,
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Today's Activity
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Today&apos;s activity
                             </CardTitle>
-                            <Clock className="h-4 w-4 text-amber-500" />
+                            <Clock className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {totalDailyUsed}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -444,15 +442,15 @@ $shortUrl = $response->json('data.short_url');`,
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Monthly Volume
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                Monthly volume
                             </CardTitle>
-                            <Activity className="h-4 w-4 text-emerald-500" />
+                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tabular-nums">
                                 {totalMonthlyUsed}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -461,20 +459,20 @@ $shortUrl = $response->json('data.short_url');`,
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-xs">
+                    <Card className="border-border shadow-none">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                API Status
+                            <CardTitle className="text-xs font-medium text-muted-foreground">
+                                API status
                             </CardTitle>
-                            <Cpu className="h-4 w-4 text-emerald-500" />
+                            <Cpu className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                         </CardHeader>
                         <CardContent>
-                            <div className="flex items-center gap-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />
+                            <div className="flex items-center gap-2 text-2xl font-medium text-[var(--positive)]">
+                                <span className="h-2 w-2 rounded-full bg-[var(--positive)]" />
                                 Operational
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
-                                REST API v1 endpoint active
+                                REST API v1 active
                             </p>
                         </CardContent>
                     </Card>
@@ -653,18 +651,18 @@ $shortUrl = $response->json('data.short_url');`,
                                                     {key.daily_limit && (
                                                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                             <div
-                                                                className={`h-full transition-all ${
+                                                                className={`h-full ${
                                                                     (key.usage
                                                                         ?.daily_percentage ||
                                                                         0) >= 90
-                                                                        ? 'bg-rose-500'
+                                                                        ? 'bg-[var(--negative)]'
                                                                         : (key
                                                                                 .usage
                                                                                 ?.daily_percentage ||
                                                                                 0) >=
                                                                             70
                                                                           ? 'bg-amber-500'
-                                                                          : 'bg-indigo-600'
+                                                                          : 'bg-[var(--brand)]'
                                                                 }`}
                                                                 style={{
                                                                     width: `${key.usage?.daily_percentage || 0}%`,
@@ -712,18 +710,18 @@ $shortUrl = $response->json('data.short_url');`,
                                                     {key.monthly_limit && (
                                                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                             <div
-                                                                className={`h-full transition-all ${
+                                                                className={`h-full ${
                                                                     (key.usage
                                                                         ?.monthly_percentage ||
                                                                         0) >= 90
-                                                                        ? 'bg-rose-500'
+                                                                        ? 'bg-[var(--negative)]'
                                                                         : (key
                                                                                 .usage
                                                                                 ?.monthly_percentage ||
                                                                                 0) >=
                                                                             70
                                                                           ? 'bg-amber-500'
-                                                                          : 'bg-indigo-600'
+                                                                          : 'bg-[var(--brand)]'
                                                                 }`}
                                                                 style={{
                                                                     width: `${key.usage?.monthly_percentage || 0}%`,
@@ -961,7 +959,7 @@ $shortUrl = $response->json('data.short_url');`,
                                         key={tab}
                                         type="button"
                                         onClick={() => setActiveSnippetTab(tab)}
-                                        className={`rounded-md px-3 py-1 text-xs font-medium transition-all ${
+                                        className={`rounded-md px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                                             activeSnippetTab === tab
                                                 ? 'bg-background text-foreground shadow-xs'
                                                 : 'text-muted-foreground hover:text-foreground'

@@ -14,7 +14,7 @@ import {
     Copy,
     Check,
     ShieldCheck,
-    Sparkles,
+    Zap,
     CheckCircle2,
     HelpCircle,
     ExternalLink,
@@ -380,9 +380,9 @@ export default function RootLayout({ children }) {
                             </div>
 
                             <div className="rounded-lg border border-border p-3">
-                                <h4 className="flex items-center gap-1.5 font-semibold text-foreground">
-                                    <Sparkles className="h-4 w-4 text-indigo-500" />
-                                    <span>Core Web Vitals Impact</span>
+                                <h4 className="flex items-center gap-1.5 font-medium text-foreground">
+                                    <Zap className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                    <span>Core Web Vitals impact</span>
                                 </h4>
                                 <p className="mt-1 text-muted-foreground">
                                     The tracker script is ~1.2 KB, uses{' '}

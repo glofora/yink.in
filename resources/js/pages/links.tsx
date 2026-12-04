@@ -392,7 +392,7 @@ export default function LinksPage({
     const handleCopy = (link: LinkItem) => {
         navigator.clipboard.writeText(link.short_url);
         setCopiedId(link.id);
-        toast.success('Short link copied to clipboard!', {
+        toast.success('Short link copied to clipboard', {
             description: link.short_url,
         });
         setTimeout(() => setCopiedId(null), 2000);
@@ -431,45 +431,48 @@ export default function LinksPage({
 
     return (
         <>
-            <Head title="Links & Analytics - Manage Short URLs" />
+            <Head title="Links — yink.in" />
 
-            <div className="mx-auto w-full max-w-7xl flex-1 space-y-4 p-3 pt-4 sm:space-y-6 sm:p-6 md:p-8">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
                 {/* Header & Primary Action */}
-                <div className="flex items-center justify-between gap-3 border-b pb-3 sm:pb-5">
+                <div className="flex items-center justify-between gap-4 border-b border-border pb-4 sm:pb-5">
                     <div>
-                        <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl md:text-3xl">
-                            Links & Analytics
+                        <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                            Links
                         </h1>
-                        <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block sm:text-sm">
-                            Create, filter, edit, and track real-time analytics
-                            for your shortened URLs.
+                        <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
+                            Create, filter, and measure clicks across your short
+                            URLs
                         </p>
                     </div>
 
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="flex shrink-0 items-center gap-1.5 bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+                        className="flex h-9 shrink-0 items-center gap-2 rounded-lg bg-[var(--brand)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                     >
-                        <Plus className="h-4 w-4" />
-                        <span>Create Short Link</span>
+                        <Plus className="h-4 w-4" strokeWidth={1.5} />
+                        <span>Create short link</span>
                     </Button>
                 </div>
 
-                {/* Bitly-Style Unified Filter Bar */}
-                <div className="rounded-xl border border-border/70 bg-card p-3 shadow-2xs">
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                {/* Unified Filter Bar */}
+                <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         {/* Search Input */}
                         <form
                             onSubmit={handleSearchSubmit}
                             className="relative flex-1"
                         >
-                            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search
+                                className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <Input
                                 type="search"
-                                placeholder="Search by title, slug, destination, or tag..."
+                                placeholder="Search"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="h-9 w-full bg-background pr-9 pl-9 text-xs sm:text-sm"
+                                className="h-9 w-full bg-background pr-9 pl-9 text-sm"
                             />
                             {searchTerm && (
                                 <button
@@ -478,14 +481,13 @@ export default function LinksPage({
                                     className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                     title="Clear search"
                                 >
-                                    <X className="h-3.5 w-3.5" />
+                                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                                 </button>
                             )}
                         </form>
 
-                        {/* Filter Controls Row: Date Filter Modal, Add Filter Modal, and Analytics Trigger */}
+                        {/* Filter Controls Row */}
                         <div className="flex flex-wrap items-center gap-2">
-                            {/* Filter by date button */}
                             <Button
                                 type="button"
                                 variant="outline"
@@ -496,17 +498,19 @@ export default function LinksPage({
                                     setTempDateTo(activeDateTo || '');
                                     setIsDateModalOpen(true);
                                 }}
-                                className={`h-9 gap-1.5 text-xs ${
+                                className={`h-9 gap-1.5 rounded-lg text-xs font-medium ${
                                     isDateFilterActive
-                                        ? 'border-indigo-500 bg-indigo-50/60 font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                                        ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-ink)]'
                                         : ''
                                 }`}
                             >
-                                <Calendar className="h-3.5 w-3.5 text-indigo-500" />
+                                <Calendar
+                                    className="h-3.5 w-3.5 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>{getDateFilterButtonLabel()}</span>
                             </Button>
 
-                            {/* Add filter button */}
                             <Button
                                 type="button"
                                 variant="outline"
@@ -518,40 +522,42 @@ export default function LinksPage({
                                     setTempPerPage(String(activePerPage));
                                     setIsAddFilterModalOpen(true);
                                 }}
-                                className={`h-9 gap-1.5 text-xs ${
+                                className={`h-9 gap-1.5 rounded-lg text-xs font-medium ${
                                     extraFiltersActiveCount > 0
-                                        ? 'border-indigo-500 bg-indigo-50/60 font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
+                                        ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-ink)]'
                                         : ''
                                 }`}
                             >
-                                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                                <SlidersHorizontal
+                                    className="h-3.5 w-3.5 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>
-                                    Add filter
+                                    Filter
                                     {extraFiltersActiveCount > 0
                                         ? ` (${extraFiltersActiveCount})`
                                         : ''}
                                 </span>
                             </Button>
 
-                            {/* Analytics Trigger Near Filter */}
                             {activeTag ? (
                                 <Link
                                     href={`/analytics/tags/${encodeURIComponent(activeTag)}`}
-                                    title={`View detailed analytics for #${activeTag}`}
-                                    className="flex h-9 items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/70"
+                                    title={`View analytics for #${activeTag}`}
+                                    className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 text-xs font-medium text-[var(--brand-ink)] transition-colors duration-150 hover:bg-muted"
                                 >
-                                    <BarChart3 className="h-4 w-4" />
+                                    <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
                                     <span className="hidden sm:inline">
-                                        #{activeTag} Analytics
+                                        #{activeTag} analytics
                                     </span>
                                 </Link>
                             ) : links.data.length > 0 ? (
                                 <Link
                                     href={`/analytics/${links.data[0].id}`}
-                                    title="View analytics for recent link"
-                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground transition-colors hover:border-indigo-500/50 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400"
+                                    title="View analytics for latest link"
+                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                 >
-                                    <BarChart3 className="h-4 w-4" />
+                                    <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
                                 </Link>
                             ) : null}
                         </div>
@@ -559,8 +565,8 @@ export default function LinksPage({
 
                     {/* Active Filter Chips */}
                     {hasActiveFilters && (
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5 text-xs">
-                            <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-3 text-xs">
+                            <span className="text-xs font-medium text-muted-foreground">
                                 Filters:
                             </span>
 
@@ -582,8 +588,8 @@ export default function LinksPage({
                             )}
 
                             {isDateFilterActive && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300">
-                                    <Calendar className="h-3 w-3" />
+                                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
+                                    <Calendar className="h-3 w-3 text-muted-foreground" />
                                     <span>
                                         Date:{' '}
                                         {getDatePresetLabel(activeDatePreset)}
@@ -591,7 +597,7 @@ export default function LinksPage({
                                     <button
                                         type="button"
                                         onClick={handleClearDateFilter}
-                                        className="ml-0.5 rounded p-0.5 hover:bg-indigo-500/20"
+                                        className="ml-0.5 rounded p-0.5 hover:bg-background"
                                         title="Clear date filter"
                                     >
                                         <X className="h-3 w-3" />
@@ -619,7 +625,7 @@ export default function LinksPage({
 
                             {activeTag && (
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-medium text-[var(--brand-ink)]">
                                         <Tag className="h-3 w-3" />
                                         <span>#{activeTag}</span>
                                         <button
@@ -630,7 +636,7 @@ export default function LinksPage({
                                                     page: undefined,
                                                 })
                                             }
-                                            className="ml-0.5 rounded p-0.5 hover:bg-indigo-500/20"
+                                            className="ml-0.5 rounded p-0.5 hover:bg-background"
                                             title="Clear tag filter"
                                         >
                                             <X className="h-3 w-3" />
@@ -677,126 +683,121 @@ export default function LinksPage({
                                 variant="ghost"
                                 size="sm"
                                 onClick={handleResetAllFilters}
-                                className="ml-auto h-6 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                                className="ml-auto h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                             >
                                 <RotateCcw className="h-3 w-3" />
-                                <span>Reset all</span>
+                                <span>Reset</span>
                             </Button>
                         </div>
                     )}
                 </div>
 
-                {/* Filter-responsive Metric Summary Cards */}
-                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                    {/* 1. Total Unique Visitors */}
-                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
-                        <CardContent className="p-3 sm:p-4">
-                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
-                                <span className="truncate text-[11px] font-medium sm:text-xs">
-                                    Total Unique Visitors
+                {/* Metric Summary Cards */}
+                <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
+                            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                                <span className="truncate text-xs font-medium">
+                                    Unique visitors
                                 </span>
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 sm:h-7 sm:w-7 dark:bg-indigo-500/20 dark:text-indigo-400">
-                                    <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                </div>
+                                <Users className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.unique_visitors ?? 0)}
                             </div>
-                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                            <p className="mt-1 truncate text-xs text-muted-foreground">
                                 {hasActiveFilters
-                                    ? 'Filtered unique IPs'
-                                    : 'Distinct IP visitors'}
+                                    ? 'Filtered unique hashes'
+                                    : 'Distinct visitors'}
                             </p>
                         </CardContent>
                     </Card>
 
-                    {/* 2. Total Links */}
-                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
-                        <CardContent className="p-3 sm:p-4">
-                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
-                                <span className="truncate text-[11px] font-medium sm:text-xs">
-                                    Total Links
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
+                            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                                <span className="truncate text-xs font-medium">
+                                    Total links
                                 </span>
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 sm:h-7 sm:w-7 dark:bg-sky-500/20 dark:text-sky-400">
-                                    <Link2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                </div>
+                                <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.total_links)}
                             </div>
-                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                            <p className="mt-1 truncate text-xs text-muted-foreground">
                                 {hasActiveFilters
                                     ? 'Matching current filter'
-                                    : 'Total short links'}
+                                    : 'Shortened URLs'}
                             </p>
                         </CardContent>
                     </Card>
 
-                    {/* 3. Total Clicks */}
-                    <Card className="border-border/70 shadow-2xs transition-all hover:border-indigo-400/40">
-                        <CardContent className="p-3 sm:p-4">
-                            <div className="flex items-center justify-between gap-1 text-muted-foreground">
-                                <span className="truncate text-[11px] font-medium sm:text-xs">
-                                    Total Clicks
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
+                            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                                <span className="truncate text-xs font-medium">
+                                    Total clicks
                                 </span>
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 sm:h-7 sm:w-7 dark:bg-emerald-500/20 dark:text-emerald-400">
-                                    <MousePointerClick className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                </div>
+                                <MousePointerClick
+                                    className="h-4 w-4 shrink-0"
+                                    strokeWidth={1.5}
+                                />
                             </div>
-                            <div className="mt-1 text-base font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.total_clicks)}
                             </div>
-                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-[11px]">
+                            <p className="mt-1 truncate text-xs text-muted-foreground">
                                 {hasActiveFilters
                                     ? 'Clicks on filtered links'
-                                    : 'All-time engagements'}
+                                    : 'All-time clicks'}
                             </p>
                         </CardContent>
                     </Card>
                 </div>
 
-                {/* Active filter summary pill */}
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                {/* Result count summary */}
+                <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
                     <div>
                         Showing{' '}
-                        <span className="font-semibold text-foreground">
+                        <span className="font-medium text-foreground">
                             {links.total === 0 ? 0 : (links.from ?? 1)}
                         </span>{' '}
                         to{' '}
-                        <span className="font-semibold text-foreground">
+                        <span className="font-medium text-foreground">
                             {links.to ?? links.data.length}
                         </span>{' '}
                         of{' '}
-                        <span className="font-semibold text-foreground">
+                        <span className="font-medium text-foreground">
                             {formatNumber(links.total)}
                         </span>{' '}
-                        total links
+                        links
                     </div>
 
                     {hasActiveFilters && (
-                        <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
-                                Filters active
-                            </span>
-                        </div>
+                        <span className="text-xs font-medium text-[var(--brand-ink)]">
+                            Filters active
+                        </span>
                     )}
                 </div>
 
                 {/* Link Feed / List */}
                 <div className="space-y-3">
                     {links.data.length === 0 ? (
-                        <Card className="border-dashed p-12 text-center">
+                        <Card className="border-dashed p-12 text-center shadow-none">
                             <div className="mx-auto flex max-w-sm flex-col items-center justify-center space-y-3">
-                                <div className="rounded-full bg-muted p-3">
-                                    <Link2 className="h-6 w-6 text-muted-foreground" />
+                                <div className="rounded-lg border border-border bg-muted p-3">
+                                    <Link2
+                                        className="h-5 w-5 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                 </div>
-                                <h3 className="text-base font-semibold">
+                                <h3 className="text-base font-medium">
                                     No links found
                                 </h3>
                                 <p className="text-xs text-muted-foreground">
                                     {hasActiveFilters
-                                        ? 'No shortened links match your active filters and search criteria.'
-                                        : 'You haven’t created any shortened links yet. Click below to create your first one!'}
+                                        ? 'No shortened links match your active filters.'
+                                        : 'Create your first shortened link to start tracking clicks.'}
                                 </p>
                                 {hasActiveFilters ? (
                                     <Button
@@ -805,17 +806,17 @@ export default function LinksPage({
                                         size="sm"
                                         className="mt-2"
                                     >
-                                        <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                                        Clear all filters
+                                        <RotateCcw className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.5} />
+                                        Clear filters
                                     </Button>
                                 ) : (
                                     <Button
                                         onClick={() => setIsCreateOpen(true)}
                                         size="sm"
-                                        className="mt-2 bg-indigo-600 text-white hover:bg-indigo-700"
+                                        className="mt-2 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                     >
-                                        <Plus className="mr-1.5 h-4 w-4" />
-                                        Create Short Link
+                                        <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
+                                        Create short link
                                     </Button>
                                 )}
                             </div>
@@ -829,18 +830,16 @@ export default function LinksPage({
                             return (
                                 <Card
                                     key={link.id}
-                                    className="overflow-hidden border border-border/70 shadow-2xs transition-shadow hover:shadow-sm"
+                                    className="overflow-hidden border border-border shadow-none transition-colors duration-150 hover:bg-muted/20"
                                 >
-                                    <CardContent className="p-3.5 sm:p-5">
-                                        <div className="flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:items-center">
-                                            {/* Link Info with Thumbnail Wrapper */}
-                                            <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
-                                                {/* Destination Thumbnail Preview */}
+                                    <CardContent className="p-4 sm:p-5">
+                                        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                                            <div className="flex min-w-0 flex-1 items-start gap-3.5">
                                                 <a
                                                     href={link.original_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="group/thumb relative mt-0.5 h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs transition-all hover:border-indigo-500/50 hover:shadow-xs sm:h-16 sm:w-16 sm:rounded-xl"
+                                                    className="relative mt-0.5 h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted/30 sm:h-16 sm:w-16"
                                                     title="Open destination in new tab"
                                                 >
                                                     <LinkThumbnail
@@ -855,15 +854,13 @@ export default function LinksPage({
                                                     />
                                                 </a>
 
-                                                {/* Link Details */}
-                                                <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
-                                                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                                        <span className="text-sm font-semibold break-words text-foreground sm:text-base">
+                                                <div className="min-w-0 flex-1 space-y-1.5">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="text-sm font-medium break-words text-foreground sm:text-base">
                                                             {link.title ||
                                                                 link.display_code}
                                                         </span>
 
-                                                        {/* Status Badges */}
                                                         {!link.is_active ? (
                                                             <Badge
                                                                 variant="outline"
@@ -885,7 +882,6 @@ export default function LinksPage({
                                                         )}
                                                     </div>
 
-                                                    {/* Short URL & Copy */}
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <a
                                                             href={
@@ -893,10 +889,10 @@ export default function LinksPage({
                                                             }
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="flex items-center gap-1 font-mono text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                                            className="flex items-center gap-1 font-mono text-sm font-medium text-[var(--brand-ink)] hover:underline"
                                                         >
                                                             {link.short_url}
-                                                            <ExternalLink className="h-3 w-3" />
+                                                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                                                         </a>
 
                                                         <button
@@ -909,16 +905,15 @@ export default function LinksPage({
                                                         >
                                                             {copiedId ===
                                                             link.id ? (
-                                                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                                <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
                                                             ) : (
                                                                 <Copy className="h-3.5 w-3.5" />
                                                             )}
                                                         </button>
                                                     </div>
 
-                                                    {/* Destination URL */}
                                                     <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                                                        <span className="shrink-0 font-medium text-foreground/70">
+                                                        <span className="shrink-0">
                                                             Destination:
                                                         </span>
                                                         <a
@@ -939,17 +934,16 @@ export default function LinksPage({
                                                         </a>
                                                     </div>
 
-                                                    {/* Metadata footer */}
-                                                    <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
+                                                    <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-muted-foreground">
                                                         <span className="flex items-center gap-1">
-                                                            <Calendar className="h-3 w-3" />{' '}
+                                                            <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />{' '}
                                                             {formatDate(
                                                                 link.created_at,
                                                             )}
                                                         </span>
                                                         {link.expires_at && (
                                                             <span className="flex items-center gap-1">
-                                                                Expires:{' '}
+                                                                Expires{' '}
                                                                 {formatDate(
                                                                     link.expires_at,
                                                                 )}
@@ -957,22 +951,21 @@ export default function LinksPage({
                                                         )}
                                                     </div>
 
-                                                    {/* Link Tags */}
                                                     {link.tags &&
                                                         link.tags.length >
                                                             0 && (
-                                                            <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                                                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
                                                                 {link.tags.map(
                                                                     (tag) => (
                                                                         <div
                                                                             key={
                                                                                 tag.id
                                                                             }
-                                                                            className={`inline-flex items-center rounded-md border text-[11px] font-medium transition-all ${
+                                                                            className={`inline-flex items-center rounded-md border text-xs font-medium transition-colors duration-150 ${
                                                                                 activeTag ===
                                                                                 tag.name
-                                                                                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-2xs'
-                                                                                    : 'border-indigo-500/20 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/15 dark:bg-indigo-500/20 dark:text-indigo-400'
+                                                                                    ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                                                                                    : 'border-border bg-muted/50 text-foreground hover:bg-muted'
                                                                             }`}
                                                                         >
                                                                             <button
@@ -990,26 +983,23 @@ export default function LinksPage({
                                                                                     )
                                                                                 }
                                                                                 title={`Filter links tagged "${tag.name}"`}
-                                                                                className="inline-flex items-center gap-1 px-2 py-0.5"
+                                                                                className="inline-flex items-center gap-1 px-2 py-0.5 font-mono"
                                                                             >
-                                                                                <Tag className="h-2.5 w-2.5" />
                                                                                 <span>
-                                                                                    {
-                                                                                        tag.name
-                                                                                    }
+                                                                                    #{tag.name}
                                                                                 </span>
                                                                             </button>
                                                                             <Link
                                                                                 href={`/analytics/tags/${encodeURIComponent(tag.name)}`}
-                                                                                title={`View #${tag.name} detailed analytics`}
-                                                                                className={`border-l px-1 py-0.5 transition-colors ${
+                                                                                title={`View #${tag.name} analytics`}
+                                                                                className={`border-l px-1.5 py-0.5 transition-colors ${
                                                                                     activeTag ===
                                                                                     tag.name
-                                                                                        ? 'border-white/30 text-white hover:bg-white/20'
-                                                                                        : 'border-indigo-500/20 text-indigo-500 hover:bg-indigo-500/20'
+                                                                                        ? 'border-white/25 text-white hover:bg-white/15'
+                                                                                        : 'border-border text-muted-foreground hover:text-foreground'
                                                                                 }`}
                                                                             >
-                                                                                <BarChart3 className="h-2.5 w-2.5" />
+                                                                                <BarChart3 className="h-3 w-3" strokeWidth={1.5} />
                                                                             </Link>
                                                                         </div>
                                                                     ),
@@ -1019,33 +1009,32 @@ export default function LinksPage({
                                                 </div>
                                             </div>
 
-                                            {/* Metrics & Actions */}
-                                            <div className="flex items-center justify-between gap-3 border-t pt-3 md:justify-end md:border-t-0 md:pt-0">
-                                                {/* Click Counter Pill */}
+                                            <div className="flex items-center justify-between gap-3 border-t border-border pt-3 md:justify-end md:border-t-0 md:pt-0">
                                                 <div
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground"
-                                                    title={`${formatNumber(link.total_clicks)} total clicks recorded`}
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1 font-mono text-xs font-medium text-foreground tabular-nums"
+                                                    title={`${formatNumber(link.total_clicks)} total clicks`}
                                                 >
-                                                    <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />
+                                                    <MousePointerClick
+                                                        className="h-3.5 w-3.5 text-muted-foreground"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span>
                                                         {formatNumber(
                                                             link.total_clicks,
                                                         )}
                                                     </span>
-                                                    <span className="hidden font-normal text-muted-foreground sm:inline">
+                                                    <span className="hidden font-sans font-normal text-muted-foreground sm:inline">
                                                         clicks
                                                     </span>
                                                 </div>
 
-                                                {/* Action Buttons */}
-                                                <div className="flex items-center gap-0.5 sm:gap-1">
-                                                    {/* Dedicated View Analytics Icon */}
+                                                <div className="flex items-center gap-1">
                                                     <Link
                                                         href={`/analytics/${link.id}`}
-                                                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                                         title="View link analytics"
                                                     >
-                                                        <BarChart3 className="h-4 w-4 text-indigo-500" />
+                                                        <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
                                                     </Link>
 
                                                     <Button
@@ -1055,9 +1044,9 @@ export default function LinksPage({
                                                             handleShare(link)
                                                         }
                                                         title="Share short link"
-                                                        className="h-8 w-8 p-0 text-muted-foreground hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/30"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Share2 className="h-4 w-4" />
+                                                        <Share2 className="h-4 w-4" strokeWidth={1.5} />
                                                     </Button>
 
                                                     {Boolean(link.has_qr) && (
@@ -1067,10 +1056,10 @@ export default function LinksPage({
                                                             onClick={() =>
                                                                 setQrLink(link)
                                                             }
-                                                            title="QR Code & Download"
-                                                            className="h-8 w-8 p-0"
+                                                            title="QR code"
+                                                            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                         >
-                                                            <QrCode className="h-4 w-4" />
+                                                            <QrCode className="h-4 w-4" strokeWidth={1.5} />
                                                         </Button>
                                                     )}
 
@@ -1089,11 +1078,11 @@ export default function LinksPage({
                                                         }
                                                         className={`h-8 w-8 p-0 ${
                                                             link.is_active
-                                                                ? 'text-emerald-600 hover:text-emerald-700'
+                                                                ? 'text-[var(--positive)]'
                                                                 : 'text-muted-foreground hover:text-foreground'
                                                         }`}
                                                     >
-                                                        <Power className="h-4 w-4" />
+                                                        <Power className="h-4 w-4" strokeWidth={1.5} />
                                                     </Button>
 
                                                     <Button
@@ -1102,10 +1091,10 @@ export default function LinksPage({
                                                         onClick={() =>
                                                             setEditingLink(link)
                                                         }
-                                                        title="Edit destination"
-                                                        className="h-8 w-8 p-0"
+                                                        title="Edit link"
+                                                        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Edit2 className="h-4 w-4" />
+                                                        <Edit2 className="h-4 w-4" strokeWidth={1.5} />
                                                     </Button>
 
                                                     <Button
@@ -1119,7 +1108,7 @@ export default function LinksPage({
                                                         title="Delete link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     >
-                                                        <Trash2 className="h-4 w-4" />
+                                                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                                                     </Button>
                                                 </div>
                                             </div>
@@ -1131,38 +1120,34 @@ export default function LinksPage({
                     )}
                 </div>
 
-                {/* Enhanced Pagination Controls */}
+                {/* Pagination */}
                 {links.total > 0 && (
-                    <div className="flex flex-col items-center justify-between gap-4 border-t pt-5 sm:flex-row">
-                        {/* Status text */}
-                        <div className="text-xs text-muted-foreground">
+                    <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-5 sm:flex-row">
+                        <div className="text-xs text-muted-foreground tabular-nums">
                             Page{' '}
-                            <span className="font-semibold text-foreground">
+                            <span className="font-medium text-foreground">
                                 {links.current_page}
                             </span>{' '}
                             of{' '}
-                            <span className="font-semibold text-foreground">
+                            <span className="font-medium text-foreground">
                                 {links.last_page}
                             </span>{' '}
                             ({links.total}{' '}
-                            {links.total === 1 ? 'item' : 'total items'})
+                            {links.total === 1 ? 'link' : 'links'})
                         </div>
 
-                        {/* Page navigation buttons */}
                         <div className="flex flex-wrap items-center gap-1.5">
-                            {/* First page button */}
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handlePageChange(1)}
                                 disabled={links.current_page <= 1}
                                 className="h-8 w-8 p-0"
-                                title="First Page"
+                                title="First page"
                             >
-                                <ChevronsLeft className="h-4 w-4" />
+                                <ChevronsLeft className="h-4 w-4" strokeWidth={1.5} />
                             </Button>
 
-                            {/* Previous button */}
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -1171,13 +1156,12 @@ export default function LinksPage({
                                 }
                                 disabled={links.current_page <= 1}
                                 className="h-8 gap-1 px-2.5 text-xs"
-                                title="Previous Page"
+                                title="Previous page"
                             >
-                                <ChevronLeft className="h-3.5 w-3.5" />
+                                <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                                 <span className="hidden sm:inline">Prev</span>
                             </Button>
 
-                            {/* Numbered Page Buttons */}
                             <div className="flex items-center gap-1">
                                 {paginationPages.map((page, index) => {
                                     if (page === '...') {
@@ -1207,9 +1191,9 @@ export default function LinksPage({
                                             onClick={() =>
                                                 handlePageChange(pageNum)
                                             }
-                                            className={`h-8 min-w-[32px] px-2 text-xs font-medium transition-all ${
+                                            className={`h-8 min-w-8 px-2 font-mono text-xs font-medium tabular-nums transition-colors duration-150 ${
                                                 isCurrent
-                                                    ? 'bg-indigo-600 text-white shadow-xs hover:bg-indigo-700'
+                                                    ? 'bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]'
                                                     : 'hover:bg-muted'
                                             }`}
                                         >
@@ -1219,7 +1203,6 @@ export default function LinksPage({
                                 })}
                             </div>
 
-                            {/* Next button */}
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -1228,13 +1211,12 @@ export default function LinksPage({
                                 }
                                 disabled={links.current_page >= links.last_page}
                                 className="h-8 gap-1 px-2.5 text-xs"
-                                title="Next Page"
+                                title="Next page"
                             >
                                 <span className="hidden sm:inline">Next</span>
-                                <ChevronRight className="h-3.5 w-3.5" />
+                                <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </Button>
 
-                            {/* Last page button */}
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -1243,9 +1225,9 @@ export default function LinksPage({
                                 }
                                 disabled={links.current_page >= links.last_page}
                                 className="h-8 w-8 p-0"
-                                title="Last Page"
+                                title="Last page"
                             >
-                                <ChevronsRight className="h-4 w-4" />
+                                <ChevronsRight className="h-4 w-4" strokeWidth={1.5} />
                             </Button>
                         </div>
                     </div>
@@ -1283,21 +1265,20 @@ export default function LinksPage({
             <Dialog open={isDateModalOpen} onOpenChange={setIsDateModalOpen}>
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-                            <Calendar className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                            Filter by Date
+                        <DialogTitle className="flex items-center gap-2 text-base font-medium text-foreground">
+                            <Calendar className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            Filter by date
                         </DialogTitle>
                         <DialogDescription className="text-xs text-muted-foreground">
-                            Filter shortened links by quick presets, choose a
-                            calendar date, or select a custom range.
+                            Filter links by preset window, single date, or custom
+                            range
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-4 py-2">
-                        {/* Quick Presets */}
                         <div>
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Quick Presets
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Quick presets
                             </label>
                             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 {[
@@ -1316,10 +1297,10 @@ export default function LinksPage({
                                             setTempDateFrom('');
                                             setTempDateTo('');
                                         }}
-                                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                                             tempDatePreset === preset.id
-                                                ? 'border-indigo-600 bg-indigo-50 font-semibold text-indigo-700 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
-                                                : 'border-border/70 bg-card text-foreground hover:bg-muted/60'
+                                                ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-ink)]'
+                                                : 'border-border bg-card text-foreground hover:bg-muted/60'
                                         }`}
                                     >
                                         {preset.label}
@@ -1328,10 +1309,9 @@ export default function LinksPage({
                             </div>
                         </div>
 
-                        {/* Calendar Picker for Particular Day */}
-                        <div className="border-t border-border/60 pt-3">
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Pick a Particular Day
+                        <div className="border-t border-border pt-3">
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Specific day
                             </label>
                             <div className="mt-2">
                                 <Input
@@ -1355,15 +1335,14 @@ export default function LinksPage({
                             </div>
                         </div>
 
-                        {/* Custom Date Range */}
-                        <div className="border-t border-border/60 pt-3">
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Or Custom Date Range
+                        <div className="border-t border-border pt-3">
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Custom range
                             </label>
-                            <div className="mt-2 grid grid-cols-2 gap-2.5">
+                            <div className="mt-2 grid grid-cols-2 gap-3">
                                 <div>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        From date
+                                    <span className="text-xs text-muted-foreground">
+                                        From
                                     </span>
                                     <Input
                                         type="date"
@@ -1376,8 +1355,8 @@ export default function LinksPage({
                                     />
                                 </div>
                                 <div>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        To date
+                                    <span className="text-xs text-muted-foreground">
+                                        To
                                     </span>
                                     <Input
                                         type="date"
@@ -1393,7 +1372,7 @@ export default function LinksPage({
                         </div>
                     </div>
 
-                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 sm:justify-between">
+                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border pt-3 sm:justify-between">
                         <div>
                             {(tempDatePreset || tempDateFrom || tempDateTo) && (
                                 <Button
@@ -1421,7 +1400,7 @@ export default function LinksPage({
                                 type="button"
                                 size="sm"
                                 onClick={handleApplyDateFilter}
-                                className="h-8 bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+                                className="h-8 rounded-md bg-[var(--brand)] text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                             >
                                 Apply
                             </Button>
@@ -1437,21 +1416,19 @@ export default function LinksPage({
             >
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-                            <SlidersHorizontal className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                            Filter Options
+                        <DialogTitle className="flex items-center gap-2 text-base font-medium text-foreground">
+                            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            Filter options
                         </DialogTitle>
                         <DialogDescription className="text-xs text-muted-foreground">
-                            Filter by link status, tags, sort ordering, and
-                            items per page.
+                            Filter by link status, tag, sort order, and page size
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-4 py-2">
-                        {/* Status Option */}
                         <div>
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Link Status
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Link status
                             </label>
                             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                                 {[
@@ -1465,7 +1442,7 @@ export default function LinksPage({
                                         id: 'active',
                                         label: 'Active',
                                         count: tabCounts.active,
-                                        color: 'bg-emerald-500',
+                                        color: 'bg-[var(--positive)]',
                                     },
                                     {
                                         id: 'paused',
@@ -1477,7 +1454,7 @@ export default function LinksPage({
                                         id: 'expired',
                                         label: 'Expired',
                                         count: tabCounts.expired,
-                                        color: 'bg-rose-500',
+                                        color: 'bg-[var(--negative)]',
                                     },
                                 ].map((s) => (
                                     <button
@@ -1486,19 +1463,19 @@ export default function LinksPage({
                                         onClick={() =>
                                             setTempStatus(s.id as any)
                                         }
-                                        className={`flex flex-col items-start rounded-lg border p-2 text-left transition-all ${
+                                        className={`flex flex-col items-start rounded-lg border p-2.5 text-left transition-colors duration-150 ${
                                             tempStatus === s.id
-                                                ? 'border-indigo-600 bg-indigo-50 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50'
-                                                : 'border-border/70 bg-card hover:bg-muted/60'
+                                                ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-ink)]'
+                                                : 'border-border bg-card hover:bg-muted/60'
                                         }`}
                                     >
-                                        <div className="flex items-center gap-1.5 text-xs font-semibold">
+                                        <div className="flex items-center gap-1.5 text-xs font-medium">
                                             <span
                                                 className={`h-2 w-2 rounded-full ${s.color}`}
                                             />
                                             <span>{s.label}</span>
                                         </div>
-                                        <span className="mt-0.5 text-[10px] text-muted-foreground">
+                                        <span className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
                                             {s.count} links
                                         </span>
                                     </button>
@@ -1506,11 +1483,10 @@ export default function LinksPage({
                             </div>
                         </div>
 
-                        {/* Tag Option */}
                         {filterableTags.length > 0 && (
-                            <div className="border-t border-border/60 pt-3">
-                                <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Filter by Tag
+                            <div className="border-t border-border pt-3">
+                                <label className="text-xs font-medium text-muted-foreground">
+                                    Tag
                                 </label>
                                 <div className="mt-2">
                                     <Select
@@ -1519,11 +1495,11 @@ export default function LinksPage({
                                     >
                                         <SelectTrigger className="h-9 w-full text-xs">
                                             <Tag className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                                            <SelectValue placeholder="All Tags" />
+                                            <SelectValue placeholder="All tags" />
                                         </SelectTrigger>
                                         <SelectContent className="max-h-56">
                                             <SelectItem value="all">
-                                                All Tags ({tabCounts.all})
+                                                All tags ({tabCounts.all})
                                             </SelectItem>
                                             {filterableTags.map((t) => (
                                                 <SelectItem
@@ -1532,7 +1508,7 @@ export default function LinksPage({
                                                 >
                                                     <div className="flex w-full items-center justify-between gap-3">
                                                         <span>#{t.name}</span>
-                                                        <span className="text-[10px] text-muted-foreground">
+                                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                                             ({t.links_count})
                                                         </span>
                                                     </div>
@@ -1544,10 +1520,9 @@ export default function LinksPage({
                             </div>
                         )}
 
-                        {/* Sort Order */}
-                        <div className="border-t border-border/60 pt-3">
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Sort Order
+                        <div className="border-t border-border pt-3">
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Sort order
                             </label>
                             <div className="mt-2">
                                 <Select
@@ -1582,10 +1557,9 @@ export default function LinksPage({
                             </div>
                         </div>
 
-                        {/* Links Per Page */}
-                        <div className="border-t border-border/60 pt-3">
-                            <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Links Per Page
+                        <div className="border-t border-border pt-3">
+                            <label className="text-xs font-medium text-muted-foreground">
+                                Links per page
                             </label>
                             <div className="mt-2 grid grid-cols-4 gap-2">
                                 {['10', '25', '50', '100'].map((num) => (
@@ -1593,20 +1567,20 @@ export default function LinksPage({
                                         key={num}
                                         type="button"
                                         onClick={() => setTempPerPage(num)}
-                                        className={`rounded-lg border py-2 text-center text-xs font-medium transition-all ${
+                                        className={`rounded-lg border py-2 text-center text-xs font-medium tabular-nums transition-colors duration-150 ${
                                             tempPerPage === num
-                                                ? 'border-indigo-600 bg-indigo-50 font-semibold text-indigo-700 shadow-2xs dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-300'
-                                                : 'border-border/70 bg-card text-foreground hover:bg-muted/60'
+                                                ? 'border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand-ink)]'
+                                                : 'border-border bg-card text-foreground hover:bg-muted/60'
                                         }`}
                                     >
-                                        {num} / page
+                                        {num}
                                     </button>
                                 ))}
                             </div>
                         </div>
                     </div>
 
-                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 sm:justify-between">
+                    <DialogFooter className="flex items-center justify-between gap-2 border-t border-border pt-3 sm:justify-between">
                         <div>
                             {(tempStatus !== 'all' ||
                                 tempTag !== 'all' ||
@@ -1637,7 +1611,7 @@ export default function LinksPage({
                                 type="button"
                                 size="sm"
                                 onClick={handleApplyAddFilter}
-                                className="h-8 bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700"
+                                className="h-8 rounded-md bg-[var(--brand)] text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                             >
                                 Apply
                             </Button>

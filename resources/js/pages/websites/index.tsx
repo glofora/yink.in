@@ -37,7 +37,6 @@ import {
     Eye,
     Users,
     Clock,
-    Sparkles,
     ShieldCheck,
     BookOpen,
 } from 'lucide-react';
@@ -137,24 +136,18 @@ export default function WebsitesIndexPage({
 
     return (
         <>
-            <Head title="Web Analytics & Telemetry - Yink.in" />
+            <Head title="Web analytics — yink.in" />
 
-            <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
                 {/* Header Toolbar */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
                     <div>
-                        <div className="flex items-center gap-2">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-                                <BarChart3 className="h-5 w-5" />
-                            </div>
-                            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                                Web Analytics & Telemetry
-                            </h1>
-                        </div>
-                        <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                            Embed privacy-friendly analytics on any website,
-                            inspect live traffic, and monitor audience
-                            telemetry.
+                        <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                            Web analytics
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Embed cookie-free telemetry on any domain and
+                            inspect live traffic.
                         </p>
                     </div>
 
@@ -163,104 +156,104 @@ export default function WebsitesIndexPage({
                             type="button"
                             variant="outline"
                             onClick={() => setIsHelpOpen(true)}
-                            className="gap-2 border-border"
+                            className="h-9 gap-2 border-border text-sm font-medium"
                         >
-                            <BookOpen className="h-4 w-4 text-indigo-500" />
-                            <span>Setup Guide</span>
+                            <BookOpen className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <span>Setup guide</span>
                         </Button>
 
                         <Button
                             type="button"
                             onClick={() => setIsCreateOpen(true)}
-                            className="gap-2 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
+                            className="h-9 gap-2 rounded-lg bg-[var(--brand)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                         >
-                            <Plus className="h-4 w-4" />
-                            <span>Register Website</span>
+                            <Plus className="h-4 w-4" strokeWidth={1.5} />
+                            <span>Register website</span>
                         </Button>
                     </div>
                 </div>
 
                 {/* 4 Summary Metric Cards */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Tracked Domains
+                                    Tracked domains
                                 </span>
-                                <Globe className="h-4 w-4 text-indigo-500" />
+                                <Globe className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(totalWebsites)}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground tabular-nums">
                                 {activeWebsites} active tracking
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Total Pageviews
+                                    Total pageviews
                                 </span>
-                                <Eye className="h-4 w-4 text-indigo-500" />
+                                <Eye className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(totalPageviews)}
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 All-time telemetry events
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Today's Pageviews
+                                    Today&apos;s pageviews
                                 </span>
-                                <Activity className="h-4 w-4 text-emerald-500" />
+                                <Activity className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(todayPageviews)}
                             </div>
-                            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                            <span className="text-xs text-[var(--positive)]">
                                 Recorded since midnight
                             </span>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-2xs">
+                    <Card className="border-border shadow-none">
                         <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Privacy Guarantee
+                                    Privacy mode
                                 </span>
-                                <ShieldCheck className="h-4 w-4 text-cyan-500" />
+                                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-2 text-base font-bold text-foreground sm:text-lg">
-                                Zero-Cookie
+                            <div className="mt-2 text-lg font-medium text-foreground">
+                                Zero-cookie
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
-                                GDPR & PECR compliant
+                            <span className="text-xs text-muted-foreground">
+                                GDPR &amp; PECR compliant
                             </span>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Filter and Search Bar */}
-                <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1">
-                        <Search className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
                         <Input
                             type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Filter by name or domain (e.g. al-suhail.ae)..."
-                            className="h-9 pl-9 text-xs sm:text-sm"
+                            placeholder="Search domains"
+                            className="h-9 pl-9 text-sm"
                         />
                     </div>
                 </div>
@@ -268,28 +261,27 @@ export default function WebsitesIndexPage({
                 {/* Websites List */}
                 <div className="space-y-3">
                     {filteredWebsites.length === 0 ? (
-                        <Card className="border-dashed border-border/80 p-8 text-center sm:p-12">
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20">
-                                <Globe className="h-6 w-6" />
+                        <Card className="border-dashed border-border p-8 text-center shadow-none sm:p-12">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                                <Globe className="h-5 w-5" strokeWidth={1.5} />
                             </div>
-                            <h3 className="mt-4 text-sm font-bold text-foreground sm:text-base">
+                            <h3 className="mt-4 text-base font-medium text-foreground">
                                 {websites.length === 0
                                     ? 'No tracked websites registered yet'
-                                    : 'No websites match your filter'}
+                                    : 'No websites match your search'}
                             </h3>
                             <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                                Register your website to get a lightweight
-                                telemetry snippet and inspect live visitor
-                                activity.
+                                Register your website to get the ~1.5 KB
+                                telemetry snippet and view live traffic.
                             </p>
                             {websites.length === 0 && (
                                 <Button
                                     type="button"
                                     onClick={() => setIsCreateOpen(true)}
-                                    className="mt-4 gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
+                                    className="mt-4 gap-1.5 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                 >
-                                    <Plus className="h-4 w-4" />
-                                    <span>Register First Website</span>
+                                    <Plus className="h-4 w-4" strokeWidth={1.5} />
+                                    <span>Register website</span>
                                 </Button>
                             )}
                         </Card>
@@ -297,19 +289,17 @@ export default function WebsitesIndexPage({
                         filteredWebsites.map((website) => (
                             <Card
                                 key={website.id}
-                                className="group border-border/70 shadow-2xs transition-all hover:border-indigo-500/40 hover:shadow-xs"
+                                className="border-border shadow-none transition-colors duration-150 hover:bg-muted/20"
                             >
                                 <CardContent className="p-4 sm:p-5">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                         {/* Website Identity */}
                                         <div className="min-w-0 flex-1 space-y-1.5">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20">
-                                                    <Globe className="h-4 w-4" />
-                                                </div>
+                                                <Globe className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
                                                 <Link
                                                     href={`/websites/${website.id}/analytics`}
-                                                    className="truncate text-sm font-bold text-foreground hover:text-indigo-600 sm:text-base dark:hover:text-indigo-400"
+                                                    className="truncate text-sm font-medium text-foreground transition-colors duration-150 hover:text-[var(--brand-ink)] sm:text-base"
                                                 >
                                                     {website.name}
                                                 </Link>
@@ -321,8 +311,8 @@ export default function WebsitesIndexPage({
                                                     }
                                                     className={
                                                         website.is_active
-                                                            ? 'bg-emerald-500/10 text-[11px] text-emerald-600 dark:text-emerald-400'
-                                                            : 'bg-amber-500/10 text-[11px] text-amber-600'
+                                                            ? 'bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400'
+                                                            : 'bg-amber-500/10 text-xs text-amber-600'
                                                     }
                                                 >
                                                     {website.is_active
@@ -336,25 +326,25 @@ export default function WebsitesIndexPage({
                                                     href={`https://${website.domain}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 font-mono font-medium text-foreground/80 hover:text-indigo-600 dark:hover:text-indigo-400"
+                                                    className="inline-flex items-center gap-1 font-mono font-medium text-foreground/80 transition-colors hover:text-[var(--brand-ink)]"
                                                 >
                                                     <span>
                                                         {website.domain}
                                                     </span>
-                                                    <ExternalLink className="h-3 w-3" />
+                                                    <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
                                                 </a>
-                                                <span>•</span>
+                                                <span>·</span>
                                                 <span className="flex items-center gap-1">
-                                                    <Clock className="h-3 w-3" />
+                                                    <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
                                                     Last hit:{' '}
-                                                    <strong className="font-semibold text-foreground">
+                                                    <span className="font-medium text-foreground">
                                                         {
                                                             website.last_activity_at
                                                         }
-                                                    </strong>
+                                                    </span>
                                                 </span>
                                                 {website.last_pathname && (
-                                                    <span className="hidden font-mono text-[11px] text-muted-foreground/80 md:inline">
+                                                    <span className="hidden font-mono text-xs text-muted-foreground md:inline">
                                                         ({website.last_pathname}
                                                         )
                                                     </span>
@@ -362,13 +352,12 @@ export default function WebsitesIndexPage({
                                             </div>
                                         </div>
 
-                                        {/* Metrics Pill & Action Buttons */}
+                                        {/* Metrics & Action Buttons */}
                                         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                                            {/* Quick metrics */}
-                                            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-1.5 text-xs">
-                                                <div className="flex items-center gap-1">
-                                                    <Eye className="h-3.5 w-3.5 text-indigo-500" />
-                                                    <span className="font-semibold text-foreground">
+                                            <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs">
+                                                <div className="flex items-center gap-1.5 tabular-nums">
+                                                    <Eye className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                    <span className="font-mono font-medium text-foreground">
                                                         {formatNumber(
                                                             website.total_pageviews ||
                                                                 0,
@@ -379,9 +368,9 @@ export default function WebsitesIndexPage({
                                                     </span>
                                                 </div>
                                                 <div className="h-3 w-px bg-border" />
-                                                <div className="flex items-center gap-1">
-                                                    <Users className="h-3.5 w-3.5 text-cyan-500" />
-                                                    <span className="font-semibold text-foreground">
+                                                <div className="flex items-center gap-1.5 tabular-nums">
+                                                    <Users className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                    <span className="font-mono font-medium text-foreground">
                                                         {formatNumber(
                                                             website.unique_visitors ||
                                                                 0,
@@ -393,7 +382,6 @@ export default function WebsitesIndexPage({
                                                 </div>
                                             </div>
 
-                                            {/* Action Buttons */}
                                             <div className="flex items-center gap-1.5">
                                                 <Button
                                                     type="button"
@@ -407,7 +395,7 @@ export default function WebsitesIndexPage({
                                                     className="h-8 gap-1.5 text-xs"
                                                     title="View install script snippet"
                                                 >
-                                                    <Code className="h-3.5 w-3.5 text-indigo-500" />
+                                                    <Code className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                                                     <span className="hidden sm:inline">
                                                         Script
                                                     </span>
@@ -419,9 +407,9 @@ export default function WebsitesIndexPage({
                                                     <Button
                                                         type="button"
                                                         size="sm"
-                                                        className="h-8 gap-1.5 bg-indigo-600 text-xs text-white hover:bg-indigo-700"
+                                                        className="h-8 gap-1.5 rounded-md bg-[var(--brand)] text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                                                     >
-                                                        <BarChart3 className="h-3.5 w-3.5" />
+                                                        <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.5} />
                                                         <span>Analytics</span>
                                                     </Button>
                                                 </Link>
@@ -443,7 +431,8 @@ export default function WebsitesIndexPage({
                                                     }
                                                 >
                                                     <Power
-                                                        className={`h-4 w-4 ${website.is_active ? 'text-emerald-500' : 'text-muted-foreground'}`}
+                                                        className={`h-4 w-4 ${website.is_active ? 'text-[var(--positive)]' : 'text-muted-foreground'}`}
+                                                        strokeWidth={1.5}
                                                     />
                                                 </Button>
 
@@ -473,8 +462,8 @@ export default function WebsitesIndexPage({
 
             {/* Create Website Modal */}
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-                <DialogContent className="w-full max-w-[calc(100vw-2rem)] overflow-hidden p-5 sm:max-w-md sm:p-6">
-                    <form onSubmit={handleCreateWebsite} className="space-y-4">
+                <DialogContent className="max-h-[90vh] w-full max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto p-5 sm:max-w-md sm:p-6">
+                    <form onSubmit={handleCreateWebsite} className="space-y-4 px-0.5">
                         <DialogHeader className="pr-6 text-left">
                             <DialogTitle className="flex items-center gap-2 text-base font-bold sm:text-lg">
                                 <Globe className="h-5 w-5 text-indigo-500" />
@@ -553,7 +542,7 @@ export default function WebsitesIndexPage({
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="bg-indigo-600 text-white hover:bg-indigo-700"
+                                className="bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                             >
                                 {processing
                                     ? 'Registering...'

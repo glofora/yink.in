@@ -17,7 +17,7 @@ import {
     ExternalLink,
     CheckCircle2,
     ShieldCheck,
-    Sparkles,
+    Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -65,14 +65,14 @@ export function TrackerScriptModal({
     const handleCopySnippet = () => {
         void navigator.clipboard.writeText(snippetHtml);
         setCopiedSnippet(true);
-        toast.success('Tracker script snippet copied to clipboard!');
+        toast.success('Tracker script snippet copied to clipboard');
         setTimeout(() => setCopiedSnippet(false), 2000);
     };
 
     const handleCopyToken = () => {
         void navigator.clipboard.writeText(website.tracking_token);
         setCopiedToken(true);
-        toast.success('Tracking token copied to clipboard!');
+        toast.success('Tracking token copied to clipboard');
         setTimeout(() => setCopiedToken(false), 2000);
     };
 
@@ -196,10 +196,10 @@ export function TrackerScriptModal({
                             </span>
                         </div>
                         <div className="flex items-start gap-2 text-xs">
-                            <Sparkles className="h-4 w-4 shrink-0 text-indigo-500" />
+                            <Zap className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
                             <span className="text-muted-foreground">
-                                <strong className="text-foreground">
-                                    Ultra-Lightweight (~1.2 KB):
+                                <strong className="font-medium text-foreground">
+                                    Ultra-lightweight (~1.2 KB):
                                 </strong>{' '}
                                 Non-blocking asynchronous loading with automatic
                                 SPA routing support.

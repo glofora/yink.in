@@ -203,21 +203,19 @@ export default function AdminLimitRequests({
 
             <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pt-6 md:p-8">
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 border-b pb-2 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="flex items-center gap-2.5">
-                            <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
-                                <FileCheck className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                                Limit Extension Requests
+                            <h1 className="text-2xl font-medium tracking-tight">
+                                Limit extension requests
                             </h1>
                             <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                <Shield className="mr-1 inline h-3 w-3" />
-                                Administration
+                                <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                Admin
                             </Badge>
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Review, approve, or reject quota increase requests
-                            submitted by clients.
+                            Review, approve, or reject quota increase requests.
                         </p>
                     </div>
 

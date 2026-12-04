@@ -28,10 +28,3 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // API Keys redirect for settings sub-navigation
     Route::redirect('settings/api-keys', '/api-keys');
 });
-
-Route::get('.well-known/passkey-endpoints', function () {
-    return response()->json([
-        'enroll' => route('security.edit'),
-        'manage' => route('security.edit'),
-    ]);
-})->name('well-known.passkeys');

@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import {
     Link as LinkIcon,
-    Sparkles,
     CheckCircle2,
     XCircle,
     Loader2,
@@ -193,8 +192,8 @@ export function ShortenModal({
             onSuccess: () => {
                 toast.success(
                     data.generate_qr
-                        ? 'Short link & QR code generated successfully!'
-                        : 'Short link generated successfully!',
+                        ? 'Short link and QR code generated'
+                        : 'Short link generated',
                 );
                 reset();
                 onClose();
@@ -228,9 +227,9 @@ export function ShortenModal({
         >
             <DialogContent className="max-h-[90vh] w-full max-w-lg overflow-x-hidden overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-                        <Sparkles className="h-5 w-5 text-indigo-500" />
-                        Create New Short Link
+                    <DialogTitle className="flex items-center gap-2 text-lg font-medium">
+                        <LinkIcon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                        Create short link
                     </DialogTitle>
                     <DialogDescription>
                         Generate a fast, trackable short link with custom slug,
@@ -240,7 +239,7 @@ export function ShortenModal({
 
                 <form
                     onSubmit={handleSubmit}
-                    className="w-full max-w-full min-w-0 space-y-4 overflow-hidden py-2"
+                    className="w-full max-w-full min-w-0 space-y-4 px-0.5 py-2"
                 >
                     {/* User Quota Indicator */}
                     {userLimits && userLimits.daily_limit !== null && (
@@ -493,9 +492,9 @@ export function ShortenModal({
                             )}
                         </div>
                         <div className="min-w-0 flex-1 overflow-hidden">
-                            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                <Eye className="h-3 w-3 shrink-0" /> Live Short
-                                URL Preview
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                <Eye className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} /> Live
+                                short URL preview
                             </div>
                             <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
                                 {previewShortUrl}
@@ -532,7 +531,7 @@ export function ShortenModal({
                                 slugStatus.available === false ||
                                 (userLimits ? !userLimits.can_create : false)
                             }
-                            className="bg-indigo-600 text-white hover:bg-indigo-700"
+                            className="bg-[var(--brand)] text-white shadow-xs hover:bg-[var(--brand-hover)]"
                         >
                             {processing ? (
                                 <>

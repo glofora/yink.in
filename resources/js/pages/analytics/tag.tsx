@@ -35,7 +35,6 @@ import {
     Smartphone,
     Monitor,
     Tablet,
-    Bot,
     Calendar,
     Share2,
     TrendingUp,
@@ -50,7 +49,6 @@ import {
     Tag,
     Link2,
     BarChart3,
-    Sparkles,
 } from 'lucide-react';
 import type {
     LinkItem,
@@ -94,36 +92,36 @@ interface TagAnalyticsProps {
 
 const DEVICE_COLORS: Record<string, string> = {
     Desktop: '#4f46e5',
-    Mobile: '#06b6d4',
-    Tablet: '#f59e0b',
-    Bot: '#6b7280',
+    Mobile: '#0284c7',
+    Tablet: '#737373',
+    Bot: '#a3a3a3',
 };
 
 const CHANNEL_COLORS: Record<string, { bg: string; text: string; icon: any }> =
     {
         Social: {
-            bg: 'bg-pink-500/10 dark:bg-pink-500/20',
-            text: 'text-pink-600 dark:text-pink-400 border-pink-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Share2,
         },
         Search: {
-            bg: 'bg-emerald-500/10 dark:bg-emerald-500/20',
-            text: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Search,
         },
         Direct: {
-            bg: 'bg-blue-500/10 dark:bg-blue-500/20',
-            text: 'text-blue-600 dark:text-blue-400 border-blue-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Radio,
         },
         Email: {
-            bg: 'bg-amber-500/10 dark:bg-amber-500/20',
-            text: 'text-amber-600 dark:text-amber-400 border-amber-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Mail,
         },
         Referral: {
-            bg: 'bg-purple-500/10 dark:bg-purple-500/20',
-            text: 'text-purple-600 dark:text-purple-400 border-purple-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Compass,
         },
     };
@@ -152,7 +150,7 @@ export default function TagAnalyticsPage({
     const handleCopy = (link: LinkItem) => {
         void navigator.clipboard.writeText(link.short_url);
         setCopiedId(link.id);
-        toast.success('Short link copied to clipboard!');
+        toast.success('Short link copied to clipboard');
         setTimeout(() => setCopiedId(null), 2000);
     };
 
@@ -171,7 +169,7 @@ export default function TagAnalyticsPage({
     const hasAnyClicks = metrics.total_clicks > 0;
 
     return (
-        <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
             <Head title={`#${tag.name} Tag Analytics - Yink.in`} />
 
             {/* Top Navigation & Header */}
@@ -190,18 +188,18 @@ export default function TagAnalyticsPage({
                             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
                                 <Tag className="h-5 w-5" />
                             </div>
-                            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
                                 #{tag.name}
                             </h1>
                         </div>
                         <Badge
                             variant="secondary"
-                            className="bg-indigo-500/10 font-semibold text-indigo-600 dark:text-indigo-400"
+                            className="bg-muted font-medium text-foreground"
                         >
-                            Tag Analytics
+                            Tag analytics
                         </Badge>
-                        <Badge variant="outline" className="text-xs">
-                            {tagged_links.length} Short Links
+                        <Badge variant="outline" className="font-mono text-xs tabular-nums">
+                            {tagged_links.length} links
                         </Badge>
                     </div>
                 </div>
@@ -209,45 +207,45 @@ export default function TagAnalyticsPage({
                 <div className="flex flex-wrap items-center gap-2">
                     <Link
                         href={`/links?tag=${encodeURIComponent(tag.name)}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Link2 className="h-3.5 w-3.5" />
-                        <span>Filter in Links List</span>
+                        <Link2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                        <span>Filter in links</span>
                     </Link>
 
                     <a
                         href={`/analytics/tags/${encodeURIComponent(tag.name)}/export`}
                         download
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Download className="h-3.5 w-3.5" />
+                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                         <span>Export CSV</span>
                     </a>
                 </div>
             </div>
 
-            {/* Timeframe Selector Pill Tabs */}
-            <div className="flex items-center justify-between border-b border-border/70 pb-3">
+            {/* Timeframe Selector Tabs */}
+            <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Calendar className="h-4 w-4" />
-                    <span>Timeframe:</span>
+                    <Calendar className="h-4 w-4" strokeWidth={1.5} />
+                    <span>Timeframe</span>
                 </div>
-                <div className="inline-flex rounded-lg border border-border/70 bg-muted/40 p-1">
+                <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
                     {(['24h', '7d', '30d', 'all'] as const).map((tf) => (
                         <button
                             key={tf}
                             type="button"
                             onClick={() => handleTimeframeChange(tf)}
-                            className={`rounded-md px-3 py-1 text-xs font-semibold transition-all ${
+                            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors duration-150 ${
                                 timeframe === tf
-                                    ? 'bg-background text-foreground shadow-2xs'
+                                    ? 'bg-background text-foreground shadow-xs'
                                     : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
-                            {tf === '24h' && '24 Hours'}
-                            {tf === '7d' && '7 Days'}
-                            {tf === '30d' && '30 Days'}
-                            {tf === 'all' && 'All Time'}
+                            {tf === '24h' && '24 hours'}
+                            {tf === '7d' && '7 days'}
+                            {tf === '30d' && '30 days'}
+                            {tf === 'all' && 'All time'}
                         </button>
                     ))}
                 </div>
@@ -255,76 +253,72 @@ export default function TagAnalyticsPage({
 
             {/* Top 4 Key Performance Metric Cards */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                {/* 1. Total Clicks */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardContent className="p-4 sm:p-5">
                         <div className="flex items-center justify-between text-muted-foreground">
                             <span className="text-xs font-medium">
-                                Total Clicks
+                                Total clicks
                             </span>
-                            <MousePointerClick className="h-4 w-4 text-emerald-500" />
+                            <MousePointerClick className="h-4 w-4" strokeWidth={1.5} />
                         </div>
-                        <div className="mt-2 text-2xl font-extrabold text-foreground sm:text-3xl">
+                        <div className="mt-2 text-2xl font-medium text-foreground tabular-nums sm:text-[1.75rem]">
                             {formatNumber(metrics.total_clicks)}
                         </div>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                            Across all {tagged_links.length} tagged links
+                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                            Across {tagged_links.length} tagged links
                         </p>
                     </CardContent>
                 </Card>
 
-                {/* 2. Unique Visitors */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardContent className="p-4 sm:p-5">
                         <div className="flex items-center justify-between text-muted-foreground">
                             <span className="text-xs font-medium">
-                                Unique Visitors
+                                Unique visitors
                             </span>
-                            <Users className="h-4 w-4 text-indigo-500" />
+                            <Users className="h-4 w-4" strokeWidth={1.5} />
                         </div>
-                        <div className="mt-2 text-2xl font-extrabold text-foreground sm:text-3xl">
+                        <div className="mt-2 text-2xl font-medium text-foreground tabular-nums sm:text-[1.75rem]">
                             {formatNumber(metrics.unique_visitors)}
                         </div>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                            Distinct IP engagements
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            Distinct IP hashes
                         </p>
                     </CardContent>
                 </Card>
 
-                {/* 3. Total Tagged Links */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardContent className="p-4 sm:p-5">
                         <div className="flex items-center justify-between text-muted-foreground">
                             <span className="text-xs font-medium">
-                                Tagged Links
+                                Tagged links
                             </span>
-                            <Link2 className="h-4 w-4 text-sky-500" />
+                            <Link2 className="h-4 w-4" strokeWidth={1.5} />
                         </div>
-                        <div className="mt-2 text-2xl font-extrabold text-foreground sm:text-3xl">
+                        <div className="mt-2 text-2xl font-medium text-foreground tabular-nums sm:text-[1.75rem]">
                             {formatNumber(tagged_links.length)}
                         </div>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                            Short links assigned #{tag.name}
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            Assigned #{tag.name}
                         </p>
                     </CardContent>
                 </Card>
 
-                {/* 4. Top Country / Top Channel */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardContent className="p-4 sm:p-5">
                         <div className="flex items-center justify-between text-muted-foreground">
                             <span className="text-xs font-medium">
-                                Top Country
+                                Top country
                             </span>
-                            <Globe className="h-4 w-4 text-amber-500" />
+                            <Globe className="h-4 w-4" strokeWidth={1.5} />
                         </div>
-                        <div className="mt-2 truncate text-xl font-extrabold text-foreground sm:text-2xl">
+                        <div className="mt-2 truncate text-xl font-medium text-foreground sm:text-2xl">
                             {metrics.top_country ? (
                                 <span className="inline-flex items-center gap-2">
                                     <CountryFlag
                                         code={metrics.top_country.code}
                                         name={metrics.top_country.name}
-                                        className="h-4.5 w-6.5 shrink-0 rounded-[2px] object-cover shadow-2xs"
+                                        className="h-4 w-6 shrink-0 rounded-xs object-cover"
                                     />
                                     <span>{metrics.top_country.name}</span>
                                 </span>
@@ -332,9 +326,9 @@ export default function TagAnalyticsPage({
                                 '—'
                             )}
                         </div>
-                        <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                        <p className="mt-1 truncate text-xs text-muted-foreground tabular-nums">
                             {metrics.top_country
-                                ? `${formatNumber(metrics.top_country.count)} scans/clicks`
+                                ? `${formatNumber(metrics.top_country.count)} clicks`
                                 : 'No country data yet'}
                         </p>
                     </CardContent>
@@ -646,7 +640,7 @@ export default function TagAnalyticsPage({
                                             </div>
                                             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                 <div
-                                                    className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                                                    className="h-full rounded-full bg-[var(--brand)]"
                                                     style={{
                                                         width: `${Math.min(100, Math.max(2, ch.percentage))}%`,
                                                     }}
@@ -661,11 +655,11 @@ export default function TagAnalyticsPage({
                 </Card>
 
                 {/* Top Referrers */}
-                <Card className="border-border/70 shadow-2xs">
+                <Card className="border-border shadow-none">
                     <CardHeader className="pb-3">
-                        <CardTitle className="flex items-center gap-2 text-base font-bold">
-                            <Compass className="h-4 w-4 text-purple-500" />
-                            Top Referrers
+                        <CardTitle className="flex items-center gap-2 text-base font-medium">
+                            <Compass className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            Top referrers
                         </CardTitle>
                         <CardDescription className="text-xs">
                             Websites and platforms driving visitors to these
@@ -685,18 +679,18 @@ export default function TagAnalyticsPage({
                                             <span className="truncate font-medium text-foreground">
                                                 {ref.domain}
                                             </span>
-                                            <div className="flex items-center gap-2 text-muted-foreground">
+                                            <div className="flex items-center gap-2 font-mono text-muted-foreground tabular-nums">
                                                 <span>
                                                     {formatNumber(ref.count)}
                                                 </span>
-                                                <span className="font-semibold text-foreground">
+                                                <span className="font-medium text-foreground">
                                                     {ref.percentage}%
                                                 </span>
                                             </div>
                                         </div>
                                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                             <div
-                                                className="h-full rounded-full bg-purple-600 transition-all duration-300"
+                                                className="h-full rounded-full bg-[var(--brand)]"
                                                 style={{
                                                     width: `${Math.min(100, Math.max(2, ref.percentage))}%`,
                                                 }}

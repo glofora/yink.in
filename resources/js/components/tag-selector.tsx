@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Tag, X, Check, Plus, Sparkles, ChevronDown } from 'lucide-react';
+import { Tag, X, Check, Plus, ChevronDown } from 'lucide-react';
 import type { TagItem } from '@/types';
 
 interface TagSelectorProps {
@@ -164,9 +164,9 @@ export function TagSelector({
                         inputRef.current?.focus();
                     }
                 }}
-                className={`flex min-h-[42px] w-full cursor-text flex-wrap items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-sm transition-all ${
+                className={`flex min-h-10 w-full cursor-text flex-wrap items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-sm transition-colors duration-150 ${
                     isOpen
-                        ? 'border-indigo-500 ring-2 ring-indigo-500/20'
+                        ? 'border-[var(--brand)] ring-2 ring-[var(--brand)]/15'
                         : 'border-input hover:border-muted-foreground/40'
                 } ${disabled ? 'pointer-events-none cursor-not-allowed opacity-50' : ''}`}
             >
@@ -174,10 +174,10 @@ export function TagSelector({
                 {selectedTags.map((tag) => (
                     <span
                         key={tag}
-                        className="inline-flex animate-in items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-xs font-medium text-foreground transition-colors duration-150 fade-in-50"
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                     >
-                        <Tag className="h-2.5 w-2.5 shrink-0 text-indigo-500" />
-                        <span className="max-w-[140px] truncate">{tag}</span>
+                        <Tag className="h-3 w-3 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                        <span className="max-w-36 truncate">{tag}</span>
                         <button
                             type="button"
                             onClick={(e) => {
@@ -195,12 +195,12 @@ export function TagSelector({
                 {/* Auto-tag Domain Ghost Preview if no tags are selected */}
                 {selectedTags.length === 0 && autoDomain && !inputValue && (
                     <span
-                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-indigo-400/50 bg-indigo-50/50 px-2 py-0.5 text-xs text-indigo-600 select-none dark:bg-indigo-950/20 dark:text-indigo-400"
+                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground select-none"
                         title="Auto-tagging will apply this domain tag on save"
                     >
-                        <Sparkles className="h-3 w-3 shrink-0 text-amber-500" />
+                        <Tag className="h-3 w-3 shrink-0" strokeWidth={1.5} />
                         <span>
-                            Auto: <strong>{autoDomain}</strong>
+                            Auto: <strong className="font-medium text-foreground">{autoDomain}</strong>
                         </span>
                     </span>
                 )}
@@ -296,11 +296,11 @@ export function TagSelector({
                                 className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors hover:bg-muted/70"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                                    <Tag className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
                                     <span className="font-medium text-foreground">
                                         {autoDomain}
                                     </span>
-                                    <span className="py-0.2 rounded bg-indigo-500/10 px-1.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                                         Domain
                                     </span>
                                 </div>
@@ -310,8 +310,8 @@ export function TagSelector({
 
                     {/* Header for Existing Tags */}
                     {filteredTags.length > 0 && (
-                        <div className="px-2.5 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                            {cleanInput ? 'Matching Tags' : 'Existing Tags'}
+                        <div className="px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                            {cleanInput ? 'Matching tags' : 'Existing tags'}
                         </div>
                     )}
 

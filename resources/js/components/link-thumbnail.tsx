@@ -40,7 +40,7 @@ export function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
                 alt={title || domain || 'Preview'}
                 loading="lazy"
                 onError={() => setImgError(true)}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
+                className="h-full w-full object-cover"
             />
         );
     }
@@ -53,15 +53,15 @@ export function LinkThumbnail({ url, ogImage, title }: LinkThumbnailProps) {
                     alt={domain}
                     loading="lazy"
                     onError={() => setFaviconError(true)}
-                    className="h-7 w-7 rounded-sm object-contain transition-transform duration-200 group-hover/thumb:scale-110 sm:h-8 sm:w-8"
+                    className="h-7 w-7 rounded-sm object-contain sm:h-8 sm:w-8"
                 />
             </div>
         );
     }
 
     return (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500">
-            <Globe className="h-7 w-7 transition-transform duration-200 group-hover/thumb:scale-110 sm:h-8 sm:w-8" />
+        <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
+            <Globe className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.5} />
         </div>
     );
 }

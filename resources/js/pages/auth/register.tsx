@@ -12,19 +12,31 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import GoogleAuthButton from '@/components/google-auth-button';
 import { ArrowRight, Check } from 'lucide-react';
 
 type Props = {
     passwordRules: string;
+    googleEnabled?: boolean;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({
+    passwordRules,
+    googleEnabled = true,
+}: Props) {
     const [password, setPassword] = useState('');
     const [passwordConfirmation, setPasswordConfirmation] = useState('');
 
     return (
         <>
             <Head title="Create account" />
+
+            {googleEnabled && (
+                <GoogleAuthButton
+                    label="Sign up with Google"
+                    separator="Or sign up with email"
+                />
+            )}
 
             <Form
                 {...store.form()}
@@ -50,8 +62,8 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Jane Doe"
-                                    className="h-11 rounded-xl"
+                                    placeholder="Your name"
+                                    className="h-10 rounded-lg"
                                 />
                                 <InputError
                                     message={errors.name}
@@ -74,7 +86,7 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="email"
                                     name="email"
                                     placeholder="name@company.com"
-                                    className="h-11 rounded-xl"
+                                    className="h-10 rounded-lg"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -92,9 +104,9 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Create a strong password"
+                                    placeholder="At least 8 characters"
                                     passwordrules={passwordRules}
-                                    className="h-11 rounded-xl"
+                                    className="h-10 rounded-lg"
                                     value={password}
                                     onChange={(e) =>
                                         setPassword(e.target.value)
@@ -125,7 +137,7 @@ export default function Register({ passwordRules }: Props) {
                                     name="password_confirmation"
                                     placeholder="Re-enter password"
                                     passwordrules={passwordRules}
-                                    className="h-11 rounded-xl"
+                                    className="h-10 rounded-lg"
                                     value={passwordConfirmation}
                                     onChange={(e) =>
                                         setPasswordConfirmation(e.target.value)
@@ -145,19 +157,9 @@ export default function Register({ passwordRules }: Props) {
                                 />
                             </div>
 
-                            <div className="pt-1 pb-1">
-                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                                    <span>
-                                        Free forever • Unlimited links • No
-                                        credit card required
-                                    </span>
-                                </div>
-                            </div>
-
                             <Button
                                 type="submit"
-                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
+                                className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                                 tabIndex={5}
                                 disabled={processing}
                                 data-test="register-user-button"
@@ -166,8 +168,8 @@ export default function Register({ passwordRules }: Props) {
                                     <Spinner />
                                 ) : (
                                     <>
-                                        Create Free Account
-                                        <ArrowRight className="h-4 w-4" />
+                                        Create account
+                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                                     </>
                                 )}
                             </Button>
@@ -177,7 +179,7 @@ export default function Register({ passwordRules }: Props) {
                             Already have an account?{' '}
                             <TextLink
                                 href={login()}
-                                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                className="font-medium text-[var(--brand-ink)] hover:underline"
                                 tabIndex={6}
                             >
                                 Log in
@@ -193,5 +195,5 @@ export default function Register({ passwordRules }: Props) {
 Register.layout = {
     title: 'Create your account',
     description:
-        'Join yink.in to generate fast, trackable short URLs and QR codes',
+        'Shorten URLs, generate QR codes, and track traffic without cookies',
 };

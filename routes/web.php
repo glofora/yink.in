@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminClientController;
 use App\Http\Controllers\Admin\AdminLimitRequestController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\QrCodeController;
@@ -42,6 +43,12 @@ Route::get('/privacy-policy', function () {
 Route::get('/terms-and-conditions', function () {
     return Inertia\Inertia::render('legal/terms-and-conditions');
 })->name('terms');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+    Route::post('/auth/google/token', [GoogleAuthController::class, 'token'])->name('auth.google.token');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // 1) Home / Dashboard: Quick Link & QR Generator, Stats, Shortcuts, Recent Activity

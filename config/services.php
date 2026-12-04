@@ -40,4 +40,14 @@ return [
         'endpoint' => env('GSEND_ENDPOINT', 'https://gsend.glofora.com/api/v1/send-mail'),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        'auth_uri' => env('GOOGLE_AUTH_URI', 'https://accounts.google.com/o/oauth2/auth'),
+        'token_uri' => env('GOOGLE_TOKEN_URI', 'https://oauth2.googleapis.com/token'),
+        'userinfo_uri' => env('GOOGLE_USERINFO_URI', 'https://openidconnect.googleapis.com/v1/userinfo'),
+        'tokeninfo_uri' => env('GOOGLE_TOKENINFO_URI', 'https://oauth2.googleapis.com/tokeninfo'),
+    ],
+
 ];

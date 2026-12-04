@@ -11,15 +11,20 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/passkey-verify';
+import GoogleAuthButton from '@/components/google-auth-button';
 import { ArrowRight, Lock, Check, AlertCircle } from 'lucide-react';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    googleEnabled?: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    googleEnabled = true,
+}: Props) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
@@ -29,7 +34,12 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Log in" />
 
-            <PasskeyVerify />
+            {googleEnabled && (
+                <GoogleAuthButton
+                    label="Continue with Google"
+                    separator="Or continue with email"
+                />
+            )}
 
             <Form
                 {...store.form()}
@@ -55,7 +65,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={1}
                                     autoComplete="email"
                                     placeholder="name@company.com"
-                                    className="h-11 rounded-xl"
+                                    className="h-10 rounded-lg"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     onKeyUp={(e) =>
@@ -63,11 +73,10 @@ export default function Login({ status, canResetPassword }: Props) {
                                     }
                                 />
                                 {email.length > 0 && !isEmailValid && (
-                                    <p className="flex items-center gap-1.5 pt-0.5 text-[11px] text-amber-600 dark:text-amber-400">
+                                    <p className="flex items-center gap-1.5 pt-0.5 text-xs text-amber-600 dark:text-amber-400">
                                         <AlertCircle className="size-3.5 shrink-0" />
                                         <span>
-                                            Please enter a valid email address
-                                            (e.g. name@domain.com)
+                                            Enter a valid email address
                                         </span>
                                     </p>
                                 )}
@@ -85,7 +94,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+                                            className="text-xs text-[var(--brand-ink)] hover:underline"
                                             tabIndex={5}
                                         >
                                             Forgot password?
@@ -98,8 +107,8 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Enter your password"
-                                    className="h-11 rounded-xl"
+                                    placeholder="Password"
+                                    className="h-10 rounded-lg"
                                     value={password}
                                     onChange={(e) =>
                                         setPassword(e.target.value)
@@ -109,19 +118,18 @@ export default function Login({ status, canResetPassword }: Props) {
                                     }
                                 />
                                 {password.length > 0 && password.length < 8 && (
-                                    <p className="flex items-center gap-1.5 pt-0.5 text-[11px] text-amber-600 dark:text-amber-400">
+                                    <p className="flex items-center gap-1.5 pt-0.5 text-xs text-amber-600 dark:text-amber-400">
                                         <AlertCircle className="size-3.5 shrink-0" />
-                                        <span>
-                                            Minimum 8 characters required (
-                                            {password.length}/8 entered)
+                                        <span className="tabular-nums">
+                                            Minimum 8 characters ({password.length}/8)
                                         </span>
                                     </p>
                                 )}
                                 {password.length >= 8 && (
-                                    <p className="flex items-center gap-1.5 pt-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+                                    <p className="flex items-center gap-1.5 pt-0.5 text-xs text-emerald-600 dark:text-emerald-400">
                                         <Check className="size-3.5 shrink-0" />
                                         <span>
-                                            Password length requirement met
+                                            Minimum length met
                                         </span>
                                     </p>
                                 )}
@@ -133,7 +141,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     id="remember"
                                     name="remember"
                                     tabIndex={3}
-                                    className="rounded-md border-input data-[state=checked]:border-indigo-600 data-[state=checked]:bg-indigo-600"
+                                    className="rounded-sm border-input data-[state=checked]:border-[var(--brand)] data-[state=checked]:bg-[var(--brand)]"
                                 />
                                 <Label
                                     htmlFor="remember"
@@ -145,7 +153,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
+                                className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
@@ -154,21 +162,21 @@ export default function Login({ status, canResetPassword }: Props) {
                                     <Spinner />
                                 ) : (
                                     <>
-                                        Sign in to yink.in
-                                        <ArrowRight className="h-4 w-4" />
+                                        Sign in
+                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                                     </>
                                 )}
                             </Button>
                         </div>
 
                         <div className="pt-1 text-center text-xs text-muted-foreground">
-                            Don't have an account?{' '}
+                            No account yet?{' '}
                             <TextLink
                                 href={register()}
-                                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                className="font-medium text-[var(--brand-ink)] hover:underline"
                                 tabIndex={5}
                             >
-                                Sign up for free
+                                Create an account
                             </TextLink>
                         </div>
                     </>
@@ -176,7 +184,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
                     {status}
                 </div>
             )}
@@ -185,7 +193,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Welcome back',
-    description:
-        'Log in to manage your short links and access detailed analytics',
+    title: 'Sign in to yink.in',
+    description: 'Manage short links, QR codes, and website analytics',
 };

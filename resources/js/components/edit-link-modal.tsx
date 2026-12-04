@@ -172,7 +172,7 @@ export function EditLinkModal({
 
                 <form
                     onSubmit={handleSubmit}
-                    className="w-full max-w-full min-w-0 space-y-4 overflow-hidden py-2"
+                    className="w-full max-w-full min-w-0 space-y-4 px-0.5 py-2"
                 >
                     <div className="min-w-0 space-y-1.5">
                         <Label htmlFor={urlId} className="text-sm font-medium">

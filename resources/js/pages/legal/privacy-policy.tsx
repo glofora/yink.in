@@ -1,8 +1,7 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '@/components/public-shell';
-import { Badge } from '@/components/ui/badge';
 
 export default function PrivacyPolicy() {
     const lastUpdated = 'November 2026';
@@ -18,39 +17,30 @@ export default function PrivacyPolicy() {
                 <link rel="canonical" href="https://yink.in/privacy-policy" />
             </Head>
 
-            <div className="flex min-h-screen flex-col bg-background text-foreground selection:bg-indigo-500 selection:text-white">
+            <div className="flex min-h-screen flex-col bg-[var(--ink-bg)] text-[var(--ink-fg)] selection:bg-[var(--brand)] selection:text-white">
                 <PublicHeader />
 
                 <main className="flex-1 py-12 md:py-16">
-                    <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 lg:px-8">
-                        <div className="space-y-4 border-b border-border/60 pb-8">
+                    <div className="mx-auto max-w-3xl space-y-8 px-4 sm:px-6 lg:px-8">
+                        <div className="space-y-4 border-b border-[var(--ink-border)] pb-8">
                             <Link
                                 href="/"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-fg)]"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>Back to Home</span>
+                                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <span>Back to home</span>
                             </Link>
 
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Badge
-                                    variant="outline"
-                                    className="gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400"
-                                >
-                                    <ShieldCheck className="h-3.5 w-3.5" />
-                                    Privacy &amp; Data Protection
-                                </Badge>
-                                <span className="text-xs text-muted-foreground">
-                                    Last updated: {lastUpdated}
-                                </span>
+                            <div className="text-xs font-mono text-[var(--ink-muted)]">
+                                Privacy &amp; data protection · Updated {lastUpdated}
                             </div>
 
-                            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                            <h1 className="text-3xl font-medium tracking-tight text-[var(--ink-fg)] sm:text-4xl">
                                 Privacy Policy
                             </h1>
-                            <p className="text-sm leading-relaxed text-muted-foreground">
+                            <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                                 Your privacy is core to how{' '}
-                                <strong>yink.in</strong> is engineered. This
+                                <strong className="font-medium text-[var(--ink-fg)]">yink.in</strong> is engineered. This
                                 Privacy Policy explains how we collect, process,
                                 and safeguard information across our URL
                                 shortener, dynamic QR code engine, tag
@@ -59,9 +49,9 @@ export default function PrivacyPolicy() {
                             </p>
                         </div>
 
-                        <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
+                        <div className="space-y-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
                             <section className="space-y-2.5">
-                                <h2 className="text-lg font-bold text-foreground">
+                                <h2 className="text-lg font-medium text-[var(--ink-fg)]">
                                     1. Information We Collect
                                 </h2>
                                 <p>
@@ -77,7 +67,7 @@ export default function PrivacyPolicy() {
                                         When you register for an account, we
                                         store your name, email address, securely
                                         hashed password, and optional two-factor
-                                        authentication or passkey credentials.
+                                        authentication credentials.
                                     </li>
                                     <li>
                                         <strong className="text-foreground">
@@ -110,7 +100,7 @@ export default function PrivacyPolicy() {
                             </section>
 
                             <section className="space-y-2.5">
-                                <h2 className="text-lg font-bold text-foreground">
+                                <h2 className="text-lg font-medium text-[var(--ink-fg)]">
                                     2. Cookie-Free Analytics &amp; No Raw IP
                                     Storage
                                 </h2>
@@ -141,7 +131,7 @@ export default function PrivacyPolicy() {
                             </section>
 
                             <section className="space-y-2.5">
-                                <h2 className="text-lg font-bold text-foreground">
+                                <h2 className="text-lg font-medium text-[var(--ink-fg)]">
                                     3. How We Use Information
                                 </h2>
                                 <ul className="list-disc space-y-1.5 pl-5">
@@ -175,7 +165,7 @@ export default function PrivacyPolicy() {
                             </section>
 
                             <section className="space-y-2.5">
-                                <h2 className="text-lg font-bold text-foreground">
+                                <h2 className="text-lg font-medium text-[var(--ink-fg)]">
                                     4. Essential Session Cookies
                                 </h2>
                                 <p>
@@ -189,7 +179,7 @@ export default function PrivacyPolicy() {
                             </section>
 
                             <section className="space-y-2.5">
-                                <h2 className="text-lg font-bold text-foreground">
+                                <h2 className="text-lg font-medium text-[var(--ink-fg)]">
                                     5. Data Retention, Export &amp; Your Rights
                                 </h2>
                                 <p>
@@ -203,8 +193,8 @@ export default function PrivacyPolicy() {
                                 </p>
                             </section>
 
-                            <section className="space-y-2.5 rounded-xl border border-border/70 bg-card p-5">
-                                <h2 className="text-base font-bold text-foreground">
+                            <section className="space-y-2.5 rounded-xl border border-[var(--ink-border)] bg-[var(--ink-card)] p-5">
+                                <h2 className="text-base font-medium text-[var(--ink-fg)]">
                                     6. Contact Us
                                 </h2>
                                 <p>
@@ -215,9 +205,9 @@ export default function PrivacyPolicy() {
                                 <p className="pt-1">
                                     <a
                                         href="mailto:info@glofora.com"
-                                        className="inline-flex items-center gap-2 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                        className="inline-flex items-center gap-2 font-medium text-[var(--brand-ink)] hover:underline"
                                     >
-                                        <Mail className="h-4 w-4" />
+                                        <Mail className="h-4 w-4" strokeWidth={1.5} />
                                         <span>info@glofora.com</span>
                                     </a>
                                 </p>

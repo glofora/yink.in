@@ -702,47 +702,51 @@ export function WorldMap({
             </div>
 
             {/* Country Open Volume Breakdown - Strictly Top 9 Countries */}
-            <div className="space-y-3 rounded-xl border border-border/50 bg-background/30 p-4">
-                <div className="flex items-center justify-between text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                    <span>Country Volume Breakdown (Top 9)</span>
-                    <span className="font-mono text-[11px] font-semibold">
-                        {totalClicks.toLocaleString()} total {unitLabel}
+            <div className="space-y-3 rounded-xl border border-border bg-card/40 p-4">
+                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                    <span>Top countries</span>
+                    <span className="font-mono text-xs font-medium tabular-nums">
+                        {totalClicks.toLocaleString()} {unitLabel}
                     </span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {topNineCountries.map((c) => (
+                    {topNineCountries.map((c, idx) => (
                         <button
                             key={c.code}
                             type="button"
                             onClick={() => focusCountry(c.code)}
-                            className="group relative flex flex-col justify-between overflow-hidden rounded-lg border border-border/40 bg-card/40 p-3 text-left transition-all hover:border-indigo-500/50 hover:bg-indigo-500/5"
+                            className="group relative flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-card p-3 text-left transition-colors duration-150 hover:bg-muted/40"
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex min-w-0 items-center gap-2.5">
                                     <CountryFlag
                                         code={c.code}
                                         name={c.name}
-                                        className="h-4 w-6 shrink-0 rounded-[2px] object-cover shadow-xs"
+                                        className="h-4 w-6 shrink-0 rounded-xs object-cover"
                                     />
                                     <span className="truncate text-sm font-medium text-foreground">
                                         {c.name}
                                     </span>
                                 </div>
-                                <span className="shrink-0 font-mono text-xs font-bold text-indigo-400">
+                                <span className="shrink-0 font-mono text-xs font-medium text-[var(--brand-ink)] tabular-nums">
                                     {c.percentage}%
                                 </span>
                             </div>
 
                             <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
-                                <span className="font-mono font-semibold text-foreground/90">
+                                <span className="font-mono font-medium text-foreground/90 tabular-nums">
                                     {c.count.toLocaleString()} {unitLabel}
                                 </span>
                             </div>
 
                             {/* Volume progress bar */}
-                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary/80">
+                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
                                 <div
-                                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-400 transition-all duration-500"
+                                    className={
+                                        idx === 0
+                                            ? 'h-full rounded-full bg-[var(--brand)]'
+                                            : 'h-full rounded-full bg-muted-foreground/45'
+                                    }
                                     style={{
                                         width: `${Math.max(4, c.percentage)}%`,
                                     }}

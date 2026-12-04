@@ -12,20 +12,19 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Verify Email" />
 
             <div className="flex flex-col items-center space-y-4 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600">
-                    <Mail className="h-6 w-6" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                    <Mail className="h-5 w-5" strokeWidth={1.5} />
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    Thanks for signing up! We've sent a verification link to
-                    your email address. If you didn't receive it, click below
-                    and we'll gladly send you another.
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                    We sent a verification link to your email address. If it did
+                    not arrive, request another below.
                 </p>
 
                 {status === 'verification-link-sent' && (
-                    <div className="w-full rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <div className="w-full rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
                         A new verification link has been sent to your email
-                        address.
+                        address
                     </div>
                 )}
 
@@ -35,14 +34,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:bg-indigo-700"
+                                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]"
                             >
                                 {processing ? (
                                     <Spinner />
                                 ) : (
                                     <>
-                                        Resend Verification Email
-                                        <ArrowRight className="h-4 w-4" />
+                                        Resend verification email
+                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                                     </>
                                 )}
                             </Button>

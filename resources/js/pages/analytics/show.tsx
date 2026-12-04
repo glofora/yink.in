@@ -36,7 +36,7 @@ import {
     Smartphone,
     Monitor,
     Tablet,
-    Bot,
+    Cpu,
     QrCode,
     Calendar,
     Share2,
@@ -93,65 +93,54 @@ interface AnalyticsProps {
 }
 
 const DEVICE_COLORS: Record<string, string> = {
-    Desktop: '#4f46e5', // indigo-600
-    Mobile: '#06b6d4', // cyan-500
-    Tablet: '#f59e0b', // amber-500
-    Bot: '#6b7280', // gray-500
+    Desktop: '#4f46e5',
+    Mobile: '#0284c7',
+    Tablet: '#737373',
+    Bot: '#a3a3a3',
 };
 
 const CHANNEL_COLORS: Record<string, { bg: string; text: string; icon: any }> =
     {
         Social: {
-            bg: 'bg-pink-500/10 dark:bg-pink-500/20',
-            text: 'text-pink-600 dark:text-pink-400 border-pink-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Share2,
         },
         Search: {
-            bg: 'bg-emerald-500/10 dark:bg-emerald-500/20',
-            text: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Search,
         },
         Direct: {
-            bg: 'bg-blue-500/10 dark:bg-blue-500/20',
-            text: 'text-blue-600 dark:text-blue-400 border-blue-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Radio,
         },
         Email: {
-            bg: 'bg-amber-500/10 dark:bg-amber-500/20',
-            text: 'text-amber-600 dark:text-amber-400 border-amber-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Mail,
         },
         Referral: {
-            bg: 'bg-purple-500/10 dark:bg-purple-500/20',
-            text: 'text-purple-600 dark:text-purple-400 border-purple-500/30',
+            bg: 'bg-muted',
+            text: 'text-foreground border-border',
             icon: Compass,
         },
     };
-
-const PALETTE = [
-    '#4f46e5',
-    '#06b6d4',
-    '#10b981',
-    '#f59e0b',
-    '#ec4899',
-    '#8b5cf6',
-    '#3b82f6',
-    '#14b8a6',
-];
 
 function getDeviceIcon(deviceType: string) {
     switch (deviceType?.toLowerCase()) {
         case 'mobile':
             return (
-                <Smartphone className="h-3.5 w-3.5 shrink-0 text-cyan-500" />
+                <Smartphone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
             );
         case 'tablet':
-            return <Tablet className="h-3.5 w-3.5 shrink-0 text-amber-500" />;
+            return <Tablet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
         case 'bot':
-            return <Bot className="h-3.5 w-3.5 shrink-0 text-gray-500" />;
+            return <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
         case 'desktop':
         default:
-            return <Monitor className="h-3.5 w-3.5 shrink-0 text-indigo-500" />;
+            return <Monitor className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
     }
 }
 
@@ -182,7 +171,7 @@ export default function AnalyticsShow({
     const handleCopy = () => {
         navigator.clipboard.writeText(link.short_url);
         setCopied(true);
-        toast.success('Short URL copied to clipboard!');
+        toast.success('Short URL copied to clipboard');
         setTimeout(() => setCopied(false), 2000);
     };
 
@@ -231,12 +220,12 @@ export default function AnalyticsShow({
                             </Badge>
                         </div>
 
-                        <h1 className="flex flex-wrap items-center gap-2 pt-1 text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
+                        <h1 className="flex flex-wrap items-center gap-2 pt-1 text-2xl font-medium tracking-tight text-foreground md:text-3xl">
                             <span>{link.title || link.display_code}</span>
                         </h1>
 
                         <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-muted-foreground">
-                            <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                            <div className="flex items-center gap-1.5 font-mono text-sm font-medium text-[var(--brand-ink)]">
                                 <span>{link.short_url}</span>
                                 <button
                                     type="button"
@@ -245,14 +234,14 @@ export default function AnalyticsShow({
                                     title="Copy short link"
                                 >
                                     {copied ? (
-                                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                        <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
                                     ) : (
                                         <Copy className="h-3.5 w-3.5" />
                                     )}
                                 </button>
                             </div>
 
-                            <span>•</span>
+                            <span>·</span>
 
                             <a
                                 href={link.original_url}
@@ -267,17 +256,14 @@ export default function AnalyticsShow({
                                 <ExternalLink className="h-3 w-3 shrink-0" />
                             </a>
 
-                            <span>•</span>
+                            <span>·</span>
 
                             <span className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" /> Created{' '}
+                                <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} /> Created{' '}
                                 {formatDate(link.created_at)}
                             </span>
 
-                            {/* Action Buttons placed right after Created Date */}
-                            {/* Hidden on mobile, Button 2 (QR Code) hidden based on has_qr logic */}
                             <div className="hidden items-center gap-1.5 pl-1 sm:inline-flex">
-                                {/* Button 1: Export CSV */}
                                 <a
                                     href={`/analytics/${link.id}/export`}
                                     download
@@ -286,42 +272,40 @@ export default function AnalyticsShow({
                                         variant="outline"
                                         size="sm"
                                         className="h-7 gap-1 px-2.5 text-xs font-medium"
-                                        title="Download complete click analytics stream as CSV"
+                                        title="Export click stream as CSV"
                                     >
-                                        <Download className="h-3.5 w-3.5 text-emerald-500" />
+                                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                                         <span>Export CSV</span>
                                     </Button>
                                 </a>
 
-                                {/* Button 2: QR Code (Conditional based on has_qr logic) */}
                                 {Boolean(link.has_qr) && (
                                     <Button
                                         variant="outline"
                                         size="sm"
                                         onClick={() => setIsQrOpen(true)}
                                         className="h-7 gap-1 px-2.5 text-xs font-medium"
-                                        title="View & Download QR Code"
+                                        title="View and download QR code"
                                     >
-                                        <QrCode className="h-3.5 w-3.5 text-indigo-500" />
-                                        <span>QR Code</span>
+                                        <QrCode className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                        <span>QR code</span>
                                     </Button>
                                 )}
 
-                                {/* Button 3: Share Link */}
                                 <Button
                                     variant="default"
                                     size="sm"
                                     onClick={handleShare}
-                                    className="h-7 gap-1 bg-indigo-600 px-2.5 text-xs font-medium text-white hover:bg-indigo-700"
+                                    className="h-7 gap-1 rounded-md bg-[var(--brand)] px-2.5 text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                                     title="Share short link"
                                 >
                                     {copied ? (
-                                        <Check className="h-3.5 w-3.5" />
+                                        <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
                                     ) : (
-                                        <Share2 className="h-3.5 w-3.5" />
+                                        <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                                     )}
                                     <span>
-                                        {copied ? 'Copied' : 'Share Link'}
+                                        {copied ? 'Copied' : 'Share'}
                                     </span>
                                 </Button>
                             </div>
@@ -331,25 +315,25 @@ export default function AnalyticsShow({
 
                 {/* Timeframe Selector */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        <TrendingUp className="h-4 w-4 text-indigo-500" />
-                        Performance Window
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <TrendingUp className="h-4 w-4" strokeWidth={1.5} />
+                        <span>Performance window</span>
                     </div>
 
-                    <div className="inline-flex rounded-lg border bg-muted/50 p-1 shadow-2xs">
+                    <div className="inline-flex rounded-lg border border-border bg-muted/50 p-1">
                         {(
                             [
-                                { key: '24h', label: 'Last 24 Hours' },
-                                { key: '7d', label: 'Last 7 Days' },
-                                { key: '30d', label: 'Last 30 Days' },
-                                { key: 'all', label: 'All Time' },
+                                { key: '24h', label: 'Last 24 hours' },
+                                { key: '7d', label: 'Last 7 days' },
+                                { key: '30d', label: 'Last 30 days' },
+                                { key: 'all', label: 'All time' },
                             ] as const
                         ).map((item) => (
                             <button
                                 key={item.key}
                                 type="button"
                                 onClick={() => handleTimeframeChange(item.key)}
-                                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+                                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
                                     timeframe === item.key
                                         ? 'bg-background text-foreground shadow-xs'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -670,7 +654,7 @@ export default function AnalyticsShow({
                                                 </div>
                                                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                                                     <div
-                                                        className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                                                        className="h-full rounded-full bg-[var(--brand)]"
                                                         style={{
                                                             width: `${Math.max(4, ch.percentage)}%`,
                                                         }}
@@ -868,7 +852,7 @@ export default function AnalyticsShow({
                                             </div>
                                             <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                                                 <div
-                                                    className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                                                    className="h-full rounded-full bg-[var(--brand)]"
                                                     style={{
                                                         width: `${Math.max(3, ref.percentage)}%`,
                                                     }}
@@ -934,12 +918,12 @@ export default function AnalyticsShow({
                                         ))}
                                     </div>
 
-                                    {/* Top Cities Pills */}
+                                    {/* Top Cities */}
                                     {cities.length > 0 && (
-                                        <div className="border-t pt-2">
-                                            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                                <MapPin className="h-3.5 w-3.5 text-rose-500" />
-                                                Top Metros / Cities
+                                        <div className="border-t pt-3">
+                                            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                                <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                Top cities
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {cities.map((city) => (
@@ -953,10 +937,10 @@ export default function AnalyticsShow({
                                                                 city.country_code
                                                             }
                                                             name={city.city}
-                                                            className="h-3 w-4.5 shrink-0 rounded-[2px] object-cover"
+                                                            className="h-3 w-4 shrink-0 rounded-xs object-cover"
                                                         />
                                                         <span>{city.city}</span>
-                                                        <span className="font-mono text-[10px] text-muted-foreground">
+                                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                                             ({city.count})
                                                         </span>
                                                     </Badge>
@@ -971,23 +955,23 @@ export default function AnalyticsShow({
                 </div>
 
                 {/* Devices, Browsers, OS & Languages 4-Col Grid */}
-                <Card className="shadow-xs">
+                <Card className="border-border shadow-none">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                            <Monitor className="h-4 w-4 text-blue-500" />
-                            Devices, Browsers, OS & Languages
+                        <CardTitle className="flex items-center gap-2 text-base font-medium">
+                            <Monitor className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            Devices, browsers, OS &amp; languages
                         </CardTitle>
                         <CardDescription className="text-xs">
-                            Technical hardware, platform versions, and language
-                            demographics
+                            Client hardware, platform versions, and language
+                            distribution
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                             {/* Device Type Split */}
                             <div className="flex flex-col items-center">
-                                <div className="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Device Type Split
+                                <div className="mb-1 text-xs font-medium text-muted-foreground">
+                                    Device split
                                 </div>
                                 <div className="h-44 w-full max-w-[180px]">
                                     {devices.length === 0 ? (
@@ -1032,13 +1016,13 @@ export default function AnalyticsShow({
                                                                 payload[0]
                                                                     .payload as DeviceItem;
                                                             return (
-                                                                <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md">
-                                                                    <div className="font-bold">
+                                                                <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-sm">
+                                                                    <div className="font-medium">
                                                                         {
                                                                             item.name
                                                                         }
                                                                     </div>
-                                                                    <div>
+                                                                    <div className="font-mono tabular-nums">
                                                                         {
                                                                             item.count
                                                                         }{' '}
@@ -1072,22 +1056,22 @@ export default function AnalyticsShow({
                                                         '#6366f1',
                                                 }}
                                             />
-                                            <span className="text-[11px] text-muted-foreground">
+                                            <span className="text-xs text-muted-foreground tabular-nums">
                                                 {d.name}:{' '}
-                                                <strong className="text-foreground">
+                                                <span className="font-medium text-foreground">
                                                     {d.percentage}%
-                                                </strong>
+                                                </span>
                                             </span>
                                         </div>
                                     ))}
                                 </div>
                             </div>
 
-                            {/* Browsers List with Version */}
+                            {/* Browsers List */}
                             <div className="space-y-3">
-                                <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    <Laptop className="h-3.5 w-3.5 text-indigo-500" />
-                                    Browsers & Versions
+                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                    <Laptop className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    Browsers
                                 </div>
                                 {browsers.length === 0 ? (
                                     <div className="py-6 text-center text-xs text-muted-foreground">
@@ -1105,20 +1089,19 @@ export default function AnalyticsShow({
                                                         <span className="font-medium text-foreground">
                                                             {b.name}
                                                         </span>
-                                                        <span className="font-mono text-[11px] text-muted-foreground">
+                                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                                             {b.percentage}%
                                                         </span>
                                                     </div>
                                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                         <div
-                                                            className="h-full rounded-full transition-all duration-500"
+                                                            className={
+                                                                idx === 0
+                                                                    ? 'h-full rounded-full bg-[var(--brand)]'
+                                                                    : 'h-full rounded-full bg-muted-foreground/45'
+                                                            }
                                                             style={{
                                                                 width: `${Math.max(4, b.percentage)}%`,
-                                                                backgroundColor:
-                                                                    PALETTE[
-                                                                        idx %
-                                                                            PALETTE.length
-                                                                    ],
                                                             }}
                                                         />
                                                     </div>
@@ -1129,11 +1112,11 @@ export default function AnalyticsShow({
                                 )}
                             </div>
 
-                            {/* Operating Systems List with Version */}
+                            {/* Operating Systems List */}
                             <div className="space-y-3">
-                                <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    <Monitor className="h-3.5 w-3.5 text-cyan-500" />
-                                    Operating Systems
+                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                    <Monitor className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    Operating systems
                                 </div>
                                 {operating_systems.length === 0 ? (
                                     <div className="py-6 text-center text-xs text-muted-foreground">
@@ -1151,21 +1134,19 @@ export default function AnalyticsShow({
                                                         <span className="font-medium text-foreground">
                                                             {os.name}
                                                         </span>
-                                                        <span className="font-mono text-[11px] text-muted-foreground">
+                                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                                             {os.percentage}%
                                                         </span>
                                                     </div>
                                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                         <div
-                                                            className="h-full rounded-full transition-all duration-500"
+                                                            className={
+                                                                idx === 0
+                                                                    ? 'h-full rounded-full bg-[var(--brand)]'
+                                                                    : 'h-full rounded-full bg-muted-foreground/45'
+                                                            }
                                                             style={{
                                                                 width: `${Math.max(4, os.percentage)}%`,
-                                                                backgroundColor:
-                                                                    PALETTE[
-                                                                        (idx +
-                                                                            2) %
-                                                                            PALETTE.length
-                                                                    ],
                                                             }}
                                                         />
                                                     </div>
@@ -1178,9 +1159,9 @@ export default function AnalyticsShow({
 
                             {/* Audience Languages */}
                             <div className="space-y-3">
-                                <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    <Languages className="h-3.5 w-3.5 text-purple-500" />
-                                    Audience Languages
+                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                    <Languages className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    Languages
                                 </div>
                                 {languages.length === 0 ? (
                                     <div className="py-6 text-center text-xs text-muted-foreground">
@@ -1201,21 +1182,19 @@ export default function AnalyticsShow({
                                                         <span className="truncate font-medium text-foreground">
                                                             {lang.name}
                                                         </span>
-                                                        <span className="font-mono text-[11px] text-muted-foreground">
+                                                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                                             {lang.percentage}%
                                                         </span>
                                                     </div>
                                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                                         <div
-                                                            className="h-full rounded-full transition-all duration-500"
+                                                            className={
+                                                                idx === 0
+                                                                    ? 'h-full rounded-full bg-[var(--brand)]'
+                                                                    : 'h-full rounded-full bg-muted-foreground/45'
+                                                            }
                                                             style={{
                                                                 width: `${Math.max(4, lang.percentage)}%`,
-                                                                backgroundColor:
-                                                                    PALETTE[
-                                                                        (idx +
-                                                                            4) %
-                                                                            PALETTE.length
-                                                                    ],
                                                             }}
                                                         />
                                                     </div>

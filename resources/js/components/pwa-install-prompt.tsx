@@ -73,17 +73,17 @@ export function PwaInstallPrompt() {
     return (
         <aside
             aria-label="PWA install banner"
-            className="fixed right-4 bottom-4 z-50 max-w-sm animate-in rounded-xl border border-indigo-500/20 bg-background/95 p-4 shadow-xl backdrop-blur-md transition-all duration-200 fade-in slide-in-from-bottom-4"
+            className="animate-rise fixed right-4 bottom-4 z-50 max-w-sm rounded-xl border border-border bg-card p-4 shadow-md dark:shadow-none"
         >
             <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-                    <Smartphone className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+                    <Smartphone className="h-5 w-5" strokeWidth={1.5} />
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-semibold text-foreground">
-                            Install yink.in App
+                        <h4 className="text-sm font-medium text-foreground">
+                            Install yink.in app
                         </h4>
                         <button
                             type="button"
@@ -91,23 +91,23 @@ export function PwaInstallPrompt() {
                             className="rounded p-1 text-muted-foreground hover:text-foreground"
                             aria-label="Dismiss install prompt"
                         >
-                            <X className="h-4 w-4" />
+                            <X className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                     </div>
 
                     <p className="text-xs text-muted-foreground">
-                        Add to your home screen for quick access, instant QR
-                        codes, and offline capability.
+                        Add to your home screen for quick link shortening and
+                        QR downloads.
                     </p>
 
                     <div className="flex items-center gap-2 pt-2">
                         <Button
                             size="sm"
                             onClick={handleInstallClick}
-                            className="h-8 gap-1.5 bg-indigo-600 px-3 text-xs text-white shadow-sm hover:bg-indigo-700"
+                            className="h-8 gap-1.5 rounded-md bg-[var(--brand)] px-3 text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                         >
-                            <Download className="h-3.5 w-3.5" />
-                            Install App
+                            <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            Install
                         </Button>
                         <Button
                             variant="ghost"

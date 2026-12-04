@@ -56,6 +56,7 @@ export default function DashboardPage({
     const [heroTab, setHeroTab] = useState<'link' | 'qr'>('link');
     const [createdWithQr, setCreatedWithQr] = useState<boolean>(false);
     const [quickUrl, setQuickUrl] = useState('');
+    const quickInputRef = React.useRef<HTMLInputElement | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [quickError, setQuickError] = useState<string | null>(null);
     const [latestCreated, setLatestCreated] = useState<LinkItem | null>(null);
@@ -93,6 +94,7 @@ export default function DashboardPage({
         let url = quickUrl.trim();
         if (!url) {
             setQuickError('Please paste a destination URL first.');
+            quickInputRef.current?.focus();
             return;
         }
 
@@ -136,8 +138,8 @@ export default function DashboardPage({
                     }
                     toast.success(
                         willGenerateQr
-                            ? 'Short link & QR code generated successfully!'
-                            : 'Short link generated successfully!',
+                            ? 'Short link and QR code generated'
+                            : 'Short link generated',
                     );
                 },
                 onError: (errors) => {
@@ -168,9 +170,9 @@ export default function DashboardPage({
                 setCopiedId(linkId);
                 setTimeout(() => setCopiedId(null), 2000);
             }
-            toast.success('Short link copied to clipboard!');
+            toast.success('Short link copied to clipboard');
         } catch {
-            toast.error('Failed to copy short link.');
+            toast.error('Failed to copy short link');
         }
     };
 
@@ -179,7 +181,7 @@ export default function DashboardPage({
         void shareShortLink(link, async () => {
             try {
                 await navigator.clipboard.writeText(shortUrl);
-                toast.success('Link copied to clipboard for sharing!', {
+                toast.success('Link copied to clipboard for sharing', {
                     description: shortUrl,
                 });
             } catch {
@@ -190,28 +192,28 @@ export default function DashboardPage({
 
     return (
         <>
-            <Head title="Dashboard - Quick Shortener & QR Studio" />
+            <Head title="Dashboard — yink.in" />
 
-            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-3 pt-4 sm:p-6 md:p-8">
-                {/* 1. HERO SECTION (FIRST PRIORITY): Two Tabs - Short Link & QR Code */}
-                <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-linear-to-b from-indigo-500/10 via-indigo-500/5 to-transparent p-4 shadow-sm sm:p-7 md:p-8 dark:from-indigo-950/40 dark:via-background dark:to-background">
-                    <div className="relative z-10 mx-auto max-w-3xl text-center">
-                        {/* Two Tabs: Short Link & QR Code */}
-                        <div className="inline-flex items-center rounded-xl border border-border/70 bg-background/90 p-1 shadow-2xs backdrop-blur-md">
+            <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
+                {/* 1. Quick Shortener & QR Generator */}
+                <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+                    <div className="mx-auto max-w-3xl text-center">
+                        {/* Mode Toggle */}
+                        <div className="inline-flex items-center rounded-lg border border-border bg-muted p-1">
                             <button
                                 type="button"
                                 onClick={() => {
                                     setHeroTab('link');
                                     if (quickError) setQuickError(null);
                                 }}
-                                className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                                className={`flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
                                     heroTab === 'link'
-                                        ? 'bg-indigo-600 text-white shadow-xs'
+                                        ? 'bg-background text-foreground shadow-xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                <Link2 className="h-4 w-4" />
-                                <span>Short Link</span>
+                                <Link2 className="h-4 w-4" strokeWidth={1.5} />
+                                <span>Short link</span>
                             </button>
                             <button
                                 type="button"
@@ -219,80 +221,86 @@ export default function DashboardPage({
                                     setHeroTab('qr');
                                     if (quickError) setQuickError(null);
                                 }}
-                                className={`flex items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                                className={`flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
                                     heroTab === 'qr'
-                                        ? 'bg-indigo-600 text-white shadow-xs'
+                                        ? 'bg-background text-foreground shadow-xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                <QrCode className="h-4 w-4" />
-                                <span>QR Code</span>
+                                <QrCode className="h-4 w-4" strokeWidth={1.5} />
+                                <span>QR code</span>
                             </button>
                         </div>
 
-                        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+                        <h1 className="mt-4 text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
                             {heroTab === 'link'
-                                ? 'Paste a Link, Get Short URL Instantly'
-                                : 'Paste a Link, Generate QR Code Instantly'}
+                                ? 'Shorten a destination URL'
+                                : 'Generate a QR code for any link'}
                         </h1>
-                        <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             {heroTab === 'link'
-                                ? 'Generate clean, trackable short URLs in one click. If you need a QR code, use the QR Code tab above.'
-                                : 'Generate crisp vector SVG and high-resolution PNG QR codes ready for print and packaging.'}
+                                ? 'Create a trackable short link with automatic domain tagging'
+                                : 'Create a short link paired with vector SVG and high-resolution PNG downloads'}
                         </p>
 
                         {/* Quick Shorten Input Form */}
                         <form
                             onSubmit={handleQuickShorten}
-                            className="mt-5 sm:mt-6"
+                            className="mt-6"
                         >
-                            <div className="relative flex flex-col gap-2 rounded-xl border border-border/80 bg-background/95 p-1.5 shadow-md backdrop-blur-md transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:flex-row sm:items-center">
+                            <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-1.5 transition-colors duration-150 focus-within:border-[var(--brand)] sm:flex-row sm:items-center">
                                 <div className="relative flex flex-1 items-center">
                                     {heroTab === 'link' ? (
-                                        <Link2 className="absolute left-3.5 h-5 w-5 text-muted-foreground" />
+                                        <Link2
+                                            className="absolute left-3.5 h-4 w-4 text-muted-foreground"
+                                            strokeWidth={1.5}
+                                        />
                                     ) : (
-                                        <QrCode className="absolute left-3.5 h-5 w-5 text-muted-foreground" />
+                                        <QrCode
+                                            className="absolute left-3.5 h-4 w-4 text-muted-foreground"
+                                            strokeWidth={1.5}
+                                        />
                                     )}
                                     <Input
+                                        ref={quickInputRef}
                                         type="text"
-                                        placeholder={
-                                            heroTab === 'link'
-                                                ? 'Paste destination URL to shorten (e.g. https://...)'
-                                                : 'Paste destination URL to generate QR code (e.g. https://...)'
-                                        }
+                                        placeholder="https://example.com/page"
                                         value={quickUrl}
                                         onChange={(e) => {
                                             setQuickUrl(e.target.value);
                                             if (quickError) setQuickError(null);
                                         }}
                                         disabled={isSubmitting}
-                                        className="h-12 border-0 bg-transparent pr-4 pl-11 text-sm shadow-none focus-visible:ring-0 sm:text-base"
+                                        className="h-11 border-0 bg-transparent pr-4 pl-10 text-sm shadow-none focus-visible:ring-0"
                                     />
                                 </div>
 
                                 <Button
                                     type="submit"
-                                    disabled={isSubmitting || !quickUrl.trim()}
-                                    className="h-11 shrink-0 gap-2 bg-indigo-600 px-6 font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+                                    disabled={isSubmitting}
+                                    className="h-11 shrink-0 gap-2 rounded-lg bg-[var(--brand)] px-5 text-sm font-medium text-white shadow-xs transition-colors duration-150 hover:bg-[var(--brand-hover)] disabled:opacity-60"
                                 >
                                     {isSubmitting ? (
                                         <>
-                                            <RefreshCw className="h-4 w-4 animate-spin" />
+                                            <RefreshCw
+                                                className="h-4 w-4 animate-spin"
+                                                strokeWidth={1.5}
+                                            />
                                             <span>
                                                 {heroTab === 'qr'
-                                                    ? 'Generating QR...'
+                                                    ? 'Generating...'
                                                     : 'Shortening...'}
                                             </span>
                                         </>
                                     ) : heroTab === 'qr' ? (
                                         <>
-                                            <QrCode className="h-4 w-4" />
-                                            <span>Generate QR Code</span>
+                                            <QrCode className="h-4 w-4" strokeWidth={1.5} />
+                                            <span>Generate QR</span>
                                         </>
                                     ) : (
                                         <>
-                                            <Link2 className="h-4 w-4" />
-                                            <span>Shorten Link</span>
+                                            <Link2 className="h-4 w-4" strokeWidth={1.5} />
+                                            <span>Shorten link</span>
                                         </>
                                     )}
                                 </Button>
@@ -301,9 +309,9 @@ export default function DashboardPage({
                             {/* Domain Auto-Tag Preview */}
                             {autoTagPreview && (
                                 <div className="mt-2.5 flex items-center justify-start gap-1.5 px-2 text-xs text-muted-foreground">
-                                    <Tag className="h-3 w-3 text-indigo-500" />
-                                    <span>Auto-domain tag:</span>
-                                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <Tag className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                    <span>Auto tag:</span>
+                                    <span className="font-mono font-medium text-[var(--brand-ink)]">
                                         #{autoTagPreview}
                                     </span>
                                 </div>
@@ -311,41 +319,41 @@ export default function DashboardPage({
 
                             {/* Validation error message */}
                             {quickError && (
-                                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-500">
-                                    <AlertCircle className="h-4 w-4 shrink-0" />
+                                <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[var(--negative)]">
+                                    <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                                     <span>{quickError}</span>
                                 </div>
                             )}
                         </form>
 
                         {/* Modal trigger for advanced link settings */}
-                        <div className="mt-3.5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                        <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
                             <span>
-                                Need custom slug, specific tags, or expiration
-                                date?
+                                Need a custom slug, tags, or expiration date?
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setIsAdvancedModalOpen(true)}
-                                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                className="font-medium text-[var(--brand-ink)] hover:underline"
                             >
-                                Open Advanced Shortener &rarr;
+                                Advanced options
                             </button>
                         </div>
                     </div>
 
-                    {/* Instant Result Box (shown immediately when a link is created) */}
+                    {/* Instant Result Box */}
                     {latestCreated && (
-                        <div className="relative z-10 mx-auto mt-6 max-w-3xl rounded-xl border border-emerald-500/30 bg-background/95 p-4 shadow-lg backdrop-blur-md sm:p-6 dark:bg-card/95">
-                            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                        <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-border bg-muted/40 p-4 sm:p-5">
+                            <div className="flex items-center justify-between border-b border-border pb-3">
                                 <div className="flex items-center gap-2">
-                                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
-                                        <Check className="h-4 w-4" />
-                                    </div>
-                                    <span className="text-sm font-bold text-foreground">
+                                    <Check
+                                        className="h-4 w-4 text-[var(--positive)]"
+                                        strokeWidth={1.75}
+                                    />
+                                    <span className="text-sm font-medium text-foreground">
                                         {createdWithQr
-                                            ? 'Short Link & QR Code Generated Successfully!'
-                                            : 'Short Link Created Successfully!'}
+                                            ? 'Short link and QR code ready'
+                                            : 'Short link ready'}
                                     </span>
                                 </div>
                                 <button
@@ -357,134 +365,47 @@ export default function DashboardPage({
                                 </button>
                             </div>
 
-                            {/* Result Content: 2-column if QR opted-in, or clean 1-column if Link only */}
-                            {createdWithQr ? (
-                                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-center">
-                                    {/* QR Code Preview */}
-                                    <div className="flex flex-col items-center justify-center rounded-lg border border-border/60 bg-white p-3 shadow-2xs">
+                            <div
+                                className={`mt-4 grid grid-cols-1 gap-4 ${
+                                    createdWithQr
+                                        ? 'sm:grid-cols-3 sm:items-center'
+                                        : ''
+                                }`}
+                            >
+                                {createdWithQr && (
+                                    <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-white p-3">
                                         <img
                                             src={`/links/${latestCreated.id}/qr?format=svg&size=200`}
-                                            alt="Generated QR Code"
+                                            alt="Generated QR code"
                                             className="h-32 w-32 object-contain"
                                         />
                                         <div className="mt-2 flex w-full gap-1.5">
                                             <a
                                                 href={`/links/${latestCreated.id}/qr?format=svg&size=512&download=1`}
                                                 download={`qr-${latestCreated.custom_slug || latestCreated.short_code}.svg`}
-                                                className="flex flex-1 items-center justify-center gap-1 rounded border border-border bg-background py-1 text-[11px] font-semibold text-foreground hover:bg-muted"
+                                                className="flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-background py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                             >
-                                                <Download className="h-3 w-3 text-indigo-500" />
+                                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                                                 <span>SVG</span>
                                             </a>
                                             <a
                                                 href={`/links/${latestCreated.id}/qr?format=png&size=1024&download=1`}
                                                 download={`qr-${latestCreated.custom_slug || latestCreated.short_code}.png`}
-                                                className="flex flex-1 items-center justify-center gap-1 rounded border border-border bg-background py-1 text-[11px] font-semibold text-foreground hover:bg-muted"
+                                                className="flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-background py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                             >
-                                                <Download className="h-3 w-3 text-emerald-500" />
+                                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                                                 <span>PNG</span>
                                             </a>
                                         </div>
                                     </div>
+                                )}
 
-                                    {/* Short URL Details & Copy */}
-                                    <div className="space-y-3 sm:col-span-2">
-                                        <div>
-                                            <h4
-                                                className="text-sm font-bold break-words text-foreground"
-                                                title={
-                                                    latestCreated.title ||
-                                                    latestCreated.short_code
-                                                }
-                                            >
-                                                {latestCreated.title ||
-                                                    latestCreated.short_code}
-                                            </h4>
-                                            <p
-                                                className="mt-0.5 truncate text-xs text-muted-foreground"
-                                                title={
-                                                    latestCreated.original_url
-                                                }
-                                            >
-                                                {truncateUrl(
-                                                    latestCreated.original_url,
-                                                    50,
-                                                )}
-                                            </p>
-                                        </div>
-
-                                        {/* Copyable Short URL bar */}
-                                        <div className="flex items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-3 py-2">
-                                            <span className="truncate font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                                                {window.location.origin}/
-                                                {latestCreated.custom_slug ||
-                                                    latestCreated.short_code}
-                                            </span>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                onClick={() =>
-                                                    copyToClipboard(
-                                                        `${window.location.origin}/${latestCreated.custom_slug || latestCreated.short_code}`,
-                                                        true,
-                                                    )
-                                                }
-                                                className="h-8 shrink-0 gap-1.5 bg-indigo-600 text-xs text-white hover:bg-indigo-700"
-                                            >
-                                                {isCopiedLatest ? (
-                                                    <>
-                                                        <Check className="h-3.5 w-3.5" />
-                                                        <span>Copied!</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Copy className="h-3.5 w-3.5" />
-                                                        <span>Copy URL</span>
-                                                    </>
-                                                )}
-                                            </Button>
-                                        </div>
-
-                                        {/* Tags & Quick action navigation */}
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                            {latestCreated.tags &&
-                                            latestCreated.tags.length > 0 ? (
-                                                <div className="flex flex-wrap gap-1">
-                                                    {latestCreated.tags.map(
-                                                        (t) => (
-                                                            <Badge
-                                                                key={t.id}
-                                                                variant="secondary"
-                                                                className="text-[10px]"
-                                                            >
-                                                                #{t.name}
-                                                            </Badge>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <span className="text-[11px] text-muted-foreground">
-                                                    No custom tags assigned
-                                                </span>
-                                            )}
-
-                                            <div className="flex items-center gap-2">
-                                                <Link
-                                                    href={`/analytics/${latestCreated.id}`}
-                                                    className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                                                >
-                                                    View Live Analytics &rarr;
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                /* Clean 1-Column Short URL Card (No QR generated unless opted in) */
-                                <div className="mt-4 space-y-3">
+                                <div
+                                    className={`space-y-3 ${createdWithQr ? 'sm:col-span-2' : ''}`}
+                                >
                                     <div>
                                         <h4
-                                            className="text-sm font-bold break-words text-foreground"
+                                            className="text-sm font-medium break-words text-foreground"
                                             title={
                                                 latestCreated.title ||
                                                 latestCreated.short_code
@@ -499,14 +420,13 @@ export default function DashboardPage({
                                         >
                                             {truncateUrl(
                                                 latestCreated.original_url,
-                                                65,
+                                                createdWithQr ? 50 : 65,
                                             )}
                                         </p>
                                     </div>
 
-                                    {/* Copyable Short URL bar */}
-                                    <div className="flex items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-3 py-2">
-                                        <span className="truncate font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                                    <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2">
+                                        <span className="truncate font-mono text-sm font-medium text-[var(--brand-ink)]">
                                             {window.location.origin}/
                                             {latestCreated.custom_slug ||
                                                 latestCreated.short_code}
@@ -520,227 +440,231 @@ export default function DashboardPage({
                                                     true,
                                                 )
                                             }
-                                            className="h-8 shrink-0 gap-1.5 bg-indigo-600 text-xs text-white hover:bg-indigo-700"
+                                            className="h-8 shrink-0 gap-1.5 rounded-md bg-[var(--brand)] px-3 text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                                         >
                                             {isCopiedLatest ? (
                                                 <>
-                                                    <Check className="h-3.5 w-3.5" />
-                                                    <span>Copied!</span>
+                                                    <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                    <span>Copied</span>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Copy className="h-3.5 w-3.5" />
+                                                    <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
                                                     <span>Copy URL</span>
                                                 </>
                                             )}
                                         </Button>
                                     </div>
 
-                                    {/* Bottom controls: Tags and Analytics */}
-                                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                                         {latestCreated.tags &&
                                         latestCreated.tags.length > 0 ? (
-                                            <div className="flex flex-wrap gap-1">
+                                            <div className="flex flex-wrap gap-1.5">
                                                 {latestCreated.tags.map((t) => (
                                                     <Badge
                                                         key={t.id}
                                                         variant="secondary"
-                                                        className="text-[10px]"
+                                                        className="font-mono text-xs"
                                                     >
                                                         #{t.name}
                                                     </Badge>
                                                 ))}
                                             </div>
                                         ) : (
-                                            <span className="text-[11px] text-muted-foreground">
-                                                No custom tags assigned
+                                            <span className="text-xs text-muted-foreground">
+                                                No tags assigned
                                             </span>
                                         )}
 
-                                        <div className="flex items-center gap-3">
-                                            <Link
-                                                href={`/analytics/${latestCreated.id}`}
-                                                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                                            >
-                                                View Live Analytics &rarr;
-                                            </Link>
-                                        </div>
+                                        <Link
+                                            href={`/analytics/${latestCreated.id}`}
+                                            className="font-medium text-[var(--brand-ink)] hover:underline"
+                                        >
+                                            View analytics
+                                        </Link>
                                     </div>
                                 </div>
-                            )}
+                            </div>
                         </div>
                     )}
                 </div>
 
-                {/* 2. QUICK ACTIONS & PLATFORM SHORTCUTS */}
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+                {/* 2. Quick Shortcuts */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                     <button
                         type="button"
                         onClick={() => setIsAdvancedModalOpen(true)}
-                        className="group flex flex-col items-start rounded-xl border border-border/70 bg-card p-3 text-left transition-all hover:border-indigo-500/50 hover:bg-muted/30 sm:p-4"
+                        className="flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-muted/40"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-500/20 dark:text-indigo-400">
-                            <SlidersHorizontal className="h-4 w-4" />
-                        </div>
-                        <h4 className="mt-2.5 text-xs font-bold text-foreground sm:text-sm">
-                            Advanced Shortener
+                        <SlidersHorizontal
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h4 className="mt-3 text-sm font-medium text-foreground">
+                            Advanced shortener
                         </h4>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            Custom slug, tags & expiry
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            Custom slug, tags, and expiry
                         </p>
                     </button>
 
                     <Link
                         href="/links"
-                        className="group flex flex-col items-start rounded-xl border border-border/70 bg-card p-3 text-left transition-all hover:border-indigo-500/50 hover:bg-muted/30 sm:p-4"
+                        className="flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-muted/40"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-500/20 dark:text-indigo-400">
-                            <Link2 className="h-4 w-4" />
-                        </div>
-                        <h4 className="mt-2.5 text-xs font-bold text-foreground sm:text-sm">
-                            Links List
+                        <Link2
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h4 className="mt-3 text-sm font-medium text-foreground">
+                            Links
                         </h4>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            Search, tag filters & edit
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            Search, filter, and edit URLs
                         </p>
                     </Link>
 
                     <Link
                         href="/qr-codes"
-                        className="group flex flex-col items-start rounded-xl border border-border/70 bg-card p-3 text-left transition-all hover:border-indigo-500/50 hover:bg-muted/30 sm:p-4"
+                        className="flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-muted/40"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-500/20 dark:text-indigo-400">
-                            <QrCode className="h-4 w-4" />
-                        </div>
-                        <h4 className="mt-2.5 text-xs font-bold text-foreground sm:text-sm">
-                            QR Codes Studio
+                        <QrCode
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h4 className="mt-3 text-sm font-medium text-foreground">
+                            QR codes
                         </h4>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            High-res SVG & PNG gallery
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            SVG and PNG download gallery
                         </p>
                     </Link>
 
                     <Link
                         href="/api-keys"
-                        className="group flex flex-col items-start rounded-xl border border-border/70 bg-card p-3 text-left transition-all hover:border-indigo-500/50 hover:bg-muted/30 sm:p-4"
+                        className="flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-muted/40"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-500/20 dark:text-indigo-400">
-                            <KeyRound className="h-4 w-4" />
-                        </div>
-                        <h4 className="mt-2.5 text-xs font-bold text-foreground sm:text-sm">
-                            API & Dev Access
+                        <KeyRound
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h4 className="mt-3 text-sm font-medium text-foreground">
+                            Developer access
                         </h4>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            REST endpoints & quotas
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            REST API keys and quotas
                         </p>
                     </Link>
                 </div>
 
-                {/* 3. METRIC STATISTICS & LIMIT CARDS */}
+                {/* 3. Metric Summary Cards */}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                    <Card className="border-border/70 shadow-xs">
-                        <CardContent className="p-3 sm:p-4">
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Total Links
+                                    Total links
                                 </span>
-                                <Layers className="h-4 w-4 text-indigo-500" />
+                                <Layers className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-1 text-lg font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.total_links)}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                                Active across account
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Created across account
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-xs">
-                        <CardContent className="p-3 sm:p-4">
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Total Clicks
+                                    Total clicks
                                 </span>
-                                <MousePointerClick className="h-4 w-4 text-emerald-500" />
+                                <MousePointerClick
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
-                            <div className="mt-1 text-lg font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.total_clicks)}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                                Real-time engagements
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                All recorded engagements
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-xs">
-                        <CardContent className="p-3 sm:p-4">
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Active Links
+                                    Active links
                                 </span>
-                                <Activity className="h-4 w-4 text-indigo-500" />
+                                <Activity className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-1 text-lg font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.active_links)}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                                Live & redirecting
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Live and redirecting
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/70 shadow-xs">
-                        <CardContent className="p-3 sm:p-4">
+                    <Card className="border-border shadow-none">
+                        <CardContent className="p-4 sm:p-5">
                             <div className="flex items-center justify-between text-muted-foreground">
                                 <span className="text-xs font-medium">
-                                    Daily Limit
+                                    Daily limit
                                 </span>
-                                <Calendar className="h-4 w-4 text-amber-500" />
+                                <Calendar className="h-4 w-4" strokeWidth={1.5} />
                             </div>
-                            <div className="mt-1 text-lg font-extrabold text-foreground sm:text-2xl">
+                            <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {user_limits?.daily_limit === null ? (
                                     'Unlimited'
                                 ) : (
                                     <>
                                         {user_limits?.daily_used ?? 0}
-                                        <span className="text-xs font-normal text-muted-foreground sm:text-sm">
+                                        <span className="text-sm font-normal text-muted-foreground">
                                             /{user_limits?.daily_limit ?? 50}
                                         </span>
                                     </>
                                 )}
                             </div>
-                            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                            <p className="mt-1 truncate text-xs text-muted-foreground tabular-nums">
                                 {user_limits?.daily_limit === null
-                                    ? 'Unlimited quota'
+                                    ? 'No daily cap'
                                     : `${Math.max(0, (user_limits?.daily_limit ?? 50) - (user_limits?.daily_used ?? 0))} remaining today`}
                             </p>
                         </CardContent>
                     </Card>
                 </div>
 
-                {/* 4. RECENT ACTIVITY / LINKS STREAM */}
+                {/* 4. Recent Links */}
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-base font-bold text-foreground sm:text-lg">
-                                Recent Links & Activity
+                            <h2 className="text-base font-medium text-foreground sm:text-lg">
+                                Recent links
                             </h2>
                             <p className="text-xs text-muted-foreground">
-                                Your most recently created shortened links and
-                                their engagement
+                                Most recently created short URLs and click
+                                totals
                             </p>
                         </div>
                         <Link
                             href="/links"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 sm:text-sm dark:text-indigo-400"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--brand-ink)] hover:underline sm:text-sm"
                         >
                             <span>View all links</span>
-                            <ArrowRight className="h-4 w-4" />
+                            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                         </Link>
                     </div>
 
                     {recent_links.length > 0 ? (
-                        <div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 bg-card">
+                        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                             {recent_links.map((link) => {
                                 const isCopied = copiedId === link.id;
                                 const shortUrl = `${window.location.origin}/${link.custom_slug || link.short_code}`;
@@ -748,12 +672,10 @@ export default function DashboardPage({
                                 return (
                                     <div
                                         key={link.id}
-                                        className="flex flex-col gap-3 p-3 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                                        className="flex flex-col gap-3 p-4 transition-colors duration-150 hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
                                     >
-                                        {/* Left: OG Image/Favicon Thumbnail + Title, Destination, Tags */}
-                                        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-3.5">
-                                            {/* Thumbnail */}
-                                            <div className="group/thumb relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/70 bg-muted/30 shadow-2xs sm:h-16 sm:w-16 sm:rounded-xl">
+                                        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                                            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted/30">
                                                 <LinkThumbnail
                                                     url={link.original_url}
                                                     ogImage={link.og_image_url}
@@ -764,7 +686,7 @@ export default function DashboardPage({
                                             <div className="min-w-0 flex-1 space-y-1">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <h3
-                                                        className="text-xs font-bold break-words text-foreground sm:text-sm"
+                                                        className="text-sm font-medium break-words text-foreground"
                                                         title={
                                                             link.title ||
                                                             link.short_code
@@ -773,20 +695,21 @@ export default function DashboardPage({
                                                         {link.title ||
                                                             link.short_code}
                                                     </h3>
-                                                    {link.is_active ? (
-                                                        <span
-                                                            className="inline-flex h-2 w-2 rounded-full bg-emerald-500"
-                                                            title="Active"
-                                                        />
-                                                    ) : (
-                                                        <span
-                                                            className="inline-flex h-2 w-2 rounded-full bg-amber-500"
-                                                            title="Paused"
-                                                        />
-                                                    )}
+                                                    <span
+                                                        className={`inline-flex h-2 w-2 rounded-full ${
+                                                            link.is_active
+                                                                ? 'bg-[var(--positive)]'
+                                                                : 'bg-amber-500'
+                                                        }`}
+                                                        title={
+                                                            link.is_active
+                                                                ? 'Active'
+                                                                : 'Paused'
+                                                        }
+                                                    />
                                                 </div>
 
-                                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                                     <span
                                                         className="max-w-[200px] truncate sm:max-w-md"
                                                         title={
@@ -804,21 +727,23 @@ export default function DashboardPage({
                                                         rel="noopener noreferrer"
                                                         className="hover:text-foreground"
                                                     >
-                                                        <ExternalLink className="h-3 w-3" />
+                                                        <ExternalLink
+                                                            className="h-3.5 w-3.5"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </a>
                                                 </div>
 
-                                                {/* Tags */}
                                                 {link.tags &&
                                                     link.tags.length > 0 && (
-                                                        <div className="flex flex-wrap gap-1 pt-0.5">
+                                                        <div className="flex flex-wrap gap-1.5 pt-0.5">
                                                             {link.tags.map(
                                                                 (t) => (
                                                                     <span
                                                                         key={
                                                                             t.id
                                                                         }
-                                                                        className="py-0.2 inline-flex items-center rounded bg-indigo-500/10 px-1.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400"
+                                                                        className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
                                                                     >
                                                                         #
                                                                         {t.name}
@@ -830,10 +755,12 @@ export default function DashboardPage({
                                             </div>
                                         </div>
 
-                                        {/* Right: Short URL pill, clicks, and action shortcuts */}
                                         <div className="flex items-center justify-between gap-2.5 pt-2 sm:justify-end sm:pt-0">
-                                            <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                                                <MousePointerClick className="h-3.5 w-3.5 text-indigo-500" />
+                                            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums">
+                                                <MousePointerClick
+                                                    className="h-3.5 w-3.5"
+                                                    strokeWidth={1.5}
+                                                />
                                                 <span>
                                                     {formatNumber(
                                                         link.total_clicks,
@@ -841,9 +768,8 @@ export default function DashboardPage({
                                                 </span>
                                             </div>
 
-                                            {/* Short URL with copy */}
-                                            <div className="flex items-center gap-1 rounded-md border border-border/60 bg-muted/50 px-2 py-1">
-                                                <span className="font-mono text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                            <div className="flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-1">
+                                                <span className="font-mono text-xs font-medium text-[var(--brand-ink)]">
                                                     {window.location.host}/
                                                     {link.custom_slug ||
                                                         link.short_code}
@@ -861,46 +787,58 @@ export default function DashboardPage({
                                                     title="Copy link"
                                                 >
                                                     {isCopied ? (
-                                                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                        <Check
+                                                            className="h-3.5 w-3.5 text-[var(--positive)]"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     ) : (
-                                                        <Copy className="h-3.5 w-3.5" />
+                                                        <Copy
+                                                            className="h-3.5 w-3.5"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     )}
                                                 </button>
                                             </div>
 
-                                            {/* Share button */}
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     handleShare(link)
                                                 }
-                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                                 title="Share link"
                                             >
-                                                <Share2 className="h-4 w-4" />
+                                                <Share2
+                                                    className="h-4 w-4"
+                                                    strokeWidth={1.5}
+                                                />
                                             </button>
 
-                                            {/* QR button */}
                                             {Boolean(link.has_qr) && (
                                                 <button
                                                     type="button"
                                                     onClick={() =>
                                                         setQrModalLink(link)
                                                     }
-                                                    className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                                    title="View QR Code"
+                                                    className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                                                    title="View QR code"
                                                 >
-                                                    <QrCode className="h-4 w-4" />
+                                                    <QrCode
+                                                        className="h-4 w-4"
+                                                        strokeWidth={1.5}
+                                                    />
                                                 </button>
                                             )}
 
-                                            {/* Analytics link */}
                                             <Link
                                                 href={`/analytics/${link.id}`}
-                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                                title="View Analytics"
+                                                className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+                                                title="View analytics"
                                             >
-                                                <BarChart3 className="h-4 w-4" />
+                                                <BarChart3
+                                                    className="h-4 w-4"
+                                                    strokeWidth={1.5}
+                                                />
                                             </Link>
                                         </div>
                                     </div>
@@ -908,14 +846,17 @@ export default function DashboardPage({
                             })}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/10 p-8 text-center">
-                            <Link2 className="h-8 w-8 text-muted-foreground/60" />
-                            <h4 className="mt-2 text-sm font-bold text-foreground">
+                        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-8 text-center">
+                            <Link2
+                                className="h-6 w-6 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
+                            <h4 className="mt-3 text-sm font-medium text-foreground">
                                 No links created yet
                             </h4>
                             <p className="mt-1 text-xs text-muted-foreground">
-                                Paste any long URL into the generator above to
-                                create your first short link and QR code!
+                                Paste a destination URL above to create your
+                                first short link and QR code.
                             </p>
                         </div>
                     )}
