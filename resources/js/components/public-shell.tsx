@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowRight, Link2, Mail } from 'lucide-react';
+import { ArrowRight, Github, Link2, Mail } from 'lucide-react';
 
 /**
  * Shared public navigation header for landing and legal pages.
@@ -15,19 +15,31 @@ export function PublicHeader() {
     return (
         <header className="sticky top-0 z-50 border-b border-[var(--ink-border)] bg-[var(--ink-bg)]/90 backdrop-blur-md">
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                <Link
-                    href="/"
-                    className="flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-85"
-                >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-                        <Link2 className="h-4 w-4" strokeWidth={1.75} />
-                    </div>
-                    <span className="text-base font-semibold tracking-tight text-[var(--ink-fg)]">
-                        yink<span className="text-[var(--ink-muted)]">.in</span>
-                    </span>
-                </Link>
+                <div className="flex items-center gap-1 sm:gap-2">
+                    <Link
+                        href="/"
+                        aria-label="yink.in home"
+                        className="flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-85"
+                    >
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
+                            <Link2 className="h-4 w-4" strokeWidth={1.75} />
+                        </div>
+                        <span className="hidden min-[380px]:inline text-base font-semibold tracking-tight text-[var(--ink-fg)]">
+                            yink<span className="text-[var(--ink-muted)]">.in</span>
+                        </span>
+                    </Link>
+                    <a
+                        href="https://github.com/glofora/yink.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="View yink.in on GitHub (opens in a new tab)"
+                        className="flex size-9 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--ink-raised)] hover:text-[var(--ink-fg)]"
+                    >
+                        <Github className="size-5" aria-hidden="true" />
+                    </a>
+                </div>
 
-                <nav className="flex items-center gap-3 sm:gap-4">
+                <nav className="flex items-center gap-1 min-[400px]:gap-3 sm:gap-4">
                     <ThemeToggle className="text-[var(--ink-secondary)] hover:bg-[var(--ink-raised)] hover:text-[var(--ink-fg)]" />
                     {auth?.user ? (
                         <Link href="/dashboard">
