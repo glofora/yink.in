@@ -19,12 +19,12 @@ class GSendMailService
      *   "attachments": []
      * }
      *
-     * @param  string|array  $to  Recipient email address or list of addresses
+     * @param  string|list<string>  $to  Recipient email address or list of addresses
      * @param  string  $subject  Email subject line
      * @param  string  $customContent  Raw HTML or text body content
-     * @param  array  $attachments  Array of attachments (defaults to empty)
+     * @param  list<array<string, mixed>>  $attachments  Array of attachments (defaults to empty)
      * @param  string|null  $fromName  Custom sender name (defaults to APP_NAME env/config)
-     * @return array Result status and API response data
+     * @return array{success: true, data: mixed}|array{success: false, error: string, status?: int}
      */
     public static function send(
         string|array $to,
@@ -77,7 +77,10 @@ class GSendMailService
                 ];
             }
 
-            $errorMessage = $response->json('error') ?? $response->json('message') ?? ('API request failed with status '.$response->status());
+            $errorMessage = $response->json('error') ?? $response->json('message');
+            if (! is_string($errorMessage)) {
+                $errorMessage = 'API request failed with status '.$response->status();
+            }
             Log::error('[gSend] API dispatch error: '.$errorMessage, [
                 'status' => $response->status(),
                 'response' => $response->body(),

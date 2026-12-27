@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
+use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\MessageConverter;
 
 class GSendTransport extends AbstractTransport
@@ -27,7 +28,12 @@ class GSendTransport extends AbstractTransport
      */
     protected function doSend(SentMessage $message): void
     {
-        $email = MessageConverter::toEmail($message->getOriginalMessage());
+        $original = $message->getOriginalMessage();
+        if (! $original instanceof Message) {
+            throw new TransportException('gSend requires a structured MIME message.');
+        }
+
+        $email = MessageConverter::toEmail($original);
 
         if (empty($this->apiKey)) {
             Log::warning('[gSend] GSEND_API_KEY is not set in environment. Mail dispatch simulated.', [

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Support\Str;
 
 class ApiKey extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -46,6 +48,8 @@ class ApiKey extends Model
 
     /**
      * Links created via this API key.
+     *
+     * @return HasMany<Link, $this>
      */
     public function links(): HasMany
     {
@@ -54,6 +58,8 @@ class ApiKey extends Model
 
     /**
      * Limit extension requests for this API key.
+     *
+     * @return HasMany<ApiKeyLimitRequest, $this>
      */
     public function limitRequests(): HasMany
     {

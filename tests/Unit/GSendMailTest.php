@@ -52,6 +52,17 @@ class GSendMailTest extends TestCase
         });
     }
 
+    public function test_non_string_api_error_returns_a_readable_failure(): void
+    {
+        Http::fake(['*' => Http::response(['error' => ['invalid recipient']], 422)]);
+
+        $result = GSendMailService::send('recipient@example.com', 'Subject', 'Body');
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(422, $result['status']);
+        $this->assertSame('API request failed with status 422', $result['error']);
+    }
+
     public function test_gsend_transport_handles_api_failure(): void
     {
         Http::fake([
