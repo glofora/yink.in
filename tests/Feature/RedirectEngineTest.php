@@ -135,6 +135,20 @@ class RedirectEngineTest extends TestCase
         $this->assertEquals(1, $link->fresh()->total_clicks);
     }
 
+    public function test_utm_parameters_ignore_arrays_and_preserve_valid_values(): void
+    {
+        $utm = ProcessClickJob::extractUtmParams([
+            'utm_source' => ['invalid'],
+            'utm_medium' => 'email',
+            'utm_term' => ['invalid'],
+        ], 'https://example.com/?utm_source=newsletter&utm_medium=social&utm_content[]=bad');
+
+        $this->assertSame('newsletter', $utm['utm_source']);
+        $this->assertSame('email', $utm['utm_medium']);
+        $this->assertNull($utm['utm_term']);
+        $this->assertNull($utm['utm_content']);
+    }
+
     public function test_extract_root_domain_handles_various_formats(): void
     {
         $this->assertEquals('facebook.com', ProcessClickJob::extractRootDomain('https://l.facebook.com/path?query=1'));

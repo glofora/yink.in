@@ -26,8 +26,8 @@ class AdminLimitRequestNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        $userName = $this->limitRequest->user?->name ?? 'Client';
-        $keyName = $this->limitRequest->apiKey?->name ?? 'API Key';
+        $userName = $this->limitRequest->user->name ?? 'Client';
+        $keyName = $this->limitRequest->apiKey->name ?? 'API Key';
 
         return new Envelope(
             subject: "[Action Required] API Limit Extension Request: {$userName} ({$keyName})",

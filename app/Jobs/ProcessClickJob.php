@@ -18,26 +18,25 @@ class ProcessClickJob implements ShouldQueue
     /**
      * The payload containing click metadata.
      *
-     * @var array{
+     * @param array{
      *     link_id: int,
      *     ip: string|null,
      *     user_agent: string|null,
      *     referrer: string|null,
      *     accept_language?: string|null,
-     *     query_params?: array|null,
+     *     query_params?: array<array-key, mixed>|null,
      *     screen_resolution?: string|null,
-     *     clicked_at: string,
-     * }
+     *     clicked_at?: string,
+     * } $payload
      */
-    public array $payload;
-
-    /**
-     * Create a new job instance.
-     */
-    public function __construct(array $payload)
+    public function __construct(public array $payload)
     {
-        $this->payload = $payload;
         $this->onQueue('clicks');
+    }
+
+    private static function agentLabel(string|bool $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**
@@ -45,7 +44,7 @@ class ProcessClickJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $linkId = $this->payload['link_id'] ?? null;
+        $linkId = $this->payload['link_id'];
         if (! $linkId) {
             return;
         }
@@ -71,12 +70,12 @@ class ProcessClickJob implements ShouldQueue
             $deviceType = 'mobile';
         }
 
-        $browser = $agent->browser() ?: null;
+        $browser = self::agentLabel($agent->browser());
         $browserVersion = $browser ? ($agent->version($browser) ?: null) : null;
-        $os = $agent->platform() ?: null;
+        $os = self::agentLabel($agent->platform());
         $osVersion = $os ? ($agent->version($os) ?: null) : null;
-        $deviceBrand = $agent->device() ?: null;
-        if ($deviceBrand === false || strtolower((string) $deviceBrand) === 'webkit') {
+        $deviceBrand = self::agentLabel($agent->device());
+        if ($deviceBrand !== null && strtolower($deviceBrand) === 'webkit') {
             $deviceBrand = null;
         }
 
@@ -126,9 +125,9 @@ class ProcessClickJob implements ShouldQueue
             'device_type' => $deviceType,
             'device_brand' => $deviceBrand ? substr($deviceBrand, 0, 60) : null,
             'browser' => $browser ? substr($browser, 0, 50) : null,
-            'browser_version' => $browserVersion ? substr($browserVersion, 0, 30) : null,
+            'browser_version' => $browserVersion ? substr((string) $browserVersion, 0, 30) : null,
             'os' => $os ? substr($os, 0, 50) : null,
-            'os_version' => $osVersion ? substr($osVersion, 0, 30) : null,
+            'os_version' => $osVersion ? substr((string) $osVersion, 0, 30) : null,
             'screen_resolution' => $screenResolution ?: null,
             'clicked_at' => $this->payload['clicked_at'] ?? now()->toDateTimeString(),
         ]);
@@ -167,14 +166,13 @@ class ProcessClickJob implements ShouldQueue
             try {
                 $reader = new Reader($mmdbPath);
                 $record = $reader->city($ip);
-                if ($record) {
-                    $result['country_code'] = $record->country->isoCode ?: 'XX';
-                    $result['country_name'] = $record->country->name ?: null;
-                    $result['region'] = $record->mostSpecificSubdivision->name ?: null;
-                    $result['city'] = $record->city->name ?: null;
 
-                    return $result;
-                }
+                $result['country_code'] = $record->country->isoCode ?: 'XX';
+                $result['country_name'] = $record->country->name ?: null;
+                $result['region'] = $record->mostSpecificSubdivision->name ?: null;
+                $result['city'] = $record->city->name ?: null;
+
+                return $result;
             } catch (Throwable) {
                 // Fall back below
             }
@@ -306,16 +304,17 @@ class ProcessClickJob implements ShouldQueue
     /**
      * Extract UTM marketing campaign parameters from query array or referrer URL.
      *
+     * @param  array<array-key, mixed>  $query
      * @return array{utm_source: string|null, utm_medium: string|null, utm_campaign: string|null, utm_term: string|null, utm_content: string|null}
      */
     public static function extractUtmParams(array $query, ?string $referrer): array
     {
         $utm = [
-            'utm_source' => $query['utm_source'] ?? null,
-            'utm_medium' => $query['utm_medium'] ?? null,
-            'utm_campaign' => $query['utm_campaign'] ?? null,
-            'utm_term' => $query['utm_term'] ?? null,
-            'utm_content' => $query['utm_content'] ?? null,
+            'utm_source' => is_string($query['utm_source'] ?? null) ? $query['utm_source'] : null,
+            'utm_medium' => is_string($query['utm_medium'] ?? null) ? $query['utm_medium'] : null,
+            'utm_campaign' => is_string($query['utm_campaign'] ?? null) ? $query['utm_campaign'] : null,
+            'utm_term' => is_string($query['utm_term'] ?? null) ? $query['utm_term'] : null,
+            'utm_content' => is_string($query['utm_content'] ?? null) ? $query['utm_content'] : null,
         ];
 
         // If not in query, check if present in referrer query
@@ -364,9 +363,7 @@ class ProcessClickJob implements ShouldQueue
         $secondLast = $parts[$count - 2];
         $knownCompound = ['co', 'com', 'org', 'net', 'edu', 'gov', 'ac'];
         if (in_array($secondLast, $knownCompound, true) && strlen($parts[$count - 1]) === 2) {
-            if ($count >= 3) {
-                return $parts[$count - 3].'.'.$parts[$count - 2].'.'.$parts[$count - 1];
-            }
+            return $parts[$count - 3].'.'.$parts[$count - 2].'.'.$parts[$count - 1];
         }
 
         return $parts[$count - 2].'.'.$parts[$count - 1];
