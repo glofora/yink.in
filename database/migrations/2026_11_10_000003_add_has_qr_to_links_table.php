@@ -12,7 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('links', function (Blueprint $table) {
-            $table->boolean('has_qr')->default(false)->after('og_image_url')->index();
+            if (! Schema::hasColumn('links', 'has_qr')) {
+                $table->boolean('has_qr')->default(false)->after('og_image_url');
+            }
+
+            if (! Schema::hasIndex('links', ['has_qr'])) {
+                $table->index('has_qr');
+            }
         });
     }
 
