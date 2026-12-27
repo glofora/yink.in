@@ -12,7 +12,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import GoogleAuthButton from '@/components/google-auth-button';
-import { ArrowRight, Lock, Check, AlertCircle } from 'lucide-react';
+import { ArrowRight, Check, AlertCircle } from 'lucide-react';
 
 type Props = {
     status?: string;

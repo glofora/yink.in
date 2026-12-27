@@ -7,18 +7,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+
 import {
     BookOpen,
-    Code,
     Copy,
     Check,
     ShieldCheck,
     Zap,
-    CheckCircle2,
-    HelpCircle,
-    ExternalLink,
-    Terminal,
     AlertCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';

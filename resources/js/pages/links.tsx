@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -389,8 +390,11 @@ export default function LinksPage({
         );
     };
 
-    const handleCopy = (link: LinkItem) => {
-        navigator.clipboard.writeText(link.short_url);
+    const handleCopy = async (link: LinkItem) => {
+        if (!(await copyToClipboard(link.short_url))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopiedId(link.id);
         toast.success('Short link copied to clipboard', {
             description: link.short_url,

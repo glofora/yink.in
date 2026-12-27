@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,6 @@ import {
     Copy,
     Check,
     Globe,
-    Download,
     ChevronDown,
     Activity,
     Layers,
@@ -123,9 +123,12 @@ export default function Welcome() {
         );
     };
 
-    const handleCopyDemo = () => {
+    const handleCopyDemo = async () => {
         if (!demoResult) return;
-        navigator.clipboard.writeText(demoResult.shortUrl);
+        if (!(await copyToClipboard(demoResult.shortUrl))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopied(true);
         toast.success('Copied to clipboard');
         setTimeout(() => setCopied(false), 2000);

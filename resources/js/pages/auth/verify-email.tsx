@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
-import { Mail, ArrowRight, LogOut, ShieldAlert } from 'lucide-react';
+import { Mail, ArrowRight, LogOut } from 'lucide-react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (

@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -27,22 +28,16 @@ import {
     Trash2,
     Pause,
     Play,
-    AlertCircle,
-    Calendar,
     Shield,
     Code2,
     Terminal,
     CheckCircle2,
     Activity,
-    Layers,
     Cpu,
     ArrowUpRight,
     Clock,
     FileText,
     Sliders,
-    XCircle,
-    User,
-    CheckSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ApiKeyItem, ApiKeyLimitRequestItem } from '@/types';
@@ -64,11 +59,11 @@ interface ApiKeysPageProps {
 }
 
 export default function ApiKeys({
-    api_keys = [],
+    api_keys,
     new_key = null,
-    is_admin = false,
-    limit_requests = [],
-    max_defaults = { normal_max_daily: 100, normal_max_monthly: 3000 },
+    is_admin,
+    limit_requests,
+    max_defaults,
 }: ApiKeysPageProps) {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -195,8 +190,11 @@ export default function ApiKeys({
         });
     };
 
-    const handleCopy = (text: string, identifier: string) => {
-        navigator.clipboard.writeText(text);
+    const handleCopy = async (text: string, identifier: string) => {
+        if (!(await copyToClipboard(text))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopiedKey(identifier);
         toast.success('Copied to clipboard!');
         setTimeout(() => setCopiedKey(null), 2000);
@@ -245,9 +243,6 @@ export default function ApiKeys({
         (acc, k) => acc + (k.usage?.monthly_used || 0),
         0,
     );
-    const pendingRequestsCount = limit_requests.filter(
-        (r) => r.status === 'pending',
-    ).length;
 
     const sampleKey = new_key ? new_key.secret : 'yink_live_your_api_key_here';
     const baseUrl =

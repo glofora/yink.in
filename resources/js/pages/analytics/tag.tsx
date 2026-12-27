@@ -7,7 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+
 import { Badge } from '@/components/ui/badge';
 import { WorldMap } from '@/components/world-map';
 import { toast } from 'sonner';
@@ -19,9 +19,6 @@ import {
     CartesianGrid,
     Tooltip,
     ResponsiveContainer,
-    PieChart,
-    Pie,
-    Cell,
 } from 'recharts';
 import {
     ArrowLeft,
@@ -34,13 +31,10 @@ import {
     Compass,
     Smartphone,
     Monitor,
-    Tablet,
     Calendar,
     Share2,
     TrendingUp,
     Radio,
-    Languages,
-    MapPin,
     Target,
     Search,
     Mail,
@@ -66,7 +60,7 @@ import type {
     RecentClickItem,
     TagItem,
 } from '@/types';
-import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { truncateUrl, formatNumber } from '@/lib/format';
 import { shareShortLink } from '@/lib/share';
 import { CountryFlag } from '@/components/country-flag';
 
@@ -89,13 +83,6 @@ interface TagAnalyticsProps {
     tagged_links?: LinkItem[];
     total_tagged_links_count?: number;
 }
-
-const DEVICE_COLORS: Record<string, string> = {
-    Desktop: '#4f46e5',
-    Mobile: '#0284c7',
-    Tablet: '#737373',
-    Bot: '#a3a3a3',
-};
 
 const CHANNEL_COLORS: Record<string, { bg: string; text: string; icon: any }> =
     {
@@ -134,8 +121,7 @@ export default function TagAnalyticsPage({
     channels = [],
     referrers = [],
     countries = [],
-    cities = [],
-    languages = [],
+
     utm_campaigns = [],
     utm_sources = [],
     devices = [],
@@ -165,8 +151,6 @@ export default function TagAnalyticsPage({
             { preserveState: true, preserveScroll: true },
         );
     };
-
-    const hasAnyClicks = metrics.total_clicks > 0;
 
     return (
         <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
