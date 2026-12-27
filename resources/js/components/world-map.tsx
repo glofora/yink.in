@@ -389,8 +389,8 @@ function getChoroplethFill(
 }
 
 export function WorldMap({
-    countries = [],
-    totalClicks = 0,
+    countries,
+    totalClicks,
     unitLabel = 'opens',
 }: WorldMapProps) {
     const [zoom, setZoom] = useState(1);

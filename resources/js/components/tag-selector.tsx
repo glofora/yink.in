@@ -12,7 +12,7 @@ interface TagSelectorProps {
 }
 
 export function TagSelector({
-    selectedTags = [],
+    selectedTags,
     onChange,
     availableTags = [],
     destinationUrl = '',

@@ -13,7 +13,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 import GoogleAuthButton from '@/components/google-auth-button';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 type Props = {
     passwordRules: string;

@@ -41,7 +41,7 @@ interface DashboardPageProps {
 
 export default function DashboardPage({
     stats,
-    recent_links = [],
+    recent_links,
     user_tags = [],
     user_limits,
 }: DashboardPageProps) {

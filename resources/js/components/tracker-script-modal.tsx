@@ -15,7 +15,6 @@ import {
     Check,
     Globe,
     ExternalLink,
-    CheckCircle2,
     ShieldCheck,
     Zap,
 } from 'lucide-react';

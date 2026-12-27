@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -44,7 +45,6 @@ import {
     Radio,
     Languages,
     Activity,
-    Layers,
     MapPin,
     Target,
     Clock,
@@ -167,18 +167,17 @@ export default function AnalyticsShow({
     timeframe,
     metrics,
     trend_data,
-    channels = [],
-    referrers = [],
-    countries = [],
-    cities = [],
-    languages = [],
-    utm_campaigns = [],
-    utm_sources = [],
-    devices = [],
-    browsers = [],
-    operating_systems = [],
-    recent_clicks = [],
-    qr_preview,
+    channels,
+    referrers,
+    countries,
+    cities,
+    languages,
+    utm_campaigns,
+    utm_sources,
+    devices,
+    browsers,
+    operating_systems,
+    recent_clicks,
 }: AnalyticsProps) {
     const [copied, setCopied] = useState<boolean>(false);
     const [isQrOpen, setIsQrOpen] = useState<boolean>(false);
@@ -186,8 +185,11 @@ export default function AnalyticsShow({
         'campaigns' | 'sources'
     >('campaigns');
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(link.short_url);
+    const handleCopy = async () => {
+        if (!(await copyToClipboard(link.short_url))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopied(true);
         toast.success('Short URL copied to clipboard');
         setTimeout(() => setCopied(false), 2000);
@@ -525,8 +527,7 @@ export default function AnalyticsShow({
                     </CardHeader>
                     <CardContent className="pt-2">
                         <div className="h-72 w-full">
-                            {trend_data.length === 0 ||
-                            trend_data.every((d) => d.clicks === 0) ? (
+                            {trend_data.every((d) => d.clicks === 0) ? (
                                 <div className="flex h-full flex-col items-center justify-center text-xs text-muted-foreground">
                                     <TrendingUp className="mb-2 h-8 w-8 opacity-40" />
                                     No click activity recorded during this

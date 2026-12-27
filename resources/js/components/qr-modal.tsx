@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import {
     Dialog,
@@ -30,8 +31,11 @@ export function QrModal({ link, isOpen, onClose }: QrModalProps) {
     const qrDownloadUrlPng = `/links/${link.id}/qr?format=png&size=${size}&download=1`;
     const qrPreviewUrlSvg = `/links/${link.id}/qr?format=svg&size=300`;
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(shortUrl);
+    const handleCopy = async () => {
+        if (!(await copyToClipboard(shortUrl))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopied(true);
         toast.success('Short link copied to clipboard!');
         setTimeout(() => setCopied(false), 2000);

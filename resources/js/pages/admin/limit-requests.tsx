@@ -20,7 +20,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
-    FileCheck,
     Search,
     Shield,
     Check,
@@ -28,11 +27,7 @@ import {
     ChevronLeft,
     ChevronRight,
     ArrowUpRight,
-    Clock,
     User,
-    KeyRound,
-    FileText,
-    Filter,
     Pencil,
 } from 'lucide-react';
 import { toast } from 'sonner';
