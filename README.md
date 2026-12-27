@@ -33,8 +33,20 @@ Open **#workshop analytics** to see all **85 clicks**. Open the poster link’s 
 
 1. Open [Links](https://yink.in/links) and create or edit a short link.
 2. In **Tags**, select an existing tag or type a name and press **Enter**. Repeat for each tag, then save the link.
-3. Click a tag on the saved link to filter the list. Select the chart icon beside **#workshop analytics** to open the report.
+3. Click **#workshop** on a saved link to filter the list. Select **#workshop analytics** to open the report.
 4. Choose the last 24 hours, 7 days, 30 days or all time. Compare traffic sources, countries and devices across the tagged links.
+
+These screenshots use sample data from the workshop example. Select an image to see it at full size.
+
+|                                          Add the campaign and placement tags                                           |                                                                      Filter links by campaign                                                                       |
+| :--------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Create short link form with workshop and email selected](docs/images/create-link.png)](docs/images/create-link.png) | [![Links filtered by workshop showing 42 newsletter clicks, 28 social clicks and 15 poster clicks](docs/images/workshop-links.png)](docs/images/workshop-links.png) |
+
+### Read the seven-day trend
+
+The three links received **85 clicks from 68 unique visitors**. The chart shows the busiest day was May 9, with 21 clicks.
+
+[![Workshop tag analytics with the seven-day click trend from May 4 to May 10](docs/images/workshop-analytics.png)](docs/images/workshop-analytics.png)
 
 **Export CSV** downloads the full click history for links currently carrying the tag, even when the chart shows a shorter period. The CSV includes the link code, destination URL, timestamp and campaign fields.
 
