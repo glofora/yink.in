@@ -241,12 +241,6 @@ parameters:
 			path: app/Models/ApiKey.php
 
 		-
-			message: '#^Method App\\Models\\ApiKey\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ApiKey.php
-
-		-
 			message: '#^Class App\\Models\\ApiKeyLimitRequest uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1

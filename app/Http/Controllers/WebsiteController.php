@@ -53,7 +53,7 @@ class WebsiteController extends Controller
                     'today_pageviews' => $todayPageviews,
                     'unique_visitors' => $uniqueVisitors,
                     'last_activity_at' => $latestHit?->created_at->diffForHumans() ?? 'No hits yet',
-                    'last_pathname' => $latestHit?->pathname ?? null,
+                    'last_pathname' => $latestHit->pathname ?? null,
                     'created_at' => $w->created_at?->format('M d, Y') ?? '',
                 ];
             });

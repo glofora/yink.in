@@ -36,6 +36,8 @@ class ApiKey extends Model
 
     /**
      * User who owns this API key.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

@@ -144,8 +144,8 @@ class TelemetryController extends Controller
             'language' => $langInfo['code'] ? substr($langInfo['code'], 0, 20) : null,
             'language_name' => $langInfo['name'] ? substr($langInfo['name'], 0, 60) : null,
             'device_type' => $deviceType,
-            'browser' => is_string($browser) && $browser !== '' ? substr($browser, 0, 50) : null,
-            'os' => is_string($os) && $os !== '' ? substr($os, 0, 50) : null,
+            'browser' => is_string($browser) ? substr($browser, 0, 50) : null,
+            'os' => is_string($os) ? substr($os, 0, 50) : null,
             'screen_resolution' => $screen ?: null,
             'created_at' => now(),
         ]);

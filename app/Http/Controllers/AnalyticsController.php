@@ -158,8 +158,8 @@ class AnalyticsController extends Controller
                 foreach ($clicks as $c) {
                     fputcsv($handle, [
                         $c->clicked_at->toIso8601String(),
-                        $c->link?->display_code ?? '',
-                        $c->link?->original_url ?? '',
+                        $c->link->display_code ?? '',
+                        $c->link->original_url ?? '',
                         $c->country_code,
                         $c->country_name ?? '',
                         $c->city ?? '',
@@ -530,7 +530,7 @@ class AnalyticsController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $fileName = 'clicks_'.($link->custom_slug ?: $link->short_code).'_'.date('Y-m-d').'.csv';
+        $fileName = 'clicks_'.$link->display_code.'_'.date('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($link) {
             $handle = fopen('php://output', 'w');

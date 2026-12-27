@@ -108,7 +108,7 @@ class LinkApiController extends Controller
             'total_clicks' => 0,
         ]);
 
-        LinkController::syncTagsForLink($link, $apiKey->user()->firstOrFail(), $request->input('tags'));
+        LinkController::syncTagsForLink($link, $apiKey->user, $request->input('tags'));
 
         // 7. Warm Redis Cache for 24 hours
         $cachePayload = [
