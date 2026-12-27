@@ -47,7 +47,7 @@ export default defineConfig({
             'resources/js/wayfinder/**',
         ],
         options: {
-            denyWarnings: false,
+            denyWarnings: true,
             typeAware: true,
         },
     },
