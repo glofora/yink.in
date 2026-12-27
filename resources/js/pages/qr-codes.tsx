@@ -322,7 +322,10 @@ export default function QrCodesPage({
                                     className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                     title="Clear search"
                                 >
-                                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <X
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={1.5}
+                                    />
                                 </button>
                             )}
                         </form>
@@ -382,7 +385,10 @@ export default function QrCodesPage({
                                     onValueChange={handleTagChange}
                                 >
                                     <SelectTrigger className="h-9 min-w-32 text-xs">
-                                        <Tag className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                        <Tag
+                                            className="mr-1.5 h-3.5 w-3.5 text-muted-foreground"
+                                            strokeWidth={1.5}
+                                        />
                                         <SelectValue placeholder="All tags" />
                                     </SelectTrigger>
                                     <SelectContent
@@ -421,7 +427,10 @@ export default function QrCodesPage({
                                 onValueChange={handleSortChange}
                             >
                                 <SelectTrigger className="h-9 min-w-32 text-xs">
-                                    <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                    <ArrowUpDown
+                                        className="mr-1.5 h-3.5 w-3.5 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <SelectValue placeholder="Sort" />
                                 </SelectTrigger>
                                 <SelectContent align="end">
@@ -451,7 +460,10 @@ export default function QrCodesPage({
                                 onValueChange={handlePerPageChange}
                             >
                                 <SelectTrigger className="h-9 w-28 text-xs">
-                                    <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                    <SlidersHorizontal
+                                        className="mr-1.5 h-3.5 w-3.5 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <SelectValue placeholder="Rows" />
                                 </SelectTrigger>
                                 <SelectContent align="end">
@@ -618,7 +630,12 @@ export default function QrCodesPage({
                                                         />
                                                         <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/45 opacity-0 transition-opacity duration-150 group-hover/qr:opacity-100">
                                                             <div className="flex items-center gap-1.5 rounded-md bg-black/75 px-2.5 py-1 text-xs font-medium text-white">
-                                                                <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                                <Maximize2
+                                                                    className="h-3.5 w-3.5"
+                                                                    strokeWidth={
+                                                                        1.5
+                                                                    }
+                                                                />
                                                                 <span>
                                                                     Enlarge
                                                                 </span>
@@ -671,7 +688,12 @@ export default function QrCodesPage({
                                                             className="flex items-center gap-1 font-mono text-xs font-medium text-[var(--brand-ink)] hover:underline sm:text-sm"
                                                         >
                                                             {link.short_url}
-                                                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                            <ExternalLink
+                                                                className="h-3.5 w-3.5"
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
                                                         </a>
 
                                                         <button
@@ -716,7 +738,12 @@ export default function QrCodesPage({
 
                                                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                                                         <span className="flex items-center gap-1">
-                                                            <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />{' '}
+                                                            <Calendar
+                                                                className="h-3.5 w-3.5"
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />{' '}
                                                             {formatDate(
                                                                 link.created_at,
                                                             )}
@@ -762,7 +789,10 @@ export default function QrCodesPage({
                                                                             }`}
                                                                         >
                                                                             <span>
-                                                                                #{tag.name}
+                                                                                #
+                                                                                {
+                                                                                    tag.name
+                                                                                }
                                                                             </span>
                                                                         </button>
                                                                     ),
@@ -795,7 +825,10 @@ export default function QrCodesPage({
                                                         className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                                         title="Download vector SVG"
                                                     >
-                                                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                        <Download
+                                                            className="h-3.5 w-3.5 text-muted-foreground"
+                                                            strokeWidth={1.5}
+                                                        />
                                                         <span>SVG</span>
                                                     </a>
                                                     <a
@@ -804,7 +837,10 @@ export default function QrCodesPage({
                                                         className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                                         title="Download 1024x1024 PNG"
                                                     >
-                                                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                        <Download
+                                                            className="h-3.5 w-3.5 text-muted-foreground"
+                                                            strokeWidth={1.5}
+                                                        />
                                                         <span>PNG</span>
                                                     </a>
                                                 </div>
@@ -815,7 +851,10 @@ export default function QrCodesPage({
                                                         className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                                         title="View QR analytics"
                                                     >
-                                                        <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <BarChart3
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Link>
 
                                                     <Button
@@ -827,7 +866,10 @@ export default function QrCodesPage({
                                                         title="Enlarge QR code"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Maximize2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Maximize2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -839,7 +881,10 @@ export default function QrCodesPage({
                                                         title="Share short link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Share2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Share2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -861,7 +906,10 @@ export default function QrCodesPage({
                                                                 : 'text-muted-foreground hover:text-foreground'
                                                         }`}
                                                     >
-                                                        <Power className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Power
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -873,7 +921,10 @@ export default function QrCodesPage({
                                                         title="Edit link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Edit2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Edit2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -887,7 +938,10 @@ export default function QrCodesPage({
                                                         title="Delete link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     >
-                                                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Trash2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
                                                 </div>
                                             </div>
@@ -919,7 +973,10 @@ export default function QrCodesPage({
                                     onClick={handleResetAllFilters}
                                     className="gap-1.5"
                                 >
-                                    <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+                                    <RotateCcw
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Reset filters</span>
                                 </Button>
                             ) : (
@@ -927,7 +984,10 @@ export default function QrCodesPage({
                                     onClick={() => setIsCreateOpen(true)}
                                     className="gap-1.5 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                 >
-                                    <Plus className="h-4 w-4" strokeWidth={1.5} />
+                                    <Plus
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Create short link &amp; QR</span>
                                 </Button>
                             )}
@@ -963,7 +1023,10 @@ export default function QrCodesPage({
                                 className="h-8 w-8 p-0"
                                 title="First page"
                             >
-                                <ChevronsLeft className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronsLeft
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
                             <Button
                                 variant="outline"
@@ -977,7 +1040,10 @@ export default function QrCodesPage({
                                 className="h-8 w-8 p-0"
                                 title="Previous page"
                             >
-                                <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronLeft
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
 
                             <div className="flex items-center gap-1 px-1">
@@ -1034,7 +1100,10 @@ export default function QrCodesPage({
                                 className="h-8 w-8 p-0"
                                 title="Next page"
                             >
-                                <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronRight
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
                             <Button
                                 variant="outline"
@@ -1046,7 +1115,10 @@ export default function QrCodesPage({
                                 className="h-8 w-8 p-0"
                                 title="Last page"
                             >
-                                <ChevronsRight className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronsRight
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
                         </div>
                     </div>

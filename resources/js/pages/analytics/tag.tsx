@@ -198,7 +198,10 @@ export default function TagAnalyticsPage({
                         >
                             Tag analytics
                         </Badge>
-                        <Badge variant="outline" className="font-mono text-xs tabular-nums">
+                        <Badge
+                            variant="outline"
+                            className="font-mono text-xs tabular-nums"
+                        >
                             {tagged_links.length} links
                         </Badge>
                     </div>
@@ -209,7 +212,10 @@ export default function TagAnalyticsPage({
                         href={`/links?tag=${encodeURIComponent(tag.name)}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Link2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                        <Link2
+                            className="h-3.5 w-3.5 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span>Filter in links</span>
                     </Link>
 
@@ -218,7 +224,10 @@ export default function TagAnalyticsPage({
                         download
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                        <Download
+                            className="h-3.5 w-3.5 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span>Export CSV</span>
                     </a>
                 </div>
@@ -259,7 +268,10 @@ export default function TagAnalyticsPage({
                             <span className="text-xs font-medium">
                                 Total clicks
                             </span>
-                            <MousePointerClick className="h-4 w-4" strokeWidth={1.5} />
+                            <MousePointerClick
+                                className="h-4 w-4"
+                                strokeWidth={1.5}
+                            />
                         </div>
                         <div className="mt-2 text-2xl font-medium text-foreground tabular-nums sm:text-[1.75rem]">
                             {formatNumber(metrics.total_clicks)}
@@ -658,7 +670,10 @@ export default function TagAnalyticsPage({
                 <Card className="border-border shadow-none">
                     <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-base font-medium">
-                            <Compass className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Compass
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             Top referrers
                         </CardTitle>
                         <CardDescription className="text-xs">

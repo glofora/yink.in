@@ -169,7 +169,10 @@ export default function Register({
                                 ) : (
                                     <>
                                         Create account
-                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                                        <ArrowRight
+                                            className="h-4 w-4"
+                                            strokeWidth={1.5}
+                                        />
                                     </>
                                 )}
                             </Button>

@@ -27,12 +27,16 @@ export default function PrivacyPolicy() {
                                 href="/"
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-fg)]"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <ArrowLeft
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Back to home</span>
                             </Link>
 
-                            <div className="text-xs font-mono text-[var(--ink-muted)]">
-                                Privacy &amp; data protection · Updated {lastUpdated}
+                            <div className="font-mono text-xs text-[var(--ink-muted)]">
+                                Privacy &amp; data protection · Updated{' '}
+                                {lastUpdated}
                             </div>
 
                             <h1 className="text-3xl font-medium tracking-tight text-[var(--ink-fg)] sm:text-4xl">
@@ -40,12 +44,14 @@ export default function PrivacyPolicy() {
                             </h1>
                             <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                                 Your privacy is core to how{' '}
-                                <strong className="font-medium text-[var(--ink-fg)]">yink.in</strong> is engineered. This
-                                Privacy Policy explains how we collect, process,
-                                and safeguard information across our URL
-                                shortener, dynamic QR code engine, tag
-                                analytics, and cookie-free website analytics
-                                services.
+                                <strong className="font-medium text-[var(--ink-fg)]">
+                                    yink.in
+                                </strong>{' '}
+                                is engineered. This Privacy Policy explains how
+                                we collect, process, and safeguard information
+                                across our URL shortener, dynamic QR code
+                                engine, tag analytics, and cookie-free website
+                                analytics services.
                             </p>
                         </div>
 
@@ -207,7 +213,10 @@ export default function PrivacyPolicy() {
                                         href="mailto:info@glofora.com"
                                         className="inline-flex items-center gap-2 font-medium text-[var(--brand-ink)] hover:underline"
                                     >
-                                        <Mail className="h-4 w-4" strokeWidth={1.5} />
+                                        <Mail
+                                            className="h-4 w-4"
+                                            strokeWidth={1.5}
+                                        />
                                         <span>info@glofora.com</span>
                                     </a>
                                 </p>

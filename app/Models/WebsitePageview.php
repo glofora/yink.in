@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $browser
  * @property string|null $os
  * @property string|null $screen_resolution
- * @property \Illuminate\Support\Carbon $created_at
+ * @property Carbon $created_at
  */
 class WebsitePageview extends Model
 {
@@ -62,4 +63,3 @@ class WebsitePageview extends Model
         return $this->belongsTo(TrackedWebsite::class, 'website_id');
     }
 }
-

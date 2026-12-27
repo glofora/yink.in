@@ -329,7 +329,10 @@ $shortUrl = $response->json('data.short_url');`,
                             </h1>
                             {is_admin && (
                                 <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                    <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                    <Shield
+                                        className="mr-1 inline h-3 w-3"
+                                        strokeWidth={1.5}
+                                    />
                                     Admin
                                 </Badge>
                             )}
@@ -410,7 +413,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Active keys
                             </CardTitle>
-                            <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <KeyRound
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -430,7 +436,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Today&apos;s activity
                             </CardTitle>
-                            <Clock className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Clock
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -447,7 +456,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Monthly volume
                             </CardTitle>
-                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Activity
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -464,7 +476,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 API status
                             </CardTitle>
-                            <Cpu className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Cpu
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-center gap-2 text-2xl font-medium text-[var(--positive)]">

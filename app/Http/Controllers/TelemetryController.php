@@ -274,4 +274,3 @@ class TelemetryController extends Controller
         ];
     }
 }
-

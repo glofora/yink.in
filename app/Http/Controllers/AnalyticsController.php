@@ -9,6 +9,8 @@ use App\Support\CountryHelper;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -185,7 +187,7 @@ class AnalyticsController extends Controller
     /**
      * Compile comprehensive analytics metrics from a clicks query builder.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\HasMany  $clicksBaseQuery
+     * @param  Builder|HasMany  $clicksBaseQuery
      * @return array<string, mixed>
      */
     protected function compileAnalyticsPayload($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $now): array
@@ -571,7 +573,7 @@ class AnalyticsController extends Controller
     /**
      * Build time-series bucketed trend data from a clicks query builder.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\HasMany  $clicksBaseQuery
+     * @param  Builder|HasMany  $clicksBaseQuery
      * @return array<int, array{label: string, clicks: int}>
      */
     protected function buildTrendData($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $endDate): array

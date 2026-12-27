@@ -127,4 +127,3 @@ class QrCodeController extends Controller
         ]);
     }
 }
-

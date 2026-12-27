@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Click;
 use App\Models\Link;
 use App\Models\Tag;
 use App\Models\User;
@@ -113,7 +114,7 @@ class LinkController extends Controller
         $filteredUniqueVisitors = 0;
 
         if ($filteredTotalLinks > 0) {
-            $filteredUniqueVisitors = (int) \App\Models\Click::whereIn(
+            $filteredUniqueVisitors = (int) Click::whereIn(
                 'link_id',
                 (clone $baseQuery)->select('links.id')
             )->distinct('ip_hash')->count('ip_hash');

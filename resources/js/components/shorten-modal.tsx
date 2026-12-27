@@ -228,7 +228,10 @@ export function ShortenModal({
             <DialogContent className="max-h-[90vh] w-full max-w-lg overflow-x-hidden overflow-y-auto sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-lg font-medium">
-                        <LinkIcon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                        <LinkIcon
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         Create short link
                     </DialogTitle>
                     <DialogDescription>
@@ -493,8 +496,11 @@ export function ShortenModal({
                         </div>
                         <div className="min-w-0 flex-1 overflow-hidden">
                             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                <Eye className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} /> Live
-                                short URL preview
+                                <Eye
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    strokeWidth={1.5}
+                                />{' '}
+                                Live short URL preview
                             </div>
                             <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
                                 {previewShortUrl}

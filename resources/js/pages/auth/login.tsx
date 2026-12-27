@@ -75,9 +75,7 @@ export default function Login({
                                 {email.length > 0 && !isEmailValid && (
                                     <p className="flex items-center gap-1.5 pt-0.5 text-xs text-amber-600 dark:text-amber-400">
                                         <AlertCircle className="size-3.5 shrink-0" />
-                                        <span>
-                                            Enter a valid email address
-                                        </span>
+                                        <span>Enter a valid email address</span>
                                     </p>
                                 )}
                                 <InputError message={errors.email} />
@@ -121,16 +119,15 @@ export default function Login({
                                     <p className="flex items-center gap-1.5 pt-0.5 text-xs text-amber-600 dark:text-amber-400">
                                         <AlertCircle className="size-3.5 shrink-0" />
                                         <span className="tabular-nums">
-                                            Minimum 8 characters ({password.length}/8)
+                                            Minimum 8 characters (
+                                            {password.length}/8)
                                         </span>
                                     </p>
                                 )}
                                 {password.length >= 8 && (
                                     <p className="flex items-center gap-1.5 pt-0.5 text-xs text-emerald-600 dark:text-emerald-400">
                                         <Check className="size-3.5 shrink-0" />
-                                        <span>
-                                            Minimum length met
-                                        </span>
+                                        <span>Minimum length met</span>
                                     </p>
                                 )}
                                 <InputError message={errors.password} />
@@ -163,7 +160,10 @@ export default function Login({
                                 ) : (
                                     <>
                                         Sign in
-                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                                        <ArrowRight
+                                            className="h-4 w-4"
+                                            strokeWidth={1.5}
+                                        />
                                     </>
                                 )}
                             </Button>

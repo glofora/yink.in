@@ -196,7 +196,10 @@ export function TrackerScriptModal({
                             </span>
                         </div>
                         <div className="flex items-start gap-2 text-xs">
-                            <Zap className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                            <Zap
+                                className="h-4 w-4 shrink-0 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <span className="text-muted-foreground">
                                 <strong className="font-medium text-foreground">
                                     Ultra-lightweight (~1.2 KB):

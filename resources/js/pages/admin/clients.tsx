@@ -227,7 +227,10 @@ export default function AdminClients({
                                 Clients &amp; API management
                             </h1>
                             <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                <Shield
+                                    className="mr-1 inline h-3 w-3"
+                                    strokeWidth={1.5}
+                                />
                                 Admin
                             </Badge>
                         </div>
@@ -245,7 +248,10 @@ export default function AdminClients({
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Total clients
                             </CardTitle>
-                            <Building2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Building2
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -262,7 +268,10 @@ export default function AdminClients({
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 API-enabled clients
                             </CardTitle>
-                            <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <KeyRound
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -279,7 +288,10 @@ export default function AdminClients({
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Total API keys
                             </CardTitle>
-                            <Layers className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Layers
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -296,7 +308,10 @@ export default function AdminClients({
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Limit requests
                             </CardTitle>
-                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Activity
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <Link

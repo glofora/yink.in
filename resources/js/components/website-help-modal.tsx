@@ -381,7 +381,10 @@ export default function RootLayout({ children }) {
 
                             <div className="rounded-lg border border-border p-3">
                                 <h4 className="flex items-center gap-1.5 font-medium text-foreground">
-                                    <Zap className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                    <Zap
+                                        className="h-4 w-4 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Core Web Vitals impact</span>
                                 </h4>
                                 <p className="mt-1 text-muted-foreground">
