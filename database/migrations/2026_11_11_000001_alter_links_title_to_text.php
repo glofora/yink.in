@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (in_array(Schema::getColumnType('links', 'title'), ['text', 'mediumtext', 'longtext'], true)) {
+            return;
+        }
+
         Schema::table('links', function (Blueprint $table) {
             $table->text('title')->nullable()->change();
         });
