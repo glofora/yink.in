@@ -43,7 +43,7 @@ export function EditLinkModal({
     const slugId = useId();
     const expireId = useId();
 
-    const { data, setData, put, processing, errors, reset } = useForm<{
+    const { data, setData, put, processing, errors } = useForm<{
         original_url: string;
         title: string;
         custom_slug: string;

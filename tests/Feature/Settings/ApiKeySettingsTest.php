@@ -35,8 +35,8 @@ class ApiKeySettingsTest extends TestCase
         $this->assertDatabaseHas('api_keys', [
             'user_id' => $user->id,
             'name' => 'Mobile App Integration',
-            'daily_limit' => 100,
-            'monthly_limit' => 3000,
+            'daily_limit' => 50,
+            'monthly_limit' => 1500,
             'is_active' => true,
         ]);
     }

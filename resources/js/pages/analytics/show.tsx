@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -44,7 +45,6 @@ import {
     Radio,
     Languages,
     Activity,
-    Layers,
     MapPin,
     Target,
     Clock,
@@ -132,15 +132,33 @@ function getDeviceIcon(deviceType: string) {
     switch (deviceType?.toLowerCase()) {
         case 'mobile':
             return (
-                <Smartphone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                <Smartphone
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
             );
         case 'tablet':
-            return <Tablet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Tablet
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
         case 'bot':
-            return <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Cpu
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
         case 'desktop':
         default:
-            return <Monitor className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Monitor
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
     }
 }
 
@@ -149,18 +167,17 @@ export default function AnalyticsShow({
     timeframe,
     metrics,
     trend_data,
-    channels = [],
-    referrers = [],
-    countries = [],
-    cities = [],
-    languages = [],
-    utm_campaigns = [],
-    utm_sources = [],
-    devices = [],
-    browsers = [],
-    operating_systems = [],
-    recent_clicks = [],
-    qr_preview,
+    channels,
+    referrers,
+    countries,
+    cities,
+    languages,
+    utm_campaigns,
+    utm_sources,
+    devices,
+    browsers,
+    operating_systems,
+    recent_clicks,
 }: AnalyticsProps) {
     const [copied, setCopied] = useState<boolean>(false);
     const [isQrOpen, setIsQrOpen] = useState<boolean>(false);
@@ -168,8 +185,11 @@ export default function AnalyticsShow({
         'campaigns' | 'sources'
     >('campaigns');
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(link.short_url);
+    const handleCopy = async () => {
+        if (!(await copyToClipboard(link.short_url))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopied(true);
         toast.success('Short URL copied to clipboard');
         setTimeout(() => setCopied(false), 2000);
@@ -259,8 +279,11 @@ export default function AnalyticsShow({
                             <span>·</span>
 
                             <span className="flex items-center gap-1">
-                                <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} /> Created{' '}
-                                {formatDate(link.created_at)}
+                                <Calendar
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={1.5}
+                                />{' '}
+                                Created {formatDate(link.created_at)}
                             </span>
 
                             <div className="hidden items-center gap-1.5 pl-1 sm:inline-flex">
@@ -274,7 +297,10 @@ export default function AnalyticsShow({
                                         className="h-7 gap-1 px-2.5 text-xs font-medium"
                                         title="Export click stream as CSV"
                                     >
-                                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                        <Download
+                                            className="h-3.5 w-3.5 text-muted-foreground"
+                                            strokeWidth={1.5}
+                                        />
                                         <span>Export CSV</span>
                                     </Button>
                                 </a>
@@ -287,7 +313,10 @@ export default function AnalyticsShow({
                                         className="h-7 gap-1 px-2.5 text-xs font-medium"
                                         title="View and download QR code"
                                     >
-                                        <QrCode className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                        <QrCode
+                                            className="h-3.5 w-3.5 text-muted-foreground"
+                                            strokeWidth={1.5}
+                                        />
                                         <span>QR code</span>
                                     </Button>
                                 )}
@@ -300,13 +329,17 @@ export default function AnalyticsShow({
                                     title="Share short link"
                                 >
                                     {copied ? (
-                                        <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                        <Check
+                                            className="h-3.5 w-3.5"
+                                            strokeWidth={1.5}
+                                        />
                                     ) : (
-                                        <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                        <Share2
+                                            className="h-3.5 w-3.5"
+                                            strokeWidth={1.5}
+                                        />
                                     )}
-                                    <span>
-                                        {copied ? 'Copied' : 'Share'}
-                                    </span>
+                                    <span>{copied ? 'Copied' : 'Share'}</span>
                                 </Button>
                             </div>
                         </div>
@@ -494,8 +527,7 @@ export default function AnalyticsShow({
                     </CardHeader>
                     <CardContent className="pt-2">
                         <div className="h-72 w-full">
-                            {trend_data.length === 0 ||
-                            trend_data.every((d) => d.clicks === 0) ? (
+                            {trend_data.every((d) => d.clicks === 0) ? (
                                 <div className="flex h-full flex-col items-center justify-center text-xs text-muted-foreground">
                                     <TrendingUp className="mb-2 h-8 w-8 opacity-40" />
                                     No click activity recorded during this
@@ -922,7 +954,10 @@ export default function AnalyticsShow({
                                     {cities.length > 0 && (
                                         <div className="border-t pt-3">
                                             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                                <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                <MapPin
+                                                    className="h-3.5 w-3.5"
+                                                    strokeWidth={1.5}
+                                                />
                                                 Top cities
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
@@ -958,7 +993,10 @@ export default function AnalyticsShow({
                 <Card className="border-border shadow-none">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base font-medium">
-                            <Monitor className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Monitor
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             Devices, browsers, OS &amp; languages
                         </CardTitle>
                         <CardDescription className="text-xs">
@@ -1070,7 +1108,10 @@ export default function AnalyticsShow({
                             {/* Browsers List */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                    <Laptop className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <Laptop
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={1.5}
+                                    />
                                     Browsers
                                 </div>
                                 {browsers.length === 0 ? (
@@ -1115,7 +1156,10 @@ export default function AnalyticsShow({
                             {/* Operating Systems List */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                    <Monitor className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <Monitor
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={1.5}
+                                    />
                                     Operating systems
                                 </div>
                                 {operating_systems.length === 0 ? (
@@ -1160,7 +1204,10 @@ export default function AnalyticsShow({
                             {/* Audience Languages */}
                             <div className="space-y-3">
                                 <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                    <Languages className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <Languages
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={1.5}
+                                    />
                                     Languages
                                 </div>
                                 {languages.length === 0 ? (

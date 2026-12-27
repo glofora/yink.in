@@ -26,9 +26,8 @@ class LinkApiController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        /** @var ApiKey $apiKey */
         $apiKey = $request->attributes->get('api_key');
-        if (! $apiKey) {
+        if (! $apiKey instanceof ApiKey) {
             return response()->json([
                 'success' => false,
                 'error' => 'API key authentication required.',

@@ -45,9 +45,21 @@ class QrCodeService
         $actualWidth = $totalModulesX * $moduleSize;
         $actualHeight = $totalModulesY * $moduleSize;
 
+        if ($actualWidth < 1 || $actualHeight < 1) {
+            throw new \RuntimeException('Invalid QR image dimensions.');
+        }
+
         $image = imagecreatetruecolor($actualWidth, $actualHeight);
+        if ($image === false) {
+            throw new \RuntimeException('Could not allocate QR image.');
+        }
+
         $white = imagecolorallocate($image, 255, 255, 255);
         $black = imagecolorallocate($image, 17, 24, 39); // sleek slate-900
+
+        if ($white === false || $black === false) {
+            throw new \RuntimeException('Could not allocate QR colors.');
+        }
 
         imagefill($image, 0, 0, $white);
 

@@ -111,7 +111,7 @@ class RedirectEngineTest extends TestCase
         $this->assertEquals(1, $link->fresh()->total_clicks);
     }
 
-    public function test_process_click_job_ignores_crawler_bots(): void
+    public function test_process_click_job_classifies_crawler_clicks_as_bots(): void
     {
         $user = User::factory()->create();
         $link = Link::factory()->create([
@@ -130,8 +130,23 @@ class RedirectEngineTest extends TestCase
         $job = new ProcessClickJob($payload);
         $job->handle();
 
-        $this->assertDatabaseCount('clicks', 0);
-        $this->assertEquals(0, $link->fresh()->total_clicks);
+        $this->assertDatabaseCount('clicks', 1);
+        $this->assertDatabaseHas('clicks', ['link_id' => $link->id, 'device_type' => 'bot']);
+        $this->assertEquals(1, $link->fresh()->total_clicks);
+    }
+
+    public function test_utm_parameters_ignore_arrays_and_preserve_valid_values(): void
+    {
+        $utm = ProcessClickJob::extractUtmParams([
+            'utm_source' => ['invalid'],
+            'utm_medium' => 'email',
+            'utm_term' => ['invalid'],
+        ], 'https://example.com/?utm_source=newsletter&utm_medium=social&utm_content[]=bad');
+
+        $this->assertSame('newsletter', $utm['utm_source']);
+        $this->assertSame('email', $utm['utm_medium']);
+        $this->assertNull($utm['utm_term']);
+        $this->assertNull($utm['utm_content']);
     }
 
     public function test_extract_root_domain_handles_various_formats(): void

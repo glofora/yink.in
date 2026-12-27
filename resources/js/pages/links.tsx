@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -389,8 +390,11 @@ export default function LinksPage({
         );
     };
 
-    const handleCopy = (link: LinkItem) => {
-        navigator.clipboard.writeText(link.short_url);
+    const handleCopy = async (link: LinkItem) => {
+        if (!(await copyToClipboard(link.short_url))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopiedId(link.id);
         toast.success('Short link copied to clipboard', {
             description: link.short_url,
@@ -481,7 +485,10 @@ export default function LinksPage({
                                     className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                                     title="Clear search"
                                 >
-                                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                    <X
+                                        className="h-3.5 w-3.5"
+                                        strokeWidth={1.5}
+                                    />
                                 </button>
                             )}
                         </form>
@@ -546,7 +553,10 @@ export default function LinksPage({
                                     title={`View analytics for #${activeTag}`}
                                     className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 text-xs font-medium text-[var(--brand-ink)] transition-colors duration-150 hover:bg-muted"
                                 >
-                                    <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
+                                    <BarChart3
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
                                     <span className="hidden sm:inline">
                                         #{activeTag} analytics
                                     </span>
@@ -557,7 +567,10 @@ export default function LinksPage({
                                     title="View analytics for latest link"
                                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                 >
-                                    <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
+                                    <BarChart3
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
                                 </Link>
                             ) : null}
                         </div>
@@ -700,7 +713,10 @@ export default function LinksPage({
                                 <span className="truncate text-xs font-medium">
                                     Unique visitors
                                 </span>
-                                <Users className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                                <Users
+                                    className="h-4 w-4 shrink-0"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.unique_visitors ?? 0)}
@@ -719,7 +735,10 @@ export default function LinksPage({
                                 <span className="truncate text-xs font-medium">
                                     Total links
                                 </span>
-                                <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                                <Link2
+                                    className="h-4 w-4 shrink-0"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.total_links)}
@@ -806,7 +825,10 @@ export default function LinksPage({
                                         size="sm"
                                         className="mt-2"
                                     >
-                                        <RotateCcw className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.5} />
+                                        <RotateCcw
+                                            className="mr-1.5 h-3.5 w-3.5"
+                                            strokeWidth={1.5}
+                                        />
                                         Clear filters
                                     </Button>
                                 ) : (
@@ -815,7 +837,10 @@ export default function LinksPage({
                                         size="sm"
                                         className="mt-2 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                     >
-                                        <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
+                                        <Plus
+                                            className="mr-1.5 h-4 w-4"
+                                            strokeWidth={1.5}
+                                        />
                                         Create short link
                                     </Button>
                                 )}
@@ -892,7 +917,12 @@ export default function LinksPage({
                                                             className="flex items-center gap-1 font-mono text-sm font-medium text-[var(--brand-ink)] hover:underline"
                                                         >
                                                             {link.short_url}
-                                                            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                            <ExternalLink
+                                                                className="h-3.5 w-3.5"
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
                                                         </a>
 
                                                         <button
@@ -936,7 +966,12 @@ export default function LinksPage({
 
                                                     <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs text-muted-foreground">
                                                         <span className="flex items-center gap-1">
-                                                            <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />{' '}
+                                                            <Calendar
+                                                                className="h-3.5 w-3.5"
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />{' '}
                                                             {formatDate(
                                                                 link.created_at,
                                                             )}
@@ -986,7 +1021,10 @@ export default function LinksPage({
                                                                                 className="inline-flex items-center gap-1 px-2 py-0.5 font-mono"
                                                                             >
                                                                                 <span>
-                                                                                    #{tag.name}
+                                                                                    #
+                                                                                    {
+                                                                                        tag.name
+                                                                                    }
                                                                                 </span>
                                                                             </button>
                                                                             <Link
@@ -999,7 +1037,12 @@ export default function LinksPage({
                                                                                         : 'border-border text-muted-foreground hover:text-foreground'
                                                                                 }`}
                                                                             >
-                                                                                <BarChart3 className="h-3 w-3" strokeWidth={1.5} />
+                                                                                <BarChart3
+                                                                                    className="h-3 w-3"
+                                                                                    strokeWidth={
+                                                                                        1.5
+                                                                                    }
+                                                                                />
                                                                             </Link>
                                                                         </div>
                                                                     ),
@@ -1034,7 +1077,10 @@ export default function LinksPage({
                                                         className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
                                                         title="View link analytics"
                                                     >
-                                                        <BarChart3 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <BarChart3
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Link>
 
                                                     <Button
@@ -1046,7 +1092,10 @@ export default function LinksPage({
                                                         title="Share short link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Share2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Share2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     {Boolean(link.has_qr) && (
@@ -1059,7 +1108,12 @@ export default function LinksPage({
                                                             title="QR code"
                                                             className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                         >
-                                                            <QrCode className="h-4 w-4" strokeWidth={1.5} />
+                                                            <QrCode
+                                                                className="h-4 w-4"
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
                                                         </Button>
                                                     )}
 
@@ -1082,7 +1136,10 @@ export default function LinksPage({
                                                                 : 'text-muted-foreground hover:text-foreground'
                                                         }`}
                                                     >
-                                                        <Power className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Power
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -1094,7 +1151,10 @@ export default function LinksPage({
                                                         title="Edit link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        <Edit2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Edit2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
 
                                                     <Button
@@ -1108,7 +1168,10 @@ export default function LinksPage({
                                                         title="Delete link"
                                                         className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                                                     >
-                                                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                                                        <Trash2
+                                                            className="h-4 w-4"
+                                                            strokeWidth={1.5}
+                                                        />
                                                     </Button>
                                                 </div>
                                             </div>
@@ -1145,7 +1208,10 @@ export default function LinksPage({
                                 className="h-8 w-8 p-0"
                                 title="First page"
                             >
-                                <ChevronsLeft className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronsLeft
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
 
                             <Button
@@ -1158,7 +1224,10 @@ export default function LinksPage({
                                 className="h-8 gap-1 px-2.5 text-xs"
                                 title="Previous page"
                             >
-                                <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <ChevronLeft
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={1.5}
+                                />
                                 <span className="hidden sm:inline">Prev</span>
                             </Button>
 
@@ -1214,7 +1283,10 @@ export default function LinksPage({
                                 title="Next page"
                             >
                                 <span className="hidden sm:inline">Next</span>
-                                <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <ChevronRight
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
 
                             <Button
@@ -1227,7 +1299,10 @@ export default function LinksPage({
                                 className="h-8 w-8 p-0"
                                 title="Last page"
                             >
-                                <ChevronsRight className="h-4 w-4" strokeWidth={1.5} />
+                                <ChevronsRight
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
                         </div>
                     </div>
@@ -1266,12 +1341,15 @@ export default function LinksPage({
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-base font-medium text-foreground">
-                            <Calendar className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Calendar
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             Filter by date
                         </DialogTitle>
                         <DialogDescription className="text-xs text-muted-foreground">
-                            Filter links by preset window, single date, or custom
-                            range
+                            Filter links by preset window, single date, or
+                            custom range
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1417,11 +1495,15 @@ export default function LinksPage({
                 <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-base font-medium text-foreground">
-                            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <SlidersHorizontal
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             Filter options
                         </DialogTitle>
                         <DialogDescription className="text-xs text-muted-foreground">
-                            Filter by link status, tag, sort order, and page size
+                            Filter by link status, tag, sort order, and page
+                            size
                         </DialogDescription>
                     </DialogHeader>
 

@@ -12,7 +12,7 @@ interface TagSelectorProps {
 }
 
 export function TagSelector({
-    selectedTags = [],
+    selectedTags,
     onChange,
     availableTags = [],
     destinationUrl = '',
@@ -176,7 +176,10 @@ export function TagSelector({
                         key={tag}
                         className="inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                     >
-                        <Tag className="h-3 w-3 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                        <Tag
+                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span className="max-w-36 truncate">{tag}</span>
                         <button
                             type="button"
@@ -200,7 +203,10 @@ export function TagSelector({
                     >
                         <Tag className="h-3 w-3 shrink-0" strokeWidth={1.5} />
                         <span>
-                            Auto: <strong className="font-medium text-foreground">{autoDomain}</strong>
+                            Auto:{' '}
+                            <strong className="font-medium text-foreground">
+                                {autoDomain}
+                            </strong>
                         </span>
                     </span>
                 )}
@@ -296,7 +302,10 @@ export function TagSelector({
                                 className="flex cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors hover:bg-muted/70"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Tag className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                                    <Tag
+                                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <span className="font-medium text-foreground">
                                         {autoDomain}
                                     </span>

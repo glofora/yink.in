@@ -64,6 +64,7 @@ class RedirectController extends Controller
 
         // 4. Record click analytics immediately
         try {
+            $screenResolution = $request->query('sr');
             $clickPayload = [
                 'link_id' => (int) $linkData['id'],
                 'ip' => $request->ip(),
@@ -71,7 +72,7 @@ class RedirectController extends Controller
                 'referrer' => $request->headers->get('referer'),
                 'accept_language' => $request->headers->get('accept-language'),
                 'query_params' => $request->query(),
-                'screen_resolution' => $request->query('sr'),
+                'screen_resolution' => is_string($screenResolution) ? $screenResolution : null,
                 'clicked_at' => now()->toDateTimeString(),
             ];
 

@@ -43,9 +43,6 @@ import {
     Cpu,
     Radio,
     FileText,
-    Calendar,
-    Clock,
-    MapPin,
     BookOpen,
     Search,
     RefreshCw,
@@ -163,14 +160,32 @@ function getDeviceIcon(deviceType: string) {
     switch (deviceType?.toLowerCase()) {
         case 'mobile':
             return (
-                <Smartphone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                <Smartphone
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
             );
         case 'tablet':
-            return <Tablet className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Tablet
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
         case 'bot':
-            return <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Cpu
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
         default:
-            return <Monitor className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />;
+            return (
+                <Monitor
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    strokeWidth={1.5}
+                />
+            );
     }
 }
 
@@ -179,18 +194,18 @@ export default function WebsiteAnalyticsPage({
     timeframe,
     metrics,
     trend_data,
-    top_pages = [],
-    referrers = [],
+    top_pages,
+    referrers,
     channels = [],
-    countries = [],
-    cities = [],
-    devices = [],
-    browsers = [],
-    operating_systems = [],
+    countries,
+
+    devices,
+    browsers,
+
     languages = [],
     utm_campaigns = [],
     utm_sources = [],
-    recent_pageviews = [],
+    recent_pageviews,
     app_url,
 }: WebsiteAnalyticsProps) {
     const [isScriptModalOpen, setIsScriptModalOpen] = useState(false);
@@ -283,7 +298,10 @@ export default function WebsiteAnalyticsPage({
                                 className="inline-flex items-center gap-1 font-mono font-medium text-foreground transition-colors hover:text-[var(--brand-ink)]"
                             >
                                 <span>{website.domain}</span>
-                                <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                                <ExternalLink
+                                    className="h-3 w-3"
+                                    strokeWidth={1.5}
+                                />
                             </a>
                             <span>·</span>
                             <span>Created {website.created_at}</span>
@@ -328,7 +346,10 @@ export default function WebsiteAnalyticsPage({
                             className="gap-1.5 text-xs"
                             title="Setup guide"
                         >
-                            <BookOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                            <BookOpen
+                                className="h-3.5 w-3.5 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <span>Guide</span>
                         </Button>
 
@@ -339,7 +360,10 @@ export default function WebsiteAnalyticsPage({
                             onClick={() => setIsScriptModalOpen(true)}
                             className="gap-1.5 text-xs"
                         >
-                            <Code className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                            <Code
+                                className="h-3.5 w-3.5 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <span>Tracker script</span>
                         </Button>
 
@@ -353,7 +377,10 @@ export default function WebsiteAnalyticsPage({
                                 size="sm"
                                 className="gap-1.5 text-xs"
                             >
-                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                <Download
+                                    className="h-3.5 w-3.5 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Export CSV</span>
                             </Button>
                         </a>
@@ -455,7 +482,10 @@ export default function WebsiteAnalyticsPage({
                                 <span className="text-xs font-medium">
                                     Bounce rate
                                 </span>
-                                <Activity className="h-4 w-4" strokeWidth={1.5} />
+                                <Activity
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {metrics.bounce_rate}%
@@ -513,7 +543,10 @@ export default function WebsiteAnalyticsPage({
                     <CardContent className="pt-2">
                         {!hasAnyTraffic ? (
                             <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-border p-6 text-center">
-                                <Globe className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
+                                <Globe
+                                    className="h-6 w-6 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <p className="mt-2 text-sm font-medium text-foreground">
                                     No telemetry data recorded yet
                                 </p>
@@ -813,7 +846,10 @@ export default function WebsiteAnalyticsPage({
                     <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base font-medium">
-                                <Compass className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <Compass
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Top referrers</span>
                             </CardTitle>
                             <CardDescription className="text-xs">
@@ -872,7 +908,10 @@ export default function WebsiteAnalyticsPage({
                     <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base font-medium">
-                                <PieChart className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <PieChart
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Visitors by channel</span>
                             </CardTitle>
                             <CardDescription className="text-xs">
@@ -951,7 +990,10 @@ export default function WebsiteAnalyticsPage({
                         <Card className="border-border shadow-none">
                             <CardHeader className="pb-3">
                                 <CardTitle className="flex items-center gap-2 text-base font-medium">
-                                    <Target className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                    <Target
+                                        className="h-4 w-4 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Marketing campaigns (UTM)</span>
                                 </CardTitle>
                                 <CardDescription className="text-xs">
@@ -1115,7 +1157,10 @@ export default function WebsiteAnalyticsPage({
                     <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base font-medium">
-                                <Radio className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <Radio
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Browsers</span>
                             </CardTitle>
                         </CardHeader>
@@ -1151,7 +1196,10 @@ export default function WebsiteAnalyticsPage({
                     <Card className="border-border shadow-none">
                         <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base font-medium">
-                                <Languages className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                                <Languages
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Languages</span>
                             </CardTitle>
                         </CardHeader>
@@ -1188,7 +1236,10 @@ export default function WebsiteAnalyticsPage({
                 <Card className="border-border shadow-none">
                     <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-base font-medium">
-                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Activity
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <span>Recent pageviews</span>
                         </CardTitle>
                         <CardDescription className="text-xs">

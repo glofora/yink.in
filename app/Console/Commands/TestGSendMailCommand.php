@@ -92,13 +92,13 @@ class TestGSendMailCommand extends Command
         if ($result['success']) {
             $this->info('✓ Email successfully queued/delivered via gSend!');
             if (! empty($result['data'])) {
-                $this->line(json_encode($result['data'], JSON_PRETTY_PRINT));
+                $this->line(json_encode($result['data'], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
             }
 
             return Command::SUCCESS;
         }
 
-        $this->error('✗ gSend delivery failed: '.($result['error'] ?? 'Unknown error'));
+        $this->error('✗ gSend delivery failed: '.$result['error']);
         if (isset($result['status'])) {
             $this->line('HTTP Status: '.$result['status']);
         }

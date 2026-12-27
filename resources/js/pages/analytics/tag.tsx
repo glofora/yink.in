@@ -7,7 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+
 import { Badge } from '@/components/ui/badge';
 import { WorldMap } from '@/components/world-map';
 import { toast } from 'sonner';
@@ -19,9 +19,6 @@ import {
     CartesianGrid,
     Tooltip,
     ResponsiveContainer,
-    PieChart,
-    Pie,
-    Cell,
 } from 'recharts';
 import {
     ArrowLeft,
@@ -34,13 +31,10 @@ import {
     Compass,
     Smartphone,
     Monitor,
-    Tablet,
     Calendar,
     Share2,
     TrendingUp,
     Radio,
-    Languages,
-    MapPin,
     Target,
     Search,
     Mail,
@@ -66,7 +60,7 @@ import type {
     RecentClickItem,
     TagItem,
 } from '@/types';
-import { truncateUrl, formatNumber, formatDate } from '@/lib/format';
+import { truncateUrl, formatNumber } from '@/lib/format';
 import { shareShortLink } from '@/lib/share';
 import { CountryFlag } from '@/components/country-flag';
 
@@ -89,13 +83,6 @@ interface TagAnalyticsProps {
     tagged_links?: LinkItem[];
     total_tagged_links_count?: number;
 }
-
-const DEVICE_COLORS: Record<string, string> = {
-    Desktop: '#4f46e5',
-    Mobile: '#0284c7',
-    Tablet: '#737373',
-    Bot: '#a3a3a3',
-};
 
 const CHANNEL_COLORS: Record<string, { bg: string; text: string; icon: any }> =
     {
@@ -134,8 +121,7 @@ export default function TagAnalyticsPage({
     channels = [],
     referrers = [],
     countries = [],
-    cities = [],
-    languages = [],
+
     utm_campaigns = [],
     utm_sources = [],
     devices = [],
@@ -165,8 +151,6 @@ export default function TagAnalyticsPage({
             { preserveState: true, preserveScroll: true },
         );
     };
-
-    const hasAnyClicks = metrics.total_clicks > 0;
 
     return (
         <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 md:p-8">
@@ -198,7 +182,10 @@ export default function TagAnalyticsPage({
                         >
                             Tag analytics
                         </Badge>
-                        <Badge variant="outline" className="font-mono text-xs tabular-nums">
+                        <Badge
+                            variant="outline"
+                            className="font-mono text-xs tabular-nums"
+                        >
                             {tagged_links.length} links
                         </Badge>
                     </div>
@@ -209,7 +196,10 @@ export default function TagAnalyticsPage({
                         href={`/links?tag=${encodeURIComponent(tag.name)}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Link2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                        <Link2
+                            className="h-3.5 w-3.5 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span>Filter in links</span>
                     </Link>
 
@@ -218,7 +208,10 @@ export default function TagAnalyticsPage({
                         download
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                     >
-                        <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                        <Download
+                            className="h-3.5 w-3.5 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span>Export CSV</span>
                     </a>
                 </div>
@@ -259,7 +252,10 @@ export default function TagAnalyticsPage({
                             <span className="text-xs font-medium">
                                 Total clicks
                             </span>
-                            <MousePointerClick className="h-4 w-4" strokeWidth={1.5} />
+                            <MousePointerClick
+                                className="h-4 w-4"
+                                strokeWidth={1.5}
+                            />
                         </div>
                         <div className="mt-2 text-2xl font-medium text-foreground tabular-nums sm:text-[1.75rem]">
                             {formatNumber(metrics.total_clicks)}
@@ -658,7 +654,10 @@ export default function TagAnalyticsPage({
                 <Card className="border-border shadow-none">
                     <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-base font-medium">
-                            <Compass className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Compass
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             Top referrers
                         </CardTitle>
                         <CardDescription className="text-xs">

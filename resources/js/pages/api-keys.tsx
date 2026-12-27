@@ -1,3 +1,4 @@
+import { copyToClipboard } from '@/lib/clipboard';
 import React, { useState } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -27,22 +28,16 @@ import {
     Trash2,
     Pause,
     Play,
-    AlertCircle,
-    Calendar,
     Shield,
     Code2,
     Terminal,
     CheckCircle2,
     Activity,
-    Layers,
     Cpu,
     ArrowUpRight,
     Clock,
     FileText,
     Sliders,
-    XCircle,
-    User,
-    CheckSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ApiKeyItem, ApiKeyLimitRequestItem } from '@/types';
@@ -64,11 +59,11 @@ interface ApiKeysPageProps {
 }
 
 export default function ApiKeys({
-    api_keys = [],
+    api_keys,
     new_key = null,
-    is_admin = false,
-    limit_requests = [],
-    max_defaults = { normal_max_daily: 100, normal_max_monthly: 3000 },
+    is_admin,
+    limit_requests,
+    max_defaults,
 }: ApiKeysPageProps) {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -195,8 +190,11 @@ export default function ApiKeys({
         });
     };
 
-    const handleCopy = (text: string, identifier: string) => {
-        navigator.clipboard.writeText(text);
+    const handleCopy = async (text: string, identifier: string) => {
+        if (!(await copyToClipboard(text))) {
+            toast.error('Could not copy to clipboard.');
+            return;
+        }
         setCopiedKey(identifier);
         toast.success('Copied to clipboard!');
         setTimeout(() => setCopiedKey(null), 2000);
@@ -245,9 +243,6 @@ export default function ApiKeys({
         (acc, k) => acc + (k.usage?.monthly_used || 0),
         0,
     );
-    const pendingRequestsCount = limit_requests.filter(
-        (r) => r.status === 'pending',
-    ).length;
 
     const sampleKey = new_key ? new_key.secret : 'yink_live_your_api_key_here';
     const baseUrl =
@@ -329,7 +324,10 @@ $shortUrl = $response->json('data.short_url');`,
                             </h1>
                             {is_admin && (
                                 <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                    <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                    <Shield
+                                        className="mr-1 inline h-3 w-3"
+                                        strokeWidth={1.5}
+                                    />
                                     Admin
                                 </Badge>
                             )}
@@ -410,7 +408,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Active keys
                             </CardTitle>
-                            <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <KeyRound
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -430,7 +431,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Today&apos;s activity
                             </CardTitle>
-                            <Clock className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Clock
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -447,7 +451,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 Monthly volume
                             </CardTitle>
-                            <Activity className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Activity
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-medium tabular-nums">
@@ -464,7 +471,10 @@ $shortUrl = $response->json('data.short_url');`,
                             <CardTitle className="text-xs font-medium text-muted-foreground">
                                 API status
                             </CardTitle>
-                            <Cpu className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <Cpu
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-center gap-2 text-2xl font-medium text-[var(--positive)]">

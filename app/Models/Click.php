@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\ClickFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Click extends Model
 {
+    /** @use HasFactory<ClickFactory> */
     use HasFactory;
 
     public $timestamps = false;
@@ -43,6 +45,7 @@ class Click extends Model
         'clicked_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Link, $this> */
     public function link(): BelongsTo
     {
         return $this->belongsTo(Link::class);

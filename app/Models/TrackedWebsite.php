@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -15,11 +17,12 @@ use Illuminate\Support\Str;
  * @property string $domain
  * @property string $tracking_token
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class TrackedWebsite extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -39,6 +42,8 @@ class TrackedWebsite extends Model
 
     /**
      * The user who owns this tracked website.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -47,6 +52,8 @@ class TrackedWebsite extends Model
 
     /**
      * Pageviews collected for this website.
+     *
+     * @return HasMany<WebsitePageview, $this>
      */
     public function pageviews(): HasMany
     {
@@ -89,4 +96,3 @@ class TrackedWebsite extends Model
         return strtolower(trim($host));
     }
 }
-

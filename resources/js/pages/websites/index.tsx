@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -158,7 +152,10 @@ export default function WebsitesIndexPage({
                             onClick={() => setIsHelpOpen(true)}
                             className="h-9 gap-2 border-border text-sm font-medium"
                         >
-                            <BookOpen className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                            <BookOpen
+                                className="h-4 w-4 text-muted-foreground"
+                                strokeWidth={1.5}
+                            />
                             <span>Setup guide</span>
                         </Button>
 
@@ -215,7 +212,10 @@ export default function WebsitesIndexPage({
                                 <span className="text-xs font-medium">
                                     Today&apos;s pageviews
                                 </span>
-                                <Activity className="h-4 w-4" strokeWidth={1.5} />
+                                <Activity
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(todayPageviews)}
@@ -232,7 +232,10 @@ export default function WebsitesIndexPage({
                                 <span className="text-xs font-medium">
                                     Privacy mode
                                 </span>
-                                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
+                                <ShieldCheck
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-lg font-medium text-foreground">
                                 Zero-cookie
@@ -247,7 +250,10 @@ export default function WebsitesIndexPage({
                 {/* Filter and Search Bar */}
                 <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1">
-                        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
+                        <Search
+                            className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <Input
                             type="search"
                             value={search}
@@ -280,7 +286,10 @@ export default function WebsitesIndexPage({
                                     onClick={() => setIsCreateOpen(true)}
                                     className="mt-4 gap-1.5 rounded-lg bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
                                 >
-                                    <Plus className="h-4 w-4" strokeWidth={1.5} />
+                                    <Plus
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Register website</span>
                                 </Button>
                             )}
@@ -296,7 +305,10 @@ export default function WebsitesIndexPage({
                                         {/* Website Identity */}
                                         <div className="min-w-0 flex-1 space-y-1.5">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <Globe className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                                                <Globe
+                                                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                                                    strokeWidth={1.5}
+                                                />
                                                 <Link
                                                     href={`/websites/${website.id}/analytics`}
                                                     className="truncate text-sm font-medium text-foreground transition-colors duration-150 hover:text-[var(--brand-ink)] sm:text-base"
@@ -331,11 +343,17 @@ export default function WebsitesIndexPage({
                                                     <span>
                                                         {website.domain}
                                                     </span>
-                                                    <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                                                    <ExternalLink
+                                                        className="h-3 w-3"
+                                                        strokeWidth={1.5}
+                                                    />
                                                 </a>
                                                 <span>·</span>
                                                 <span className="flex items-center gap-1">
-                                                    <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                    <Clock
+                                                        className="h-3.5 w-3.5"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     Last hit:{' '}
                                                     <span className="font-medium text-foreground">
                                                         {
@@ -356,7 +374,10 @@ export default function WebsitesIndexPage({
                                         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                                             <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs">
                                                 <div className="flex items-center gap-1.5 tabular-nums">
-                                                    <Eye className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                    <Eye
+                                                        className="h-3.5 w-3.5 text-muted-foreground"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span className="font-mono font-medium text-foreground">
                                                         {formatNumber(
                                                             website.total_pageviews ||
@@ -369,7 +390,10 @@ export default function WebsitesIndexPage({
                                                 </div>
                                                 <div className="h-3 w-px bg-border" />
                                                 <div className="flex items-center gap-1.5 tabular-nums">
-                                                    <Users className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                    <Users
+                                                        className="h-3.5 w-3.5 text-muted-foreground"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span className="font-mono font-medium text-foreground">
                                                         {formatNumber(
                                                             website.unique_visitors ||
@@ -395,7 +419,10 @@ export default function WebsitesIndexPage({
                                                     className="h-8 gap-1.5 text-xs"
                                                     title="View install script snippet"
                                                 >
-                                                    <Code className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                    <Code
+                                                        className="h-3.5 w-3.5 text-muted-foreground"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span className="hidden sm:inline">
                                                         Script
                                                     </span>
@@ -409,7 +436,10 @@ export default function WebsitesIndexPage({
                                                         size="sm"
                                                         className="h-8 gap-1.5 rounded-md bg-[var(--brand)] text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                                                     >
-                                                        <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                        <BarChart3
+                                                            className="h-3.5 w-3.5"
+                                                            strokeWidth={1.5}
+                                                        />
                                                         <span>Analytics</span>
                                                     </Button>
                                                 </Link>
@@ -463,7 +493,10 @@ export default function WebsitesIndexPage({
             {/* Create Website Modal */}
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogContent className="max-h-[90vh] w-full max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto p-5 sm:max-w-md sm:p-6">
-                    <form onSubmit={handleCreateWebsite} className="space-y-4 px-0.5">
+                    <form
+                        onSubmit={handleCreateWebsite}
+                        className="space-y-4 px-0.5"
+                    >
                         <DialogHeader className="pr-6 text-left">
                             <DialogTitle className="flex items-center gap-2 text-base font-bold sm:text-lg">
                                 <Globe className="h-5 w-5 text-indigo-500" />

@@ -41,7 +41,7 @@ interface DashboardPageProps {
 
 export default function DashboardPage({
     stats,
-    recent_links = [],
+    recent_links,
     user_tags = [],
     user_limits,
 }: DashboardPageProps) {
@@ -244,10 +244,7 @@ export default function DashboardPage({
                         </p>
 
                         {/* Quick Shorten Input Form */}
-                        <form
-                            onSubmit={handleQuickShorten}
-                            className="mt-6"
-                        >
+                        <form onSubmit={handleQuickShorten} className="mt-6">
                             <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-1.5 transition-colors duration-150 focus-within:border-[var(--brand)] sm:flex-row sm:items-center">
                                 <div className="relative flex flex-1 items-center">
                                     {heroTab === 'link' ? (
@@ -294,12 +291,18 @@ export default function DashboardPage({
                                         </>
                                     ) : heroTab === 'qr' ? (
                                         <>
-                                            <QrCode className="h-4 w-4" strokeWidth={1.5} />
+                                            <QrCode
+                                                className="h-4 w-4"
+                                                strokeWidth={1.5}
+                                            />
                                             <span>Generate QR</span>
                                         </>
                                     ) : (
                                         <>
-                                            <Link2 className="h-4 w-4" strokeWidth={1.5} />
+                                            <Link2
+                                                className="h-4 w-4"
+                                                strokeWidth={1.5}
+                                            />
                                             <span>Shorten link</span>
                                         </>
                                     )}
@@ -309,7 +312,10 @@ export default function DashboardPage({
                             {/* Domain Auto-Tag Preview */}
                             {autoTagPreview && (
                                 <div className="mt-2.5 flex items-center justify-start gap-1.5 px-2 text-xs text-muted-foreground">
-                                    <Tag className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                    <Tag
+                                        className="h-3.5 w-3.5 text-muted-foreground"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>Auto tag:</span>
                                     <span className="font-mono font-medium text-[var(--brand-ink)]">
                                         #{autoTagPreview}
@@ -320,7 +326,10 @@ export default function DashboardPage({
                             {/* Validation error message */}
                             {quickError && (
                                 <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[var(--negative)]">
-                                    <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                                    <AlertCircle
+                                        className="h-4 w-4 shrink-0"
+                                        strokeWidth={1.5}
+                                    />
                                     <span>{quickError}</span>
                                 </div>
                             )}
@@ -385,7 +394,10 @@ export default function DashboardPage({
                                                 download={`qr-${latestCreated.custom_slug || latestCreated.short_code}.svg`}
                                                 className="flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-background py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                             >
-                                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                <Download
+                                                    className="h-3.5 w-3.5 text-muted-foreground"
+                                                    strokeWidth={1.5}
+                                                />
                                                 <span>SVG</span>
                                             </a>
                                             <a
@@ -393,7 +405,10 @@ export default function DashboardPage({
                                                 download={`qr-${latestCreated.custom_slug || latestCreated.short_code}.png`}
                                                 className="flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-background py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted"
                                             >
-                                                <Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
+                                                <Download
+                                                    className="h-3.5 w-3.5 text-muted-foreground"
+                                                    strokeWidth={1.5}
+                                                />
                                                 <span>PNG</span>
                                             </a>
                                         </div>
@@ -444,12 +459,18 @@ export default function DashboardPage({
                                         >
                                             {isCopiedLatest ? (
                                                 <>
-                                                    <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                    <Check
+                                                        className="h-3.5 w-3.5"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span>Copied</span>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                                    <Copy
+                                                        className="h-3.5 w-3.5"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     <span>Copy URL</span>
                                                 </>
                                             )}
@@ -602,7 +623,10 @@ export default function DashboardPage({
                                 <span className="text-xs font-medium">
                                     Active links
                                 </span>
-                                <Activity className="h-4 w-4" strokeWidth={1.5} />
+                                <Activity
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {formatNumber(stats.active_links)}
@@ -619,7 +643,10 @@ export default function DashboardPage({
                                 <span className="text-xs font-medium">
                                     Daily limit
                                 </span>
-                                <Calendar className="h-4 w-4" strokeWidth={1.5} />
+                                <Calendar
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </div>
                             <div className="mt-2 text-2xl font-medium tracking-tight text-foreground tabular-nums sm:text-[1.75rem]">
                                 {user_limits?.daily_limit === null ? (
