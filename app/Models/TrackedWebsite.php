@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,7 @@ use Illuminate\Support\Str;
  */
 class TrackedWebsite extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -40,6 +42,8 @@ class TrackedWebsite extends Model
 
     /**
      * The user who owns this tracked website.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -48,6 +52,8 @@ class TrackedWebsite extends Model
 
     /**
      * Pageviews collected for this website.
+     *
+     * @return HasMany<WebsitePageview, $this>
      */
     public function pageviews(): HasMany
     {

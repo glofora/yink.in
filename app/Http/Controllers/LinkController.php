@@ -521,7 +521,7 @@ class LinkController extends Controller
      * Synchronize tags for a given link.
      * If no tags are provided, automatically tags to the URL's domain/host.
      *
-     * @param  array<int, string>|null  $tagNames
+     * @param  array<array-key, mixed>|null  $tagNames
      */
     public static function syncTagsForLink(Link $link, User $user, ?array $tagNames = null): void
     {

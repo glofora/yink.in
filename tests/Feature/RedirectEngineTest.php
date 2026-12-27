@@ -111,7 +111,7 @@ class RedirectEngineTest extends TestCase
         $this->assertEquals(1, $link->fresh()->total_clicks);
     }
 
-    public function test_process_click_job_ignores_crawler_bots(): void
+    public function test_process_click_job_classifies_crawler_clicks_as_bots(): void
     {
         $user = User::factory()->create();
         $link = Link::factory()->create([
@@ -130,8 +130,9 @@ class RedirectEngineTest extends TestCase
         $job = new ProcessClickJob($payload);
         $job->handle();
 
-        $this->assertDatabaseCount('clicks', 0);
-        $this->assertEquals(0, $link->fresh()->total_clicks);
+        $this->assertDatabaseCount('clicks', 1);
+        $this->assertDatabaseHas('clicks', ['link_id' => $link->id, 'device_type' => 'bot']);
+        $this->assertEquals(1, $link->fresh()->total_clicks);
     }
 
     public function test_extract_root_domain_handles_various_formats(): void

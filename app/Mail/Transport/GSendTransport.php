@@ -44,7 +44,7 @@ class GSendTransport extends AbstractTransport
         $fromAddress = $email->getFrom()[0] ?? null;
         $fromName = ($fromAddress && ! empty($fromAddress->getName()))
             ? $fromAddress->getName()
-            : (config('app.name') ?: env('APP_NAME'));
+            : config('app.name');
 
         $subject = $email->getSubject() ?: 'Notification';
         $html = $email->getHtmlBody();

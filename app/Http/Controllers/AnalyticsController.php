@@ -126,6 +126,10 @@ class AnalyticsController extends Controller
 
         return response()->streamDownload(function () use ($linkIds) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                throw new \RuntimeException('Cannot open CSV output stream.');
+            }
+
             fputcsv($handle, [
                 'Clicked At',
                 'Link Code',
@@ -153,7 +157,7 @@ class AnalyticsController extends Controller
             Click::whereIn('link_id', $linkIds)->with('link')->orderByDesc('clicked_at')->chunk(500, function ($clicks) use ($handle) {
                 foreach ($clicks as $c) {
                     fputcsv($handle, [
-                        $c->clicked_at?->toIso8601String() ?? '',
+                        $c->clicked_at->toIso8601String(),
                         $c->link?->display_code ?? '',
                         $c->link?->original_url ?? '',
                         $c->country_code,
@@ -187,7 +191,7 @@ class AnalyticsController extends Controller
     /**
      * Compile comprehensive analytics metrics from a clicks query builder.
      *
-     * @param  Builder|HasMany  $clicksBaseQuery
+     * @param  Builder<Click>|HasMany<Click, Link>  $clicksBaseQuery
      * @return array<string, mixed>
      */
     protected function compileAnalyticsPayload($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $now): array
@@ -203,6 +207,7 @@ class AnalyticsController extends Controller
 
         // Top Referrer
         $topReferrerRow = (clone $query)
+            ->toBase()
             ->select('referrer_domain', DB::raw('count(*) as count'))
             ->groupBy('referrer_domain')
             ->orderByDesc('count')
@@ -215,6 +220,7 @@ class AnalyticsController extends Controller
 
         // Top Country
         $topCountryRow = (clone $query)
+            ->toBase()
             ->select('country_code', 'country_name', DB::raw('count(*) as count'))
             ->where('country_code', '!=', 'XX')
             ->groupBy('country_code', 'country_name')
@@ -229,6 +235,7 @@ class AnalyticsController extends Controller
 
         // Top Marketing Acquisition Channel
         $topChannelRow = (clone $query)
+            ->toBase()
             ->select('channel', DB::raw('count(*) as count'))
             ->groupBy('channel')
             ->orderByDesc('count')
@@ -241,6 +248,7 @@ class AnalyticsController extends Controller
 
         // Top Language
         $topLangRow = (clone $query)
+            ->toBase()
             ->select('language_name', 'language', DB::raw('count(*) as count'))
             ->whereNotNull('language_name')
             ->groupBy('language_name', 'language')
@@ -258,6 +266,7 @@ class AnalyticsController extends Controller
 
         // Marketing Acquisition Channels Breakdown
         $channels = (clone $query)
+            ->toBase()
             ->select('channel', DB::raw('count(*) as count'))
             ->groupBy('channel')
             ->orderByDesc('count')
@@ -275,6 +284,7 @@ class AnalyticsController extends Controller
 
         // Referrer Breakdown
         $referrers = (clone $query)
+            ->toBase()
             ->select('referrer_domain', DB::raw('count(*) as count'))
             ->groupBy('referrer_domain')
             ->orderByDesc('count')
@@ -293,6 +303,7 @@ class AnalyticsController extends Controller
 
         // Geographic Distribution (Countries)
         $countries = (clone $query)
+            ->toBase()
             ->select('country_code', 'country_name', DB::raw('count(*) as count'))
             ->groupBy('country_code', 'country_name')
             ->orderByDesc('count')
@@ -314,6 +325,7 @@ class AnalyticsController extends Controller
 
         // Top Cities
         $cities = (clone $query)
+            ->toBase()
             ->select('city', 'country_code', DB::raw('count(*) as count'))
             ->whereNotNull('city')
             ->groupBy('city', 'country_code')
@@ -334,6 +346,7 @@ class AnalyticsController extends Controller
 
         // Top Languages
         $languages = (clone $query)
+            ->toBase()
             ->select('language_name', 'language', DB::raw('count(*) as count'))
             ->whereNotNull('language_name')
             ->groupBy('language_name', 'language')
@@ -354,6 +367,7 @@ class AnalyticsController extends Controller
 
         // UTM Marketing Campaigns
         $utmCampaigns = (clone $query)
+            ->toBase()
             ->select('utm_campaign', DB::raw('count(*) as count'))
             ->whereNotNull('utm_campaign')
             ->groupBy('utm_campaign')
@@ -373,6 +387,7 @@ class AnalyticsController extends Controller
 
         // UTM Sources
         $utmSources = (clone $query)
+            ->toBase()
             ->select('utm_source', DB::raw('count(*) as count'))
             ->whereNotNull('utm_source')
             ->groupBy('utm_source')
@@ -392,6 +407,7 @@ class AnalyticsController extends Controller
 
         // Devices
         $deviceTypes = (clone $query)
+            ->toBase()
             ->select('device_type', DB::raw('count(*) as count'))
             ->groupBy('device_type')
             ->orderByDesc('count')
@@ -409,6 +425,7 @@ class AnalyticsController extends Controller
 
         // Browsers with Versions
         $browsers = (clone $query)
+            ->toBase()
             ->select('browser', 'browser_version', DB::raw('count(*) as count'))
             ->whereNotNull('browser')
             ->groupBy('browser', 'browser_version')
@@ -431,6 +448,7 @@ class AnalyticsController extends Controller
 
         // Operating Systems with Versions
         $operatingSystems = (clone $query)
+            ->toBase()
             ->select('os', 'os_version', DB::raw('count(*) as count'))
             ->whereNotNull('os')
             ->groupBy('os', 'os_version')
@@ -473,8 +491,8 @@ class AnalyticsController extends Controller
                     'screen_resolution' => $click->screen_resolution,
                     'referrer' => $click->referrer_domain ?: 'Direct',
                     'ip_preview' => substr($click->ip_hash, 0, 8).'...',
-                    'clicked_at' => $click->clicked_at?->diffForHumans() ?? 'Just now',
-                    'clicked_at_exact' => $click->clicked_at?->toIso8601String() ?? '',
+                    'clicked_at' => $click->clicked_at->diffForHumans(),
+                    'clicked_at_exact' => $click->clicked_at->toIso8601String(),
                 ];
             });
 
@@ -516,6 +534,10 @@ class AnalyticsController extends Controller
 
         return response()->streamDownload(function () use ($link) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                throw new \RuntimeException('Cannot open CSV output stream.');
+            }
+
             fputcsv($handle, [
                 'Timestamp (UTC)',
                 'Country Code',
@@ -541,7 +563,7 @@ class AnalyticsController extends Controller
             $link->clicks()->orderByDesc('clicked_at')->chunk(500, function ($clicks) use ($handle) {
                 foreach ($clicks as $c) {
                     fputcsv($handle, [
-                        $c->clicked_at?->toIso8601String() ?? '',
+                        $c->clicked_at->toIso8601String(),
                         $c->country_code,
                         $c->country_name ?? '',
                         $c->city ?? '',
@@ -573,7 +595,7 @@ class AnalyticsController extends Controller
     /**
      * Build time-series bucketed trend data from a clicks query builder.
      *
-     * @param  Builder|HasMany  $clicksBaseQuery
+     * @param  Builder<Click>|HasMany<Click, Link>  $clicksBaseQuery
      * @return array<int, array{label: string, clicks: int}>
      */
     protected function buildTrendData($clicksBaseQuery, string $timeframe, ?CarbonInterface $startDate, CarbonInterface $endDate): array
@@ -598,6 +620,7 @@ class AnalyticsController extends Controller
 
             $results = (clone $clicksBaseQuery)
                 ->where('clicked_at', '>=', $startDate)
+                ->toBase()
                 ->select(DB::raw("{$dateExpr} as bucket"), DB::raw('count(*) as count'))
                 ->groupBy('bucket')
                 ->get();
@@ -635,6 +658,7 @@ class AnalyticsController extends Controller
             : 'DATE(clicked_at)';
 
         $results = $query
+            ->toBase()
             ->select(DB::raw("{$dateExpr} as bucket"), DB::raw('count(*) as count'))
             ->groupBy('bucket')
             ->get();

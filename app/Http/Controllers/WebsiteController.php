@@ -52,7 +52,7 @@ class WebsiteController extends Controller
                     'total_pageviews' => $w->pageviews_count ?? 0,
                     'today_pageviews' => $todayPageviews,
                     'unique_visitors' => $uniqueVisitors,
-                    'last_activity_at' => $latestHit?->created_at?->diffForHumans() ?? 'No hits yet',
+                    'last_activity_at' => $latestHit?->created_at->diffForHumans() ?? 'No hits yet',
                     'last_pathname' => $latestHit?->pathname ?? null,
                     'created_at' => $w->created_at?->format('M d, Y') ?? '',
                 ];
@@ -162,6 +162,7 @@ class WebsiteController extends Controller
 
         // Session engagement & duration metrics (computed once across filtered range)
         $sessionStats = (clone $baseQuery)
+            ->toBase()
             ->select(
                 'session_id',
                 DB::raw('count(*) as hit_count'),
@@ -192,6 +193,7 @@ class WebsiteController extends Controller
 
         // Top 10 Pages with Pageviews, Sessions, Engagement Rate & Avg Session Duration
         $topPageRows = (clone $baseQuery)
+            ->toBase()
             ->select('pathname', DB::raw('count(*) as count'), DB::raw('count(distinct session_id) as visitors'))
             ->groupBy('pathname')
             ->orderByDesc('count')
@@ -203,6 +205,7 @@ class WebsiteController extends Controller
             ? collect()
             : (clone $baseQuery)
                 ->whereIn('pathname', $topPathnames)
+                ->toBase()
                 ->select('pathname', 'session_id')
                 ->distinct()
                 ->get()
@@ -254,6 +257,7 @@ class WebsiteController extends Controller
         ];
 
         $channelRows = (clone $baseQuery)
+            ->toBase()
             ->select('referrer_host', 'utm_source', 'utm_medium', DB::raw('count(*) as count'))
             ->groupBy('referrer_host', 'utm_source', 'utm_medium')
             ->get();
@@ -281,6 +285,7 @@ class WebsiteController extends Controller
 
         // Top Referrers
         $referrers = (clone $baseQuery)
+            ->toBase()
             ->select('referrer_host', DB::raw('count(*) as count'))
             ->groupBy('referrer_host')
             ->orderByDesc('count')
@@ -299,6 +304,7 @@ class WebsiteController extends Controller
 
         // Geographic Distribution (Countries) - full names & map coverage
         $countries = (clone $baseQuery)
+            ->toBase()
             ->select('country_code', DB::raw('count(*) as count'))
             ->groupBy('country_code')
             ->orderByDesc('count')
@@ -319,6 +325,7 @@ class WebsiteController extends Controller
 
         // Top Cities
         $cities = (clone $baseQuery)
+            ->toBase()
             ->select('city', 'country_code', DB::raw('count(*) as count'))
             ->whereNotNull('city')
             ->groupBy('city', 'country_code')
@@ -339,6 +346,7 @@ class WebsiteController extends Controller
 
         // Device Types
         $devices = (clone $baseQuery)
+            ->toBase()
             ->select('device_type', DB::raw('count(*) as count'))
             ->groupBy('device_type')
             ->orderByDesc('count')
@@ -356,6 +364,7 @@ class WebsiteController extends Controller
 
         // Browsers
         $browsers = (clone $baseQuery)
+            ->toBase()
             ->select('browser', DB::raw('count(*) as count'))
             ->whereNotNull('browser')
             ->groupBy('browser')
@@ -375,6 +384,7 @@ class WebsiteController extends Controller
 
         // Operating Systems
         $operatingSystems = (clone $baseQuery)
+            ->toBase()
             ->select('os', DB::raw('count(*) as count'))
             ->whereNotNull('os')
             ->groupBy('os')
@@ -394,6 +404,7 @@ class WebsiteController extends Controller
 
         // Top Languages
         $languages = (clone $baseQuery)
+            ->toBase()
             ->select('language_name', 'language', DB::raw('count(*) as count'))
             ->whereNotNull('language_name')
             ->groupBy('language_name', 'language')
@@ -414,6 +425,7 @@ class WebsiteController extends Controller
 
         // UTM Marketing Campaigns
         $utmCampaigns = (clone $baseQuery)
+            ->toBase()
             ->select('utm_campaign', DB::raw('count(*) as count'))
             ->whereNotNull('utm_campaign')
             ->groupBy('utm_campaign')
@@ -433,6 +445,7 @@ class WebsiteController extends Controller
 
         // UTM Traffic Sources
         $utmSources = (clone $baseQuery)
+            ->toBase()
             ->select('utm_source', DB::raw('count(*) as count'))
             ->whereNotNull('utm_source')
             ->groupBy('utm_source')
@@ -473,8 +486,8 @@ class WebsiteController extends Controller
                     'browser' => $pv->browser ?: 'Unknown',
                     'os' => $pv->os ?: 'Unknown',
                     'screen_resolution' => $pv->screen_resolution,
-                    'created_at' => $pv->created_at?->diffForHumans() ?? 'Just now',
-                    'created_at_exact' => $pv->created_at?->toIso8601String() ?? '',
+                    'created_at' => $pv->created_at->diffForHumans(),
+                    'created_at_exact' => $pv->created_at->toIso8601String(),
                 ];
             });
 
@@ -526,6 +539,10 @@ class WebsiteController extends Controller
 
         return response()->streamDownload(function () use ($website) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                throw new \RuntimeException('Cannot open CSV output stream.');
+            }
+
             fputcsv($handle, [
                 'Recorded At',
                 'Pathname',
@@ -547,7 +564,7 @@ class WebsiteController extends Controller
             $website->pageviews()->orderByDesc('created_at')->chunk(500, function ($pageviews) use ($handle) {
                 foreach ($pageviews as $pv) {
                     fputcsv($handle, [
-                        $pv->created_at?->toIso8601String() ?? '',
+                        $pv->created_at->toIso8601String(),
                         $pv->pathname,
                         $pv->page_url,
                         $pv->referrer_host ?? 'Direct',
@@ -596,6 +613,7 @@ class WebsiteController extends Controller
 
             $results = $website->pageviews()
                 ->where('created_at', '>=', $startDate)
+                ->toBase()
                 ->select(
                     DB::raw("{$dateExpr} as bucket"),
                     DB::raw('count(*) as pageviews'),
@@ -618,7 +636,7 @@ class WebsiteController extends Controller
         $daysCount = match ($timeframe) {
             '7d' => 7,
             '30d' => 30,
-            'all' => 30,
+            default => 30,
         };
 
         $buckets = [];
@@ -640,6 +658,7 @@ class WebsiteController extends Controller
         }
 
         $results = $query
+            ->toBase()
             ->select(
                 DB::raw("{$dateExpr} as bucket"),
                 DB::raw('count(*) as pageviews'),
