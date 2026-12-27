@@ -22,7 +22,8 @@ export default function AuthSimpleLayout({
                             <Link2 className="h-4 w-4" strokeWidth={1.75} />
                         </div>
                         <span className="text-base font-semibold tracking-tight text-[var(--ink-fg)]">
-                            yink<span className="text-[var(--ink-muted)]">.in</span>
+                            yink
+                            <span className="text-[var(--ink-muted)]">.in</span>
                         </span>
                     </Link>
 
@@ -62,7 +63,8 @@ export default function AuthSimpleLayout({
             {/* Footer */}
             <footer className="border-t border-[var(--ink-border)] py-6 text-center text-xs text-[var(--ink-muted)]">
                 <p>
-                    © {new Date().getFullYear()} yink.in — Short links and cookie-free analytics
+                    © {new Date().getFullYear()} yink.in — Short links and
+                    cookie-free analytics
                 </p>
             </footer>
         </div>

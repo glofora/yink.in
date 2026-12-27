@@ -210,7 +210,10 @@ export default function AdminLimitRequests({
                                 Limit extension requests
                             </h1>
                             <Badge className="border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">
-                                <Shield className="mr-1 inline h-3 w-3" strokeWidth={1.5} />
+                                <Shield
+                                    className="mr-1 inline h-3 w-3"
+                                    strokeWidth={1.5}
+                                />
                                 Admin
                             </Badge>
                         </div>

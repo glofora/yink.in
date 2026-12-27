@@ -43,6 +43,7 @@ class Click extends Model
         'clicked_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Link, $this> */
     public function link(): BelongsTo
     {
         return $this->belongsTo(Link::class);

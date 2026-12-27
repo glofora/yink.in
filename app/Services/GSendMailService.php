@@ -45,7 +45,7 @@ class GSendMailService
             ];
         }
 
-        $resolvedFromName = $fromName ?: (config('app.name') ?: env('APP_NAME'));
+        $resolvedFromName = $fromName ?: config('app.name');
 
         $payload = [
             'to' => $to,

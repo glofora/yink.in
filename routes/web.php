@@ -112,7 +112,12 @@ Route::get('/tracker.js', function () {
         abort(404);
     }
 
-    return response(file_get_contents($path), 200, [
+    $script = file_get_contents($path);
+    if ($script === false) {
+        abort(500);
+    }
+
+    return response($script, 200, [
         'Content-Type' => 'application/javascript; charset=utf-8',
         'Cache-Control' => 'public, max-age=86400, stale-while-revalidate=604800',
         'Access-Control-Allow-Origin' => '*',

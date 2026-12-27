@@ -59,7 +59,8 @@ function PreviewQrMatrix({ seed }: { seed: string }) {
             if (finder === 1) {
                 cells.push({ r, c });
             } else if (finder === null) {
-                const bit = ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * c + c)) & 1;
+                const bit =
+                    ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * c + c)) & 1;
                 if (bit === 1) {
                     cells.push({ r, c });
                 }
@@ -757,7 +758,9 @@ export default function Welcome() {
                             </p>
                             <div className="pt-2">
                                 <Link
-                                    href={auth?.user ? '/dashboard' : '/register'}
+                                    href={
+                                        auth?.user ? '/dashboard' : '/register'
+                                    }
                                 >
                                     <Button
                                         size="lg"

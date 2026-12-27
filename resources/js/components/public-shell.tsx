@@ -24,8 +24,9 @@ export function PublicHeader() {
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
                             <Link2 className="h-4 w-4" strokeWidth={1.75} />
                         </div>
-                        <span className="hidden min-[380px]:inline text-base font-semibold tracking-tight text-[var(--ink-fg)]">
-                            yink<span className="text-[var(--ink-muted)]">.in</span>
+                        <span className="hidden text-base font-semibold tracking-tight text-[var(--ink-fg)] min-[380px]:inline">
+                            yink
+                            <span className="text-[var(--ink-muted)]">.in</span>
                         </span>
                     </Link>
                     <a
@@ -45,7 +46,10 @@ export function PublicHeader() {
                         <Link href="/dashboard">
                             <Button className="h-9 gap-2 rounded-lg bg-[var(--brand)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--brand-hover)]">
                                 Open dashboard
-                                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                                <ArrowRight
+                                    className="h-4 w-4"
+                                    strokeWidth={1.5}
+                                />
                             </Button>
                         </Link>
                     ) : (
@@ -108,7 +112,10 @@ export function PublicFooter() {
                         href="mailto:info@glofora.com"
                         className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-fg)]"
                     >
-                        <Mail className="h-3.5 w-3.5 text-[var(--ink-muted)]" strokeWidth={1.5} />
+                        <Mail
+                            className="h-3.5 w-3.5 text-[var(--ink-muted)]"
+                            strokeWidth={1.5}
+                        />
                         <span>info@glofora.com</span>
                     </a>
                 </div>

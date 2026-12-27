@@ -48,11 +48,13 @@ class Link extends Model
         return $this->belongsTo(ApiKey::class);
     }
 
+    /** @return HasMany<Click, $this> */
     public function clicks(): HasMany
     {
         return $this->hasMany(Click::class);
     }
 
+    /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withTimestamps();

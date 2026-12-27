@@ -96,8 +96,8 @@ export function PwaInstallPrompt() {
                     </div>
 
                     <p className="text-xs text-muted-foreground">
-                        Add to your home screen for quick link shortening and
-                        QR downloads.
+                        Add to your home screen for quick link shortening and QR
+                        downloads.
                     </p>
 
                     <div className="flex items-center gap-2 pt-2">
@@ -106,7 +106,10 @@ export function PwaInstallPrompt() {
                             onClick={handleInstallClick}
                             className="h-8 gap-1.5 rounded-md bg-[var(--brand)] px-3 text-xs font-medium text-white hover:bg-[var(--brand-hover)]"
                         >
-                            <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            <Download
+                                className="h-3.5 w-3.5"
+                                strokeWidth={1.5}
+                            />
                             Install
                         </Button>
                         <Button

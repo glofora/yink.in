@@ -109,14 +109,14 @@ class TelemetryController extends Controller
         $queryString = parse_url($pageUrl, PHP_URL_QUERY);
         if ($queryString) {
             parse_str($queryString, $queryParams);
-            if (! empty($queryParams['utm_source'])) {
-                $utmSource = substr((string) $queryParams['utm_source'], 0, 100);
+            if (is_string($queryParams['utm_source'] ?? null) && $queryParams['utm_source'] !== '') {
+                $utmSource = substr($queryParams['utm_source'], 0, 100);
             }
-            if (! empty($queryParams['utm_medium'])) {
-                $utmMedium = substr((string) $queryParams['utm_medium'], 0, 100);
+            if (is_string($queryParams['utm_medium'] ?? null) && $queryParams['utm_medium'] !== '') {
+                $utmMedium = substr($queryParams['utm_medium'], 0, 100);
             }
-            if (! empty($queryParams['utm_campaign'])) {
-                $utmCampaign = substr((string) $queryParams['utm_campaign'], 0, 100);
+            if (is_string($queryParams['utm_campaign'] ?? null) && $queryParams['utm_campaign'] !== '') {
+                $utmCampaign = substr($queryParams['utm_campaign'], 0, 100);
             }
         }
 
@@ -143,9 +143,9 @@ class TelemetryController extends Controller
             'city' => $geo['city'] ? substr($geo['city'], 0, 100) : null,
             'language' => $langInfo['code'] ? substr($langInfo['code'], 0, 20) : null,
             'language_name' => $langInfo['name'] ? substr($langInfo['name'], 0, 60) : null,
-            'device_type' => in_array($deviceType, ['desktop', 'mobile', 'tablet', 'bot', 'other'], true) ? $deviceType : 'desktop',
-            'browser' => $browser ? substr($browser, 0, 50) : null,
-            'os' => $os ? substr($os, 0, 50) : null,
+            'device_type' => $deviceType,
+            'browser' => is_string($browser) ? substr($browser, 0, 50) : null,
+            'os' => is_string($os) ? substr($os, 0, 50) : null,
             'screen_resolution' => $screen ?: null,
             'created_at' => now(),
         ]);
@@ -178,12 +178,11 @@ class TelemetryController extends Controller
             try {
                 $reader = new Reader($mmdbPath);
                 $record = $reader->city($ip);
-                if ($record) {
-                    $result['country_code'] = $record->country->isoCode ?: 'XX';
-                    $result['city'] = $record->city->name ?: null;
 
-                    return $result;
-                }
+                $result['country_code'] = $record->country->isoCode ?: 'XX';
+                $result['city'] = $record->city->name ?: null;
+
+                return $result;
             } catch (Throwable) {
                 // Fall back below
             }
@@ -274,4 +273,3 @@ class TelemetryController extends Controller
         ];
     }
 }
-

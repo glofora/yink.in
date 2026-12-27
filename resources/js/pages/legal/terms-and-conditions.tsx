@@ -30,7 +30,10 @@ export default function TermsAndConditions() {
                                 href="/"
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-fg)]"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                <ArrowLeft
+                                    className="h-3.5 w-3.5"
+                                    strokeWidth={1.5}
+                                />
                                 <span>Back to home</span>
                             </Link>
 
@@ -43,10 +46,12 @@ export default function TermsAndConditions() {
                             </h1>
                             <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                                 By accessing or using{' '}
-                                <strong className="font-medium text-[var(--ink-fg)]">yink.in</strong>,
-                                including our link shortener, dynamic QR codes,
-                                API keys, and website telemetry script, you
-                                agree to be bound by these Terms &amp;
+                                <strong className="font-medium text-[var(--ink-fg)]">
+                                    yink.in
+                                </strong>
+                                , including our link shortener, dynamic QR
+                                codes, API keys, and website telemetry script,
+                                you agree to be bound by these Terms &amp;
                                 Conditions.
                             </p>
                         </div>
@@ -183,7 +188,10 @@ export default function TermsAndConditions() {
                                         href="mailto:info@glofora.com"
                                         className="inline-flex items-center gap-2 font-medium text-[var(--brand-ink)] hover:underline"
                                     >
-                                        <Mail className="h-4 w-4" strokeWidth={1.5} />
+                                        <Mail
+                                            className="h-4 w-4"
+                                            strokeWidth={1.5}
+                                        />
                                         <span>info@glofora.com</span>
                                     </a>
                                 </p>

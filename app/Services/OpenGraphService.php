@@ -302,6 +302,7 @@ class OpenGraphService
     {
         if (str_starts_with($url, '//')) {
             $scheme = parse_url($baseUrl, PHP_URL_SCHEME) ?: 'https';
+
             return "{$scheme}:{$url}";
         }
 
@@ -329,4 +330,3 @@ class OpenGraphService
         return "{$root}{$dir}/{$url}";
     }
 }
-
