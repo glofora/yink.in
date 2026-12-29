@@ -47,7 +47,7 @@ Route::get('/terms-and-conditions', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
-    Route::post('/auth/google/token', [GoogleAuthController::class, 'token'])->name('auth.google.token');
+    Route::post('/auth/google/token', [GoogleAuthController::class, 'token'])->middleware('throttle:20,1')->name('auth.google.token');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

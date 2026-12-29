@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use App\Services\GoogleIdentity;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,6 +36,24 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        // Fortify fires Login only after the password and any second factor succeed.
+        Event::listen(Login::class, function (Login $event) {
+            $request = request();
+            if (! $request->hasSession()) {
+                return;
+            }
+            $pending = $request->session()->pull('google_link');
+            $user = $event->user;
+            if (! $pending || ! $user instanceof User || ! $request->routeIs('login.store', 'two-factor.login.store')
+                || $pending['expires'] < time() || $pending['user'] !== $user->id
+                || $pending['email'] !== Str::lower($user->email)) {
+                return;
+            }
+
+            User::whereKey($user->id)->whereNull('google_id')->where('email', $user->email)
+                ->update(['google_id' => $pending['sub']]);
+        });
     }
 
     /**
@@ -50,7 +72,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'googleEnabled' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
+            ...GoogleIdentity::button($request),
             'status' => $request->session()->get('status'),
         ]));
 
@@ -68,9 +90,9 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn () => Inertia::render('auth/register', [
+        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
-            'googleEnabled' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
+            ...GoogleIdentity::button($request),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));

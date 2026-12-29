@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\GoogleIdentity;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,22 +76,29 @@ class GoogleAuthController extends Controller
         $tokenUri = (string) config('services.google.token_uri', 'https://oauth2.googleapis.com/token');
         $userinfoUri = (string) config('services.google.userinfo_uri', 'https://openidconnect.googleapis.com/v1/userinfo');
 
-        $tokenResponse = Http::asForm()->post($tokenUri, [
-            'client_id' => $clientId,
-            'client_secret' => $clientSecret,
-            'code' => $code,
-            'redirect_uri' => $redirectUri,
-            'grant_type' => 'authorization_code',
-        ]);
+        try {
+            $tokenResponse = Http::timeout(10)->asForm()->post($tokenUri, [
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'code' => $code,
+                'redirect_uri' => $redirectUri,
+                'grant_type' => 'authorization_code',
+            ]);
 
-        $accessToken = $tokenResponse->json('access_token');
-        if (! $tokenResponse->successful() || blank($accessToken)) {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Failed to exchange Google authorization code.']);
+            $accessToken = $tokenResponse->json('access_token');
+            if (! $tokenResponse->successful() || blank($accessToken)) {
+                return redirect()
+                    ->route('login')
+                    ->withErrors(['email' => 'Failed to exchange Google authorization code.']);
+            }
+
+            $profileResponse = Http::timeout(10)->withToken((string) $accessToken)->get($userinfoUri);
+        } catch (ConnectionException) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Could not reach Google. Please try signing in again.',
+            ]);
         }
 
-        $profileResponse = Http::withToken((string) $accessToken)->get($userinfoUri);
         $profile = $profileResponse->json();
 
         if (! $profileResponse->successful() || ! is_array($profile)) {
@@ -97,121 +107,65 @@ class GoogleAuthController extends Controller
                 ->withErrors(['email' => 'Failed to fetch Google user profile.']);
         }
 
-        $googleId = (string) ($profile['sub'] ?? '');
-        $email = Str::lower(trim((string) ($profile['email'] ?? '')));
-        $emailVerified = (bool) ($profile['email_verified'] ?? false);
-
-        if ($googleId === '' || $email === '' || ! $emailVerified) {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Your Google account must have a verified email address.']);
-        }
-
-        return $this->authenticateGoogleUser(
-            $request,
-            $googleId,
-            $email,
-            (string) ($profile['name'] ?? '')
-        );
+        return $this->authenticateGoogleUser($request, $profile);
     }
 
-    /**
-     * Verify a Google Identity Services ID token credential and sign up or sign in the user.
-     */
     public function token(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'credential' => ['required', 'string'],
-        ]);
+        $credential = $request->input('credential');
+        $profile = is_string($credential) && strlen($credential) <= 8192
+            ? GoogleIdentity::verify($request, $credential)
+            : null;
 
-        $clientId = (string) config('services.google.client_id', '');
-        if ($clientId === '') {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Google sign-in is not configured.']);
+        if (! $profile) {
+            return redirect()->route('login')->withErrors(['email' => 'Google sign-in failed. Please try again.']);
         }
 
-        $tokenInfoUri = (string) config('services.google.tokeninfo_uri', 'https://oauth2.googleapis.com/tokeninfo');
-        $response = Http::get($tokenInfoUri, [
-            'id_token' => $validated['credential'],
-        ]);
-
-        $payload = $response->json();
-        if (! $response->successful() || ! is_array($payload)) {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Unable to verify Google credentials. Please try again.']);
-        }
-
-        $audience = (string) ($payload['aud'] ?? '');
-        $issuer = (string) ($payload['iss'] ?? '');
-        $expiresAt = (int) ($payload['exp'] ?? 0);
-
-        if (
-            ! hash_equals($clientId, $audience)
-            || ! in_array($issuer, ['https://accounts.google.com', 'accounts.google.com'], true)
-            || $expiresAt <= time()
-        ) {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Google credential verification failed. Please try again.']);
-        }
-
-        $googleId = (string) ($payload['sub'] ?? '');
-        $email = Str::lower(trim((string) ($payload['email'] ?? '')));
-        $emailVerified = filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
-        if ($googleId === '' || $email === '' || ! $emailVerified) {
-            return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Your Google account must have a verified email address.']);
-        }
-
-        return $this->authenticateGoogleUser(
-            $request,
-            $googleId,
-            $email,
-            (string) ($payload['name'] ?? '')
-        );
+        return $this->authenticateGoogleUser($request, $profile);
     }
 
-    /**
-     * Find or create the user for a verified Google account and complete sign-in.
-     */
-    protected function authenticateGoogleUser(
-        Request $request,
-        string $googleId,
-        string $email,
-        string $name
-    ): RedirectResponse {
-        $user = User::query()
-            ->where('google_id', $googleId)
-            ->orWhere('email', $email)
-            ->first();
+    /** @param array<string, mixed> $profile */
+    private function authenticateGoogleUser(Request $request, array $profile): RedirectResponse
+    {
+        $request->session()->forget(['google_link', 'login.id', 'login.remember']);
+        $googleId = trim((string) ($profile['sub'] ?? ''));
+        $email = Str::lower(trim((string) ($profile['email'] ?? '')));
+        if ($googleId === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)
+            || ! in_array($profile['email_verified'] ?? null, [true, 'true'], true)) {
+            return redirect()->route('login')->withErrors(['email' => 'Your Google account must have a verified email address.']);
+        }
 
-        if ($user === null) {
-            $resolvedName = trim($name);
-            if ($resolvedName === '') {
-                $resolvedName = Str::before($email, '@');
-            }
+        $authoritative = str_ends_with($email, '@gmail.com') || filled($profile['hd'] ?? null);
+        $user = User::where('google_id', $googleId)->first() ?? User::where('email', $email)->first();
+        if ($user && (Str::lower($user->email) !== $email || ($user->google_id !== null && $user->google_id !== $googleId))) {
+            return redirect()->route('login')->withErrors(['email' => 'This Google account does not match the linked account. Sign in with your password.']);
+        }
 
+        if (! $user) {
             $user = User::create([
-                'name' => $resolvedName,
+                'name' => trim((string) ($profile['name'] ?? '')) ?: Str::before($email, '@'),
                 'email' => $email,
                 'google_id' => $googleId,
-                'email_verified_at' => now(),
+                'email_verified_at' => $authoritative ? now() : null,
                 'password' => Hash::make(Str::random(40)),
             ]);
-        } else {
-            $updates = [];
-            if (blank($user->google_id)) {
-                $updates['google_id'] = $googleId;
-            }
-            if ($user->email_verified_at === null) {
-                $updates['email_verified_at'] = now();
-            }
-            if ($updates !== []) {
-                $user->forceFill($updates)->save();
+            event(new Registered($user));
+        } elseif ($user->google_id === null) {
+            $confirmPassword = ! $authoritative || ! $user->hasVerifiedEmail();
+            if ($confirmPassword || $user->hasEnabledTwoFactorAuthentication()) {
+                $request->session()->put('google_link', [
+                    'user' => $user->id, 'email' => $email, 'sub' => $googleId, 'expires' => time() + 300,
+                ]);
+                if ($confirmPassword) {
+                    return redirect()->route('login')->with('status', 'To link Google, sign in with your existing email and password within five minutes.');
+                }
+            } else {
+                $updated = User::whereKey($user->id)->whereNull('google_id')->where('email', $user->email)
+                    ->update(['google_id' => $googleId]);
+                if (! $updated) {
+                    return redirect()->route('login')->withErrors(['email' => 'Your account changed. Please sign in again.']);
+                }
+                $user->refresh();
             }
         }
 
