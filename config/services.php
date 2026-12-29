@@ -47,7 +47,6 @@ return [
         'auth_uri' => env('GOOGLE_AUTH_URI', 'https://accounts.google.com/o/oauth2/auth'),
         'token_uri' => env('GOOGLE_TOKEN_URI', 'https://oauth2.googleapis.com/token'),
         'userinfo_uri' => env('GOOGLE_USERINFO_URI', 'https://openidconnect.googleapis.com/v1/userinfo'),
-        'tokeninfo_uri' => env('GOOGLE_TOKENINFO_URI', 'https://oauth2.googleapis.com/tokeninfo'),
     ],
 
 ];
